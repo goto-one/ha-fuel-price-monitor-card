@@ -1,0 +1,274 @@
+[
+  {
+    "id": "aral",
+    "name": "Aral",
+    "aliases": [
+      "aral"
+    ],
+    "file": "aral.webp",
+    "source_file": "aral.webp"
+  },
+  {
+    "id": "jet",
+    "name": "JET",
+    "aliases": [
+      "jet"
+    ],
+    "file": "jet.webp",
+    "source_file": "jet2.webp"
+  },
+  {
+    "id": "hem",
+    "name": "HEM",
+    "aliases": [
+      "hem"
+    ],
+    "file": "hem.webp",
+    "source_file": "hem2.webp"
+  },
+  {
+    "id": "esso",
+    "name": "Esso",
+    "aliases": [
+      "esso"
+    ],
+    "file": "esso.webp",
+    "source_file": "esso2.webp"
+  },
+  {
+    "id": "schwaiger",
+    "name": "Schwaiger",
+    "aliases": [
+      "schwaiger"
+    ],
+    "file": "schwaiger.webp",
+    "source_file": "schwaiger2.webp"
+  },
+  {
+    "id": "edeka",
+    "name": "EDEKA",
+    "aliases": [
+      "edeka",
+      "edeka seng"
+    ],
+    "file": "edeka.webp",
+    "source_file": "edeka.webp"
+  },
+  {
+    "id": "kaufland",
+    "name": "Kaufland",
+    "aliases": [
+      "kaufland"
+    ],
+    "file": "kaufland.webp",
+    "source_file": "kaufland.webp"
+  },
+  {
+    "id": "globus",
+    "name": "Globus",
+    "aliases": [
+      "globus"
+    ],
+    "file": "globus.webp",
+    "source_file": "globus.webp"
+  },
+  {
+    "id": "v-markt",
+    "name": "V-Markt",
+    "aliases": [
+      "v markt",
+      "vmarkt"
+    ],
+    "file": "v-markt.webp",
+    "source_file": "vmarkt.webp"
+  },
+  {
+    "id": "bavaria-petrol",
+    "name": "Bavaria Petrol",
+    "aliases": [
+      "bavaria petrol",
+      "bavaria"
+    ],
+    "file": "bavaria-petrol.webp",
+    "source_file": "bp.webp"
+  },
+  {
+    "id": "bavaria-petrol-blue",
+    "name": "Bavaria Petrol (blue)",
+    "aliases": [],
+    "file": "bavaria-petrol-blue.webp",
+    "source_file": "bp3.webp"
+  },
+  {
+    "id": "bavaria-petrol-white",
+    "name": "Bavaria Petrol (white)",
+    "aliases": [],
+    "file": "bavaria-petrol-white.webp",
+    "source_file": "bp2.webp"
+  },
+  {
+    "id": "bavaria-petrol-sign",
+    "name": "Bavaria Petrol (sign)",
+    "aliases": [],
+    "file": "bavaria-petrol-sign.webp",
+    "source_file": "bp1.webp"
+  },
+  {
+    "id": "shell",
+    "name": "Shell",
+    "aliases": [
+      "shell"
+    ],
+    "file": "shell.webp",
+    "source_file": "shell.png"
+  },
+  {
+    "id": "totalenergies",
+    "name": "TotalEnergies",
+    "aliases": [
+      "total energies",
+      "totalenergies",
+      "total"
+    ],
+    "file": "totalenergies.webp",
+    "source_file": "totalenergies.png"
+  },
+  {
+    "id": "total-classic",
+    "name": "Total (classic)",
+    "aliases": [],
+    "file": "total-classic.webp",
+    "source_file": "total_alt.png"
+  },
+  {
+    "id": "agip",
+    "name": "Agip / Eni",
+    "aliases": [
+      "agip",
+      "eni"
+    ],
+    "file": "agip.webp",
+    "source_file": "agip.png"
+  },
+  {
+    "id": "avia",
+    "name": "AVIA",
+    "aliases": [
+      "avia"
+    ],
+    "file": "avia.webp",
+    "source_file": "avia.png"
+  },
+  {
+    "id": "star",
+    "name": "star",
+    "aliases": [
+      "star tankstelle",
+      "star"
+    ],
+    "file": "star.webp",
+    "source_file": "star.png"
+  },
+  {
+    "id": "orlen",
+    "name": "ORLEN",
+    "aliases": [
+      "orlen"
+    ],
+    "file": "orlen.webp",
+    "source_file": "orlen.png"
+  },
+  {
+    "id": "agrola",
+    "name": "AGROLA",
+    "aliases": [
+      "agrola"
+    ],
+    "file": "agrola.webp",
+    "source_file": "agrola.png"
+  },
+  {
+    "id": "circle-k",
+    "name": "Circle K",
+    "aliases": [
+      "circle k",
+      "circlek"
+    ],
+    "file": "circle-k.webp",
+    "source_file": "circle_k.png"
+  },
+  {
+    "id": "gulf",
+    "name": "Gulf",
+    "aliases": [
+      "gulf"
+    ],
+    "file": "gulf.webp",
+    "source_file": "gulf.png"
+  },
+  {
+    "id": "benzina",
+    "name": "Benzina",
+    "aliases": [
+      "benzina"
+    ],
+    "file": "benzina.webp",
+    "source_file": "benzina.jpg"
+  },
+  {
+    "id": "leclerc",
+    "name": "E.Leclerc",
+    "aliases": [
+      "e leclerc",
+      "leclerc"
+    ],
+    "file": "leclerc.webp",
+    "source_file": "leclerc.png"
+  },
+  {
+    "id": "repsol",
+    "name": "Repsol",
+    "aliases": [
+      "repsol"
+    ],
+    "file": "repsol.webp",
+    "source_file": "repsol.png"
+  },
+  {
+    "id": "moeve",
+    "name": "Moeve",
+    "aliases": [
+      "moeve",
+      "cepsa"
+    ],
+    "file": "moeve.webp",
+    "source_file": "moeve.png"
+  },
+  {
+    "id": "texaco",
+    "name": "Texaco",
+    "aliases": [
+      "texaco"
+    ],
+    "file": "texaco.webp",
+    "source_file": "texaco.png"
+  },
+  {
+    "id": "chevron",
+    "name": "Chevron",
+    "aliases": [
+      "chevron"
+    ],
+    "file": "chevron.webp",
+    "source_file": "chevron.png"
+  },
+  {
+    "id": "mobil",
+    "name": "Mobil",
+    "aliases": [
+      "mobil"
+    ],
+    "file": "mobil.webp",
+    "source_file": "mobil.png"
+  }
+]

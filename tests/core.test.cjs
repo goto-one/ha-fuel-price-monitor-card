@@ -1,0 +1,120 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const F=require('../fuel-price-monitor-card.js');
+const base=()=>F.normalizeConfig({stations:[{id:'jet',name:'JET',prices:[{fuel:'E10',entity:'sensor.jet'},{fuel:'Diesel',entity:'sensor.jet_diesel'}]},{id:'hem',name:'HEM',status_entity:'binary_sensor.hem',prices:[{fuel:'E10',entity:'sensor.hem'}]},{id:'esso',name:'Esso',prices:[{fuel:'E10',entity:'sensor.esso'}]}]});
+const entity=(state,unit='EUR',attrs={})=>({state:String(state),attributes:{unit_of_measurement:unit,...attrs}});
+const hass=()=>({states:{'sensor.jet':entity(1.759),'sensor.hem':entity(1.729),'sensor.esso':entity(1.729),'sensor.jet_diesel':entity(2.079),'binary_sensor.hem':entity('off','')},config:{time_zone:'Europe/Berlin'}});
+test('safe default config, preserves type and HA layout',()=>{let c=F.normalizeConfig({columns:50,history_days:0,show_graph:false,highlight_color:'red;bad',grid_options:{columns:6}});assert.equal(c.type,'custom:fuel-price-monitor-card');assert.equal(c.columns,4);assert.equal(c.history_days,1);assert.equal(c.show_graph,false);assert.equal(c.highlight_color,F.DEFAULTS.highlight_color);assert.deepEqual(c.grid_options,{columns:6});});
+test('rejects invalid and missing prices instead of treating them as zero',()=>{for(const x of ['unknown','unavailable','','0',0,-1,'1.7 EUR','NaN',null,'Infinity'])assert.equal(F.priceValue(x),null);assert.equal(F.priceValue('1,759'),1.759);assert.equal(F.priceValue('1.759'),1.759);});
+test('keeps order; excludes closed and highlights equal valid best prices',()=>{let c=base(),h=hass();let rows=F.comparePrices(c,h,'e10');assert.deepEqual(rows.map(x=>x.s.id),['jet','hem','esso']);assert.deepEqual(rows.map(x=>x.best),[false,false,true]);h.states['binary_sensor.hem'].state='on';assert.deepEqual(F.comparePrices(c,h,'e10').map(x=>x.best),[false,true,true]);});
+test('exclusion is optional and unknown status is distinct',()=>{let c=base(),h=hass();c.exclude_closed=false;assert.equal(F.comparePrices(c,h,'e10')[1].best,true);h.states['binary_sensor.hem'].state='unavailable';assert.equal(F.statusValue(h,c.stations[1]),'unknown');});
+test('status translation and custom raw state mapping',()=>{const c=base(),h=hass(),s=c.stations[1];h.states['binary_sensor.hem'].state='Geöffnet';assert.equal(F.statusValue(h,s),'open');h.states['binary_sensor.hem'].state='Geschlossen';assert.equal(F.statusValue(h,s),'closed');s.open_values='available';s.closed_values='not available';h.states['binary_sensor.hem'].state='available';assert.equal(F.statusValue(h,s),'open');h.states['binary_sensor.hem'].state='off';assert.equal(F.statusValue(h,s),'unknown');assert.equal(F.statusValue(h,c.stations[0]),'unconfigured');});
+test('best price compares compatible currency units independently',()=>{let c=base(),h=hass();h.states['sensor.jet'].attributes.unit_of_measurement='USD';let rows=F.comparePrices(c,h,'e10');assert.deepEqual(rows.map(x=>x.best),[true,false,true]);assert.equal(rows[2].unit,'€');});
+test('free configured fuel labels only',()=>{let c=base();c.stations[2].prices.push({fuel:'HVO100',entity:'sensor.hvo'});assert.deepEqual(F.allFuels(c).map(x=>x.label),['E10','Diesel','HVO100']);});
+test('all 30 brand assets are embedded; aliases match without substrings',()=>{assert.equal(F.BRANDS.length,30);assert.ok(F.BRANDS.every(b=>b.data.startsWith('data:image/webp;base64,')));assert.equal(F.detectBrand(['sensor.benzin_e10_jet']),'jet');assert.equal(F.detectBrand(['Agip/Eni Heerstraße']),'agip');assert.equal(F.detectBrand(['Bavaria Petrol']),'bavaria-petrol');assert.equal(F.detectBrand(['Jettingen']),'');assert.equal(F.detectBrand(['benin']),'');});
+test('local logo policy rejects remote, data and image proxy paths',()=>{const o='https://ha.example';assert.equal(F.localLogo('/local/logo.webp',o),'/local/logo.webp');assert.equal(F.localLogo('https://ha.example/local/a.png',o),'/local/a.png');for(const p of ['https://outside.example/local/a.png','//outside.example/a.png','data:image/png;base64,abc','/api/image_proxy/camera.test','javascript:alert(1)','/\\outside.example/a.png'])assert.equal(F.localLogo(p,o),'');});
+test('related device suggestions never select another station',()=>{const c=base(),h=hass();const registry=[{entity_id:'sensor.jet',device_id:'x'},{entity_id:'sensor.jet_diesel',device_id:'x'},{entity_id:'sensor.hem',device_id:'y'},{entity_id:'binary_sensor.jet_status',device_id:'x'}];h.states['binary_sensor.jet_status']=entity('on');const res=F.suggestRelated(c.stations[0],h,registry);assert.equal(res.status,'binary_sensor.jet_status');assert.ok(res.prices.some(p=>p.entity==='sensor.jet_diesel'));assert.ok(!res.prices.some(p=>p.entity==='sensor.hem'));});
+const ts=s=>Date.parse(s),start=ts('2026-12-19T23:00:00Z'),end=ts('2026-12-21T23:00:00Z');
+test('raw history supports compact and full states, gaps and no fabricated start',()=>{const items=[{lu:(start+3600000)/1000,s:'1.759'},{last_updated:new Date(start+3*3600000).toISOString(),state:'unavailable'},{lu:(start+4*3600000)/1000,s:'1.699'}];const seg=F.rawSegments(items,start,end);assert.equal(seg.length,2);assert.equal(seg[0].from,start+3600000);assert.equal(seg[0].to,start+3*3600000);assert.equal(seg[1].from,start+4*3600000);assert.equal(seg[1].to,end);assert.equal(F.stepPath(seg,x=>x,y=>y).match(/M/g).length,2);});
+test('daily ranges account for carried-over price and HA timezone',()=>{const seg=F.rawSegments([{lu:(start-3600000)/1000,s:'1.799'},{lu:(start+5*3600000)/1000,s:'1.699'},{lu:(start+25*3600000)/1000,s:'1.749'}],start,end);const bins=F.dailyRanges(seg,start,end,'Europe/Berlin');assert.equal(bins.length,2);assert.deepEqual(bins.map(b=>[b.min,b.max]),[[1.699,1.799],[1.699,1.749]]);assert.deepEqual(F.summarize(seg),{min:1.699,max:1.799});});
+test('day bins handle 23-hour DST day',()=>{const a=ts('2026-03-28T23:00:00Z'),b=ts('2026-03-30T22:00:00Z');assert.deepEqual(F.dayBins(a,b,'Europe/Berlin').map(x=>(x.to-x.from)/3600000),[23,24]);});
+test('statistics min/max are real extrema and missing fields remain null',()=>{const s=F.statsSegments([{start,end:start+3600000,mean:1.75,min:1.69,max:1.81},{start:start+7200000,end:start+10800000,mean:1.72}],start,end);assert.deepEqual(F.summarize(s),{min:1.69,max:1.81});assert.equal(s[1].min,null);assert.equal(s[1].max,null);});
+test('history request only uses HA WebSocket and supports stats fallback',async()=>{const calls=[];const h={config:{time_zone:'UTC'},callWS:async x=>{calls.push(x.type);if(x.type==='history/history_during_period')return {'sensor.jet':[]};return {'sensor.jet':[{start:end-3600000,end,mean:1.7,min:1.6,max:1.8}]};}};const res=await F.loadHistory(h,['sensor.jet'],F.normalizeConfig({history_days:2}),end);assert.deepEqual(calls,['history/history_during_period','recorder/statistics_during_period']);assert.equal(res.byEntity['sensor.jet'].source,'statistics');assert.equal(res.byEntity['sensor.jet'].min,1.6);});
+test('REST fallback on unsupported history WebSocket',async()=>{const h={callWS:async()=>{throw Error('not supported')},callApi:async(method,url)=>{assert.equal(method,'GET');assert.ok(url.startsWith('history/period/'));return [[{entity_id:'sensor.jet',state:'1.7',last_changed:new Date(start).toISOString()}]];}};const result=await F.requestRaw(h,['sensor.jet'],start,end);assert.equal(result['sensor.jet'][0].state,'1.7');});
+test('all translations cover the same five languages',()=>{assert.ok(Object.values(F.TRANSLATIONS).every(v=>['de','en','fr','es','it'].every(l=>typeof v[l]==='string'&&v[l].length)));});
+test('chart toggles truly remove range band and min/max lines',()=>{const c=F.normalizeConfig({show_limits:false});const segments=F.rawSegments([{lu:start/1000,s:'1.75'}],start,end);const data={start,end,byEntity:{'sensor.jet':{segments,ranges:F.dailyRanges(segments,start,end,'UTC')}}};const html=F.chartMarkup(data,[{entity:'sensor.jet',name:'JET',id:'jet',unit:'€'}],'jet',c,'de','UTC','clip');assert.ok(!html.includes('stroke-dasharray="4 3"'));assert.ok(!html.includes(`stroke="${c.min_color}"`));assert.ok(!html.includes(`stroke="${c.max_color}"`));assert.ok(html.includes(`stroke="${c.line_color}"`));});
+
+test('v0.1.7 retains legacy graph migration and preserves explicit colors and layout',()=>{assert.equal(F.VERSION,'0.1.7');const c=F.normalizeConfig({show_graph_logo:false,line_color:'#123456',border_opacity:999});assert.equal(c.show_graph_logo,undefined);assert.equal(c.line_color,'#123456');assert.equal(c.border_opacity,100);assert.equal(F.DEFAULTS.highlight_color,'#00b83f');assert.equal(F.DEFAULTS.show_shadow,true);});
+test('reset appearance does not change entities, order or graph switches',()=>{const c=base();c.show_graph=false;c.show_limits=false;c.line_color='#e99553';c.sort='manual';const old=JSON.stringify(c.stations);F.resetAppearance(c);assert.equal(c.line_color,'#ff9800');assert.equal(c.highlight_color,'#00b83f');assert.equal(JSON.stringify(c.stations),old);assert.equal(c.show_graph,false);assert.equal(c.show_limits,false);assert.equal(c.sort,'manual');});
+test('automatic name uses recognized brand and keeps explicitly supplied name',()=>{const h={states:{'sensor.benzin_e10_hem':{state:'1.759',attributes:{friendly_name:'Benzin E10 Hem'}}}};const s=F.normalizeConfig({stations:[{prices:[{fuel:'E10',entity:'sensor.benzin_e10_hem'}]}]}).stations[0];assert.equal(F.stationName(s,h),'HEM');s.name='HEM Straubing Ost';assert.equal(F.stationName(s,h),'HEM Straubing Ost');});
+
+test('related frontend registry map supports entity IDs as keys',()=>{const c=base(),h=hass();const registry={'sensor.jet':{device_id:'x'},'binary_sensor.jet_status':{device_id:'x'},'sensor.hem':{device_id:'y'}};h.states['binary_sensor.jet_status']=entity('on');assert.equal(F.suggestRelated(c.stations[0],h,registry).status,'binary_sensor.jet_status');});
+
+const yesterdayStart=ts('2026-12-19T23:00:00Z'),todayStart=ts('2026-12-20T23:00:00Z'),midday=ts('2026-12-21T11:00:00Z');
+const ranges=(todayMin,todayMax)=>[{from:yesterdayStart,to:todayStart,min:1.689,max:2.049},{from:todayStart,to:midday,min:todayMin,max:todayMax}];
+test('legacy graph switch migration retains visible limits as a pair, including implicit defaults',()=>{
+ for(const c of [{show_min:true,show_max:false,show_band:false},{show_min:false,show_max:false,show_band:true},{show_min:false}])assert.equal(F.normalizeConfig(c).show_limits,true);
+ assert.equal(F.normalizeConfig({show_min:false,show_max:false,show_band:false}).show_limits,false);
+ assert.equal(F.normalizeConfig({show_limits:false,show_min:true,show_band:true}).show_limits,false);
+ const normalized=F.normalizeConfig({show_band:true,show_min:false,show_max:true,show_graph_logo:false,selection_color:'#123456',band_color:'#654321',band_opacity:50});
+ for(const k of ['show_band','show_min','show_max','show_graph_logo','selection_color','band_color','band_opacity'])assert.ok(!(k in normalized));assert.deepEqual(F.normalizeConfig(normalized),normalized);
+});
+test('today inherits the more extreme bounds of yesterday without changing recorded ranges',()=>{
+ const raw=ranges(1.759,1.899);const rendered=F.displayRanges(raw,midday,'Europe/Berlin');assert.deepEqual(rendered.map(x=>[x.min,x.max]),[[1.689,2.049],[1.689,2.049]]);assert.deepEqual(raw[1],{from:todayStart,to:midday,min:1.759,max:1.899});
+});
+test('today supersedes yesterday independently when it reaches a new low or high',()=>{
+ let r=F.displayRanges(ranges(1.649,2.099),midday,'Europe/Berlin');assert.equal(r[1].min,1.649);assert.equal(r[1].max,2.099);
+ r=F.displayRanges(ranges(1.739,2.099),midday,'Europe/Berlin');assert.equal(r[1].min,1.689);assert.equal(r[1].max,2.099);
+});
+test('no borrowed bounds for completed days, missing observations, or missing yesterday',()=>{
+ const r=ranges(null,null);assert.deepEqual(F.displayRanges(r,midday,'Europe/Berlin'),r);
+ const completed=[{from:yesterdayStart,to:todayStart,min:1.689,max:2.049}];assert.deepEqual(F.displayRanges(completed,todayStart,'Europe/Berlin'),completed);
+ const only=[{from:todayStart,to:midday,min:1.729,max:1.899}];assert.deepEqual(F.displayRanges(only,midday,'Europe/Berlin'),only);
+ const emptyPrev=ranges(1.729,1.899);emptyPrev[0].min=emptyPrev[0].max=null;assert.deepEqual(F.displayRanges(emptyPrev,midday,'Europe/Berlin'),emptyPrev);
+});
+test('provisional day selection respects local midnight and DST',()=>{
+ const a=ts('2026-03-29T10:00:00Z');const d=F.referenceDays(a,'Europe/Berlin');assert.equal(d.today.from,ts('2026-03-28T23:00:00Z'));assert.equal(d.yesterday.from,ts('2026-03-27T23:00:00Z'));
+ const b=F.referenceDays(ts('2026-03-30T10:00:00Z'),'Europe/Berlin');assert.equal((b.yesterday.to-b.yesterday.from)/3600000,23);
+});
+test('short chart fetches complete yesterday for reference but summary remains within selected time range',async()=>{
+ const h={config:{time_zone:'Europe/Berlin'},callWS:async q=>{assert.equal(Date.parse(q.start_time),yesterdayStart);return {'sensor.jet':[{lu:yesterdayStart/1000,s:'2.049'},{lu:(yesterdayStart+2*3600000)/1000,s:'1.759'},{lu:(todayStart+2*3600000)/1000,s:'1.789'}]};}};
+ const d=(await F.loadHistory(h,['sensor.jet'],F.normalizeConfig({history_days:1}),midday)).byEntity['sensor.jet'];assert.equal(d.max,1.789);assert.equal(d.ranges[1].max,1.789);assert.equal(d.displayRanges[1].max,2.049);assert.equal(d.segments[0].from,midday-24*3600000);
+});
+test('auto long range merges raw tail after last hourly statistic, keeps mean and true maximum distinct',async()=>{
+ const statEnd=midday-3600000,calls=[];const h={config:{time_zone:'Europe/Berlin'},callWS:async q=>{calls.push(q);if(q.type==='recorder/statistics_during_period')return {'sensor.jet':[{start:yesterdayStart,end:todayStart,mean:1.799,min:1.689,max:2.049},{start:todayStart,end:statEnd,mean:1.829,min:1.759,max:1.899}]};assert.equal(Date.parse(q.start_time),statEnd);return {'sensor.jet':[{lu:statEnd/1000,s:'1.799'},{lu:(statEnd+1800000)/1000,s:'2.099'}]};}};
+ const d=(await F.loadHistory(h,['sensor.jet'],F.normalizeConfig({history_days:20}),midday)).byEntity['sensor.jet'];assert.equal(calls.length,2);assert.equal(d.source,'statistics');assert.equal(d.rawTail,true);assert.equal(d.segments[0].v,1.799);assert.equal(d.max,2.099);assert.equal(d.displayRanges.at(-1).max,2.099);assert.equal(d.segments.at(-1).to,midday);
+});
+test('explicit statistics mode does not request raw tail',async()=>{
+ let calls=[];const h={config:{time_zone:'Europe/Berlin'},callWS:async q=>{calls.push(q.type);return {'sensor.jet':[{start:todayStart,end:midday-3600000,mean:1.79,min:1.75,max:1.85}]};}};const d=(await F.loadHistory(h,['sensor.jet'],F.normalizeConfig({history_days:20,history_source:'statistics'}),midday)).byEntity['sensor.jet'];assert.deepEqual(calls,['recorder/statistics_during_period']);assert.equal(d.rawTail,false);
+});
+test('chart draws both provisional limits without a visible technical footer',()=>{
+ const r=ranges(1.759,1.899);const segments=[{from:yesterdayStart,to:todayStart,v:1.759,min:1.689,max:2.049},{from:todayStart,to:midday,v:1.799,min:1.759,max:1.899}];const c=F.normalizeConfig();const data={start:yesterdayStart,end:midday,byEntity:{'sensor.jet':{segments,ranges:r,displayRanges:F.displayRanges(r,midday,'Europe/Berlin')}}};const series=[{entity:'sensor.jet',name:'JET',id:'jet',unit:'€'}];const html=F.chartMarkup(data,series,'jet',c,'de','Europe/Berlin','clip');assert.equal((html.match(/stroke-dasharray="4 3"/g)||[]).length,2);assert.ok(/<desc[^>]*>[^<]*Vortag/.test(html));assert.ok(!html.includes('class="small note"'));assert.ok(!/<path[^>]+fill="(?!none)/.test(html));const maxPath=html.match(/<path d="([^"]+)" fill="none" stroke="#e53935"/)[1];const ys=maxPath.match(/(?:M\d+\.\d+ |V)(\d+\.\d+)/g).map(a=>a.match(/\d+\.\d+$/)[0]);assert.equal(ys.length,2);assert.equal(ys[0],ys[1]);
+});
+
+test('visual price hold bridges interior and trailing gaps but never the leading gap',()=>{
+ const raw=[{from:10,to:20,v:1.75,min:1.75,max:1.75},{from:40,to:50,v:1.89,min:1.89,max:1.89}];const before=JSON.stringify(raw);
+ const plot=F.carryPriceGaps(raw,70);
+ assert.deepEqual(plot.map(x=>[x.from,x.to,x.v,!!x.held]),[[10,20,1.75,false],[20,40,1.75,true],[40,50,1.89,false],[50,70,1.89,true]]);
+ assert.equal(plot[1].min,null);assert.equal(plot[1].max,null);assert.equal(JSON.stringify(raw),before);
+ assert.equal(F.stepPath(plot,x=>x,y=>y).match(/M/g).length,1);assert.deepEqual(F.summarize(plot),F.summarize(raw));
+ assert.deepEqual(F.carryPriceGaps([],70),[]);
+});
+test('missing daily extrema are visually held independently without changing actual daily ranges',()=>{
+ const raw=[{from:0,to:10,min:null,max:null},{from:10,to:20,min:1.70,max:1.95},{from:20,to:30,min:null,max:null},{from:30,to:40,min:1.8,max:null},{from:40,to:50,min:1.75,max:2.01}];const before=JSON.stringify(raw);
+ const plot=F.carryRangeGaps(raw);
+ assert.deepEqual(plot.map(x=>[x.min,x.max]),[[null,null],[1.70,1.95],[1.70,1.95],[1.8,1.95],[1.75,2.01]]);
+ assert.equal(plot[2].heldMin,true);assert.equal(plot[2].heldMax,true);assert.equal(plot[3].heldMin,undefined);assert.equal(plot[3].heldMax,true);assert.equal(JSON.stringify(raw),before);
+ assert.equal(F.stepPath(plot,x=>x,y=>y,'max').match(/M/g).length,1);assert.equal(F.stepPath(plot,x=>x,y=>y,'min').match(/M/g).length,1);
+});
+test('closed station with a complete missing day has continuous plot but unmodified real recorder summary',async()=>{
+ const e=ts('2026-12-22T11:00:00Z'),a=ts('2026-12-19T23:00:00Z'),b=ts('2026-12-20T23:00:00Z'),d=ts('2026-12-21T23:00:00Z');
+ const h={config:{time_zone:'Europe/Berlin'},callWS:async()=>({'sensor.jet':[{lu:a/1000,s:'1.759'},{lu:(a+3600000)/1000,s:'1.959'},{lu:b/1000,s:'unavailable'},{lu:d/1000,s:'1.799'},{lu:(d+3600000)/1000,s:'unavailable'}]})};
+ const c=F.normalizeConfig({history_days:3});const data=await F.loadHistory(h,['sensor.jet'],c,e);const r=data.byEntity['sensor.jet'];
+ assert.equal(r.min,1.759);assert.equal(r.max,1.959);assert.ok(r.ranges.some(x=>x.from===b&&x.min===null&&x.max===null));
+ const held=r.plotSegments.find(x=>x.from===b);assert.equal(held.v,1.959);assert.equal(held.to,d);assert.equal(held.held,true);assert.equal(r.plotSegments.at(-1).to,e);
+ const range=r.plotRanges.find(x=>x.from===b);assert.equal(range.min,1.759);assert.equal(range.max,1.959);assert.ok(range.heldMin&&range.heldMax);
+ const html=F.chartMarkup(data,[{entity:'sensor.jet',name:'JET',id:'jet',unit:'€'}],'jet',c,'de','Europe/Berlin','clip');
+ for(const color of [c.line_color,c.min_color,c.max_color]){const path=html.match(new RegExp(`<path d="([^"]+)" fill="none" stroke="${color}"`))[1];assert.equal((path.match(/M/g)||[]).length,1);}
+ assert.ok(html.includes('Datenlücken'));assert.ok(!html.includes('class="small note"'));
+});
+test('hourly statistics gaps are held without changing the historical observations or extrema',async()=>{
+ const e=midday, h={config:{time_zone:'Europe/Berlin'},callWS:async()=>({'sensor.jet':[{start:e-5*3600000,end:e-4*3600000,mean:1.8,min:1.7,max:1.99},{start:e-2*3600000,end:e-3600000,mean:1.75,min:1.71,max:1.82}]})};
+ const r=(await F.loadHistory(h,['sensor.jet'],F.normalizeConfig({history_days:20,history_source:'statistics'}),e)).byEntity['sensor.jet'];
+ assert.equal(r.segments.length,2);assert.equal(r.plotSegments.length,4);assert.deepEqual(r.plotSegments.filter(x=>x.held).map(x=>[x.v,x.to-x.from]),[[1.8,2*3600000],[1.75,3600000]]);assert.equal(r.min,1.7);assert.equal(r.max,1.99);
+});
+
+
+test('range presets preserve arbitrary configured defaults without duplicates',()=>{
+ assert.deepEqual(F.historyOptions(7),[1,3,7,14,30,90]);
+ assert.deepEqual(F.historyOptions(20),[1,3,7,14,20,30,90]);
+ assert.deepEqual(F.historyOptions(0),[1,3,7,14,30,90]);
+ assert.deepEqual(F.historyOptions(999),[1,3,7,14,30,90]);
+});
+test('runtime range labels are localized in all supported languages',()=>{
+ const expected={de:'24 Stunden',en:'24 hours',fr:'24 heures',es:'24 horas',it:'24 ore'};
+ for(const [language,label] of Object.entries(expected))assert.equal(F.historyLabel(1,language),label);
+ assert.equal(F.historyLabel(7,'de'),'7 Tage');assert.equal(F.historyLabel(90,'en'),'90 days');
+});
+
+// Regression: deleting old HA entity pictures must not hide embedded brand logos.
+test('automatic brand logo takes precedence over obsolete entity_picture',()=>{const c=base(),h=hass(),s=c.stations[0];h.states['sensor.jet'].attributes.entity_picture='/local/deleted-jet.webp';const embedded=F.BRANDS.find(b=>b.id==='jet').data;assert.equal(F.resolveLogo(s,h),embedded);assert.deepEqual(F.logoCandidates(s,h),[embedded]);delete h.states['sensor.jet'].attributes.entity_picture;assert.equal(F.resolveLogo(s,h),embedded);});
+test('explicit local logo has a bundled fallback for automatic or manual brand',()=>{const s=base().stations[0],h=hass();s.logo='/local/deleted.webp';assert.deepEqual(F.logoCandidates(s,h),[s.logo,F.BRANDS.find(b=>b.id==='jet').data]);s.brand='hem';assert.deepEqual(F.logoCandidates(s,h),[s.logo,F.BRANDS.find(b=>b.id==='hem').data]);s.brand='generic';assert.deepEqual(F.logoCandidates(s,h),[s.logo]);});
+test('unknown brand still supports local entity pictures and generic fallback',()=>{const h={states:{'sensor.unknown_station':entity(1.7,'EUR',{entity_picture:'/local/unknown.webp'})}};const s=F.normalizeConfig({stations:[{name:'Unknown Station',prices:[{fuel:'E10',entity:'sensor.unknown_station'}]}]}).stations[0];assert.deepEqual(F.logoCandidates(s,h),['/local/unknown.webp']);h.states['sensor.unknown_station'].attributes.entity_picture='https://outside.example/icon.png';assert.deepEqual(F.logoCandidates(s,h),[]);});

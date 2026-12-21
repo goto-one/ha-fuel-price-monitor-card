@@ -1,0 +1,37 @@
+type: custom:fuel-price-monitor-card
+title: Benzinpreise E10 Straubing
+columns: 2
+sort: manual
+show_graph: true
+history_days: 7
+show_limits: true
+highlight: true
+highlight_color: '#00b83f'
+show_status: true
+exclude_closed: true
+stations:
+  - id: jet
+    name: JET
+    brand: auto
+    prices:
+      - fuel: E10
+        entity: sensor.benzin_e10_jet
+    # Add your actual status entity in the visual editor if desired.
+  - id: hem
+    name: HEM
+    brand: auto
+    prices:
+      - fuel: E10
+        entity: sensor.benzin_e10_hem
+  - id: schwaiger
+    name: Schwaiger
+    brand: auto
+    prices:
+      - fuel: E10
+        entity: sensor.benzin_e10_schwaiger
+  - id: esso
+    name: Esso
+    brand: auto
+    prices:
+      - fuel: E10
+        entity: sensor.benzin_e10_esso

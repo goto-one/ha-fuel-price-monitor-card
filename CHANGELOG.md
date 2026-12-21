@@ -1,0 +1,71 @@
+# Changelog
+
+## 0.1.7 — Embedded logo fallback
+
+- Automatic logo matching prefers the embedded brand image over obsolete local entity_picture paths.
+- Explicit local logo overrides remain supported; broken overrides fall back to the embedded brand or generic station icon. Unknown brands may still use local entity pictures.
+- Consistent fallback behavior in station tiles, chart headers and the editor. All 30 assets remain embedded; no external image requests or configuration migration required.
+- 40 Node tests and offline Chromium regressions passed, including a simulated HA origin with missing local image paths. The card was subsequently displayed on a real HA dashboard in both light and dark themes. HACS installation and the native HA dialog have not been independently verified.
+
+## 0.1.6 — Native Home Assistant history dialog
+
+- Click the current price below the chart to open the native HA more-info dialog for the selected price entity. Uses the standard `hass-more-info` event; no custom dialog, extra network requests or configuration switches.
+- Accessible button with localized tooltip and keyboard activation. Minimum and maximum remain noninteractive.
+- Station/fuel selection, range and history calculations are unchanged.
+- 37 logic tests and Chromium regression test passed, including event payloads for multiple sensors, keyboard activation and no extra card requests. The native HA dialog itself still requires a real HA test.
+
+## 0.1.5 — Dashboard history range selector
+
+- Compact range selector in the chart header: 24 hours, 3, 7, 14, 30 and 90 days, plus any configured custom default.
+- Temporary selection is local to the card instance, stays active across station/fuel changes, and never modifies the saved dashboard configuration. Reloading or editing the default restores the configured range.
+- Existing history cache remains keyed by selected entities, effective range, source and time zone. Responses for old selections cannot replace the active chart.
+- All five languages, no additional editor checkbox, no external requests. Existing graph calculations and settings are retained.
+- 37 Node logic tests and Chromium regression test passed, including rapid range switching, cache reuse, custom defaults, disabled graph, and no external HTTP requests.
+
+## 0.1.4 — Continuous chart and balanced summary
+
+- Centered the min/current/max summary in a slightly narrower region (86% width; 96% on narrow cards), retaining equal columns and left/center/right alignment.
+- Bridge missing price intervals with the last known price using a horizontal step, including unavailable sensor states and missing statistics. Do not backfill before the first known observation.
+- Carry missing daily min/max references forward independently for display, without changing actual daily extrema, live price or historical summary. Keep the existing provisional comparison for today's limits.
+- Mark carried price values in the tooltip in all five languages; no new options or visible technical footer.
+- 35 Node logic tests and Chromium smoke test passed, including a complete missing day, trailing gaps, unchanged extrema, tooltip, narrow layout and no external HTTP requests. Real HA v0.1.4 validation remains pending.
+
+## 0.1.3 — Graph layout cleanup
+
+- Compact chart heading: station logo, station name and fuel, and period; removed the redundant graph title.
+- Moved optional min/current/max summary below the chart and aligned three equal-width columns left, center and right. The current value follows the configured price-line color.
+- Removed visible technical chart footnotes. Data-source and provisional-limit details remain documented and accessible in the SVG description; actual empty-history and error messages remain visible.
+- The tooltip remains anchored to the chart, not the summary. Existing configuration, history calculation, local logos and editor are unchanged.
+- Version metadata and installation instructions updated.
+- 31 Node logic tests and Chromium integration smoke test passed, including summary positioning, custom line color, narrow layout, hidden technical footer and all existing graph controls. No external HTTP requests observed. Actual HA v0.1.3 validation remains pending.
+
+## 0.1.2 — Graph consistency & simpler selection
+
+- Fixed blue WhatsApp-style double check in the top-right of the selected station tile. Removed tinted background and bottom bar; cheapest-price border and opening status remain unchanged.
+- The selected station logo (or generic fallback) is always shown in the chart header.
+- Removed the filled daily price band and its color/opacity settings. Replaced separate minimum/maximum toggles with one `show_limits` switch; legacy switches migrate automatically. Graph settings now expose four checkboxes.
+- The unfinished local day uses the more extreme available limits of today and yesterday as a temporary reference only. True recorded ranges and summary values remain unchanged. No invented limits for missing observations; local midnight and DST are respected.
+- In automatic long-range mode, available raw recorder states after the last hourly statistic are appended. Historical hourly means remain distinct from true extrema; explicit statistics mode is unchanged.
+- Improved axis tick precision. Five-language translations and version metadata updated.
+- 31 Node logic tests and Chromium smoke test passed, including 20-day statistics, migration, no filled band, permanent logo, double-check marker and disabled-graph request suppression. No external HTTP requests observed. Actual HA v0.1.2 validation remains pending.
+
+## 0.1.1 — Visual alignment & editor cleanup
+
+- Stronger default palette: green best-price outline, orange price line, green minimum, red maximum and subtle blue daily range band.
+- Transparent background, adjustable border opacity and optional subtle shadow; card and tile radii aligned. Existing explicit colors remain compatible; a design reset restores the new defaults without altering station configuration.
+- Distinct selection indicator and subtle tinted background; selected station name and logo in the chart header. Optional chart logo, no selection marker when the chart is disabled.
+- Compact numbered station accordion with one station expanded at a time. Main fields immediately visible, individual status overrides and local logo path in advanced settings.
+- Optional related sensor suggestions are applied individually. First sensor selection infers fuel label and can suggest a matching status from the existing HA entity registry. Manual assignments remain available.
+- Grouped display, graph and design options, with dependent and advanced controls hidden until relevant. Automatic station names use the recognized brand; manually assigned names are unchanged.
+- Updated all five translations and version references. Offline build validates version consistency.
+- 22 unit tests plus Chromium integration smoke test passed, including upgrade compatibility, selection, logo toggle, station editor, registry suggestions and design reset. No external HTTP requests observed. Actual HA upgrade test still pending.
+
+## 0.1.0 — initial local test build
+
+- Independent Home Assistant dashboard card and complete visual configuration editor.
+- Configurable station order, fuel types, best-price border, optional status and automatic related-entity suggestions.
+- Local embedded logo library: 30 images with 26 automatic brand groups; manual variants and generic fallback.
+- Native chart with optional daily min/max band and lines, selected-station and comparison modes, recorder history/statistics fallback, five-minute cache.
+- Configurable design, graph colors and five interface languages.
+- Offline build, unit tests, simulated Chromium UI smoke test and HACS metadata.
+- Pending: validation on a real Home Assistant installation, public HACS release and independent logo redistribution-rights review.

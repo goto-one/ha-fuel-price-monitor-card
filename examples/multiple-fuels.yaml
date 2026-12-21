@@ -1,0 +1,27 @@
+# Example only: replace every entity ID with an existing entity in your Home Assistant.
+type: custom:fuel-price-monitor-card
+title: Fuel prices
+columns: 2
+sort: manual
+fuel_display: single
+default_fuel: E10
+show_graph: true
+history_days: 7
+show_limits: true
+stations:
+  - name: Station A
+    brand: auto
+    prices:
+      - fuel: E10
+        entity: sensor.station_a_e10
+      - fuel: Diesel
+        entity: sensor.station_a_diesel
+    status_entity: binary_sensor.station_a_status
+  - name: Station B
+    brand: auto
+    prices:
+      - fuel: E10
+        entity: sensor.station_b_e10
+      - fuel: Diesel
+        entity: sensor.station_b_diesel
+    status_entity: binary_sensor.station_b_status

@@ -1,0 +1,828 @@
+{
+  "empty": {
+    "en": "Add a station and a price entity in the card editor.",
+    "de": "Tankstelle und Preisentität im Karteneditor hinzufügen.",
+    "fr": "Ajoutez une station et une entité de prix dans l’éditeur.",
+    "es": "Añade una estación y una entidad de precio en el editor.",
+    "it": "Aggiungi una stazione e un’entità di prezzo nell’editor."
+  },
+  "open": {
+    "en": "Open",
+    "de": "Geöffnet",
+    "fr": "Ouvert",
+    "es": "Abierta",
+    "it": "Aperto"
+  },
+  "closed": {
+    "en": "Closed",
+    "de": "Geschlossen",
+    "fr": "Fermé",
+    "es": "Cerrada",
+    "it": "Chiuso"
+  },
+  "status_unknown": {
+    "en": "Status unknown",
+    "de": "Status unbekannt",
+    "fr": "État inconnu",
+    "es": "Estado desconocido",
+    "it": "Stato sconosciuto"
+  },
+  "fuel": {
+    "en": "Fuel type",
+    "de": "Kraftstoffsorte",
+    "fr": "Carburant",
+    "es": "Combustible",
+    "it": "Carburante"
+  },
+  "graph": {
+    "en": "Price history",
+    "de": "Preisverlauf",
+    "fr": "Historique des prix",
+    "es": "Historial de precios",
+    "it": "Storico prezzi"
+  },
+  "minimum": {
+    "en": "Minimum",
+    "de": "Minimum",
+    "fr": "Minimum",
+    "es": "Mínimo",
+    "it": "Minimo"
+  },
+  "maximum": {
+    "en": "Maximum",
+    "de": "Maximum",
+    "fr": "Maximum",
+    "es": "Máximo",
+    "it": "Massimo"
+  },
+  "current": {
+    "en": "Current",
+    "de": "Aktuell",
+    "fr": "Actuel",
+    "es": "Actual",
+    "it": "Attuale"
+  },
+  "day": {
+    "en": "day",
+    "de": "Tag",
+    "fr": "jour",
+    "es": "día",
+    "it": "giorno"
+  },
+  "days": {
+    "en": "days",
+    "de": "Tage",
+    "fr": "jours",
+    "es": "días",
+    "it": "giorni"
+  },
+  "loading": {
+    "en": "Loading price history…",
+    "de": "Preisverlauf wird geladen…",
+    "fr": "Chargement de l’historique…",
+    "es": "Cargando historial…",
+    "it": "Caricamento dello storico…"
+  },
+  "no_history": {
+    "en": "No recorded price history available.",
+    "de": "Keine aufgezeichneten Preisdaten verfügbar.",
+    "fr": "Aucun historique de prix enregistré.",
+    "es": "No hay historial de precios registrado.",
+    "it": "Nessuno storico prezzi registrato."
+  },
+  "history_error": {
+    "en": "Unable to load Home Assistant history.",
+    "de": "Home-Assistant-Historie konnte nicht geladen werden.",
+    "fr": "Impossible de charger l’historique Home Assistant.",
+    "es": "No se pudo cargar el historial de Home Assistant.",
+    "it": "Impossibile caricare lo storico di Home Assistant."
+  },
+  "stats_note": {
+    "en": "Hourly recorder averages; min/max from recorder statistics",
+    "de": "Stündliche Recorder-Mittelwerte; Min/Max aus Statistik",
+    "fr": "Moyennes horaires du Recorder ; min/max des statistiques",
+    "es": "Medias horarias de Recorder; mín./máx. de estadísticas",
+    "it": "Medie orarie del Recorder; min/max dalle statistiche"
+  },
+  "partial_note": {
+    "en": "History covers only part of the selected period",
+    "de": "Historie deckt nur einen Teil des Zeitraums ab",
+    "fr": "Historique partiel sur la période choisie",
+    "es": "Historial parcial del período elegido",
+    "it": "Storico parziale nel periodo selezionato"
+  },
+  "some_missing": {
+    "en": "Some stations have no history",
+    "de": "Für einige Tankstellen fehlt die Historie",
+    "fr": "Historique absent pour certaines stations",
+    "es": "Algunas estaciones no tienen historial",
+    "it": "Storico assente per alcune stazioni"
+  },
+  "editor_intro": {
+    "en": "Select existing Home Assistant entities. No external service or additional custom card is needed.",
+    "de": "Vorhandene Home-Assistant-Entitäten auswählen. Keine externen Dienste oder zusätzlichen Custom Cards nötig.",
+    "fr": "Sélectionnez des entités Home Assistant existantes. Aucun service externe ni carte supplémentaire.",
+    "es": "Selecciona entidades existentes de Home Assistant. Sin servicios externos ni otras tarjetas.",
+    "it": "Seleziona entità Home Assistant esistenti. Nessun servizio esterno o scheda aggiuntiva."
+  },
+  "title": {
+    "en": "Card title",
+    "de": "Kartentitel",
+    "fr": "Titre de la carte",
+    "es": "Título de la tarjeta",
+    "it": "Titolo scheda"
+  },
+  "language": {
+    "en": "Language",
+    "de": "Sprache",
+    "fr": "Langue",
+    "es": "Idioma",
+    "it": "Lingua"
+  },
+  "auto": {
+    "en": "Automatic",
+    "de": "Automatisch",
+    "fr": "Automatique",
+    "es": "Automático",
+    "it": "Automatico"
+  },
+  "stations": {
+    "en": "Stations",
+    "de": "Tankstellen",
+    "fr": "Stations",
+    "es": "Estaciones",
+    "it": "Stazioni"
+  },
+  "station_help": {
+    "en": "Add stations in the desired order. Assign any existing price entities and optionally a status entity.",
+    "de": "Tankstellen in gewünschter Reihenfolge hinzufügen. Beliebige Preissensoren und optional einen Status zuordnen.",
+    "fr": "Ajoutez les stations dans l’ordre souhaité et associez les entités de prix et éventuellement d’état.",
+    "es": "Añade estaciones en el orden deseado y asigna entidades de precio y estado opcional.",
+    "it": "Aggiungi stazioni nell’ordine desiderato e assegna entità prezzo e stato facoltativo."
+  },
+  "name": {
+    "en": "Station name",
+    "de": "Tankstellenname",
+    "fr": "Nom de la station",
+    "es": "Nombre de estación",
+    "it": "Nome stazione"
+  },
+  "brand": {
+    "en": "Brand logo",
+    "de": "Markenlogo",
+    "fr": "Logo de marque",
+    "es": "Logotipo de marca",
+    "it": "Logo del marchio"
+  },
+  "generic": {
+    "en": "Generic fuel icon",
+    "de": "Generisches Tankstellensymbol",
+    "fr": "Icône de carburant générique",
+    "es": "Icono de combustible genérico",
+    "it": "Icona carburante generica"
+  },
+  "logo": {
+    "en": "Custom local logo (optional)",
+    "de": "Eigenes lokales Logo (optional)",
+    "fr": "Logo local personnalisé (facultatif)",
+    "es": "Logotipo local personalizado (opcional)",
+    "it": "Logo locale personalizzato (facoltativo)"
+  },
+  "local_only": {
+    "en": "Only local image paths, e.g. /local/logos/station.webp. External URLs are ignored.",
+    "de": "Nur lokale Bildpfade, z. B. /local/logos/station.webp. Externe URLs werden ignoriert.",
+    "fr": "Chemins d’images locaux uniquement. Les URL externes sont ignorées.",
+    "es": "Solo rutas de imágenes locales. Las URL externas se ignoran.",
+    "it": "Solo percorsi di immagini locali. Gli URL esterni vengono ignorati."
+  },
+  "local_only_short": {
+    "en": "Local data only",
+    "de": "Nur lokale Daten",
+    "fr": "Données locales uniquement",
+    "es": "Solo datos locales",
+    "it": "Solo dati locali"
+  },
+  "prices": {
+    "en": "Fuel price entities",
+    "de": "Kraftstoffpreisentitäten",
+    "fr": "Entités de prix",
+    "es": "Entidades de precios",
+    "it": "Entità prezzi"
+  },
+  "price_entity": {
+    "en": "Price entity",
+    "de": "Preisentität",
+    "fr": "Entité de prix",
+    "es": "Entidad de precio",
+    "it": "Entità prezzo"
+  },
+  "entity_placeholder": {
+    "en": "Select entity ID",
+    "de": "Entität auswählen",
+    "fr": "Sélectionner une entité",
+    "es": "Seleccionar entidad",
+    "it": "Seleziona entità"
+  },
+  "add_fuel": {
+    "en": "Add fuel type",
+    "de": "Kraftstoffsorte hinzufügen",
+    "fr": "Ajouter un carburant",
+    "es": "Añadir combustible",
+    "it": "Aggiungi carburante"
+  },
+  "status_entity": {
+    "en": "Status entity (optional)",
+    "de": "Statusentität (optional)",
+    "fr": "Entité d’état (facultatif)",
+    "es": "Entidad de estado (opcional)",
+    "it": "Entità stato (facoltativo)"
+  },
+  "open_values": {
+    "en": "Custom open states",
+    "de": "Eigene Zustände für geöffnet",
+    "fr": "États ouverts personnalisés",
+    "es": "Estados de apertura propios",
+    "it": "Stati aperti personalizzati"
+  },
+  "closed_values": {
+    "en": "Custom closed states",
+    "de": "Eigene Zustände für geschlossen",
+    "fr": "États fermés personnalisés",
+    "es": "Estados de cierre propios",
+    "it": "Stati chiusi personalizzati"
+  },
+  "status_help": {
+    "en": "Leave both state lists empty for automatic recognition, or enter comma-separated raw HA state values for both.",
+    "de": "Beide Felder leer lassen für automatische Erkennung, sonst rohe HA-Zustände für beide Fälle kommagetrennt eintragen.",
+    "fr": "Laissez les deux listes vides pour la détection automatique ou saisissez les états HA bruts séparés par des virgules.",
+    "es": "Deja ambas listas vacías para detección automática o introduce estados HA separados por comas.",
+    "it": "Lascia vuoti entrambi i campi per il rilevamento automatico o inserisci gli stati HA separati da virgole."
+  },
+  "detect": {
+    "en": "Find related entities on the same device",
+    "de": "Zugehörige Entitäten am selben Gerät suchen",
+    "fr": "Rechercher les entités du même appareil",
+    "es": "Buscar entidades del mismo dispositivo",
+    "it": "Cerca entità dello stesso dispositivo"
+  },
+  "select_first": {
+    "en": "Select a price entity first.",
+    "de": "Zuerst eine Preisentität auswählen.",
+    "fr": "Sélectionnez d’abord une entité de prix.",
+    "es": "Selecciona primero una entidad de precio.",
+    "it": "Seleziona prima un’entità prezzo."
+  },
+  "detecting": {
+    "en": "Finding related entities…",
+    "de": "Suche zugehörige Entitäten…",
+    "fr": "Recherche des entités associées…",
+    "es": "Buscando entidades relacionadas…",
+    "it": "Ricerca delle entità associate…"
+  },
+  "detected": {
+    "en": "Suggestions added where possible. Please check the assignments.",
+    "de": "Vorschläge soweit möglich ergänzt. Bitte Zuordnung prüfen.",
+    "fr": "Suggestions ajoutées si possible. Vérifiez les associations.",
+    "es": "Sugerencias añadidas si fue posible. Comprueba las asignaciones.",
+    "it": "Suggerimenti aggiunti se possibile. Controlla le associazioni."
+  },
+  "nothing_detected": {
+    "en": "No additional matching sensors found. You can select them manually.",
+    "de": "Keine weiteren passenden Sensoren gefunden. Du kannst sie manuell auswählen.",
+    "fr": "Aucun autre capteur correspondant trouvé. Vous pouvez les sélectionner manuellement.",
+    "es": "No se encontraron más sensores coincidentes. Puedes seleccionarlos manualmente.",
+    "it": "Nessun altro sensore corrispondente trovato. Puoi selezionarli manualmente."
+  },
+  "add_station": {
+    "en": "Add station",
+    "de": "Tankstelle hinzufügen",
+    "fr": "Ajouter une station",
+    "es": "Añadir estación",
+    "it": "Aggiungi stazione"
+  },
+  "remove": {
+    "en": "Remove",
+    "de": "Entfernen",
+    "fr": "Supprimer",
+    "es": "Eliminar",
+    "it": "Rimuovi"
+  },
+  "up": {
+    "en": "Move up",
+    "de": "Nach oben verschieben",
+    "fr": "Monter",
+    "es": "Subir",
+    "it": "Sposta su"
+  },
+  "down": {
+    "en": "Move down",
+    "de": "Nach unten verschieben",
+    "fr": "Descendre",
+    "es": "Bajar",
+    "it": "Sposta giù"
+  },
+  "display": {
+    "en": "Price display",
+    "de": "Preisanzeige",
+    "fr": "Affichage des prix",
+    "es": "Visualización de precios",
+    "it": "Visualizzazione prezzi"
+  },
+  "columns": {
+    "en": "Columns",
+    "de": "Spalten",
+    "fr": "Colonnes",
+    "es": "Columnas",
+    "it": "Colonne"
+  },
+  "sort": {
+    "en": "Station order",
+    "de": "Tankstellenreihenfolge",
+    "fr": "Ordre des stations",
+    "es": "Orden de estaciones",
+    "it": "Ordine stazioni"
+  },
+  "manual": {
+    "en": "Manual",
+    "de": "Manuell",
+    "fr": "Manuel",
+    "es": "Manual",
+    "it": "Manuale"
+  },
+  "price": {
+    "en": "By price",
+    "de": "Nach Preis",
+    "fr": "Par prix",
+    "es": "Por precio",
+    "it": "Per prezzo"
+  },
+  "name_sort": {
+    "en": "Alphabetical",
+    "de": "Alphabetisch",
+    "fr": "Alphabétique",
+    "es": "Alfabético",
+    "it": "Alfabetico"
+  },
+  "fuel_display": {
+    "en": "Fuel display mode",
+    "de": "Kraftstoff-Darstellung",
+    "fr": "Affichage des carburants",
+    "es": "Modo de combustible",
+    "it": "Visualizzazione carburante"
+  },
+  "single": {
+    "en": "One fuel at a time",
+    "de": "Eine Sorte mit Auswahl",
+    "fr": "Un carburant à la fois",
+    "es": "Un combustible a la vez",
+    "it": "Un carburante alla volta"
+  },
+  "all": {
+    "en": "All configured fuel types",
+    "de": "Alle konfigurierten Sorten",
+    "fr": "Tous les carburants configurés",
+    "es": "Todos los combustibles configurados",
+    "it": "Tutti i carburanti configurati"
+  },
+  "default_fuel": {
+    "en": "Initial fuel type",
+    "de": "Kraftstoff beim Start",
+    "fr": "Carburant initial",
+    "es": "Combustible inicial",
+    "it": "Carburante iniziale"
+  },
+  "decimals": {
+    "en": "Decimal places",
+    "de": "Nachkommastellen",
+    "fr": "Décimales",
+    "es": "Decimales",
+    "it": "Decimali"
+  },
+  "default_unit": {
+    "en": "Fallback price unit",
+    "de": "Ersatz-Preiseinheit",
+    "fr": "Unité de prix par défaut",
+    "es": "Unidad de precio predeterminada",
+    "it": "Unità di prezzo predefinita"
+  },
+  "show_logos": {
+    "en": "Show logos",
+    "de": "Logos anzeigen",
+    "fr": "Afficher les logos",
+    "es": "Mostrar logotipos",
+    "it": "Mostra loghi"
+  },
+  "logo_size": {
+    "en": "Logo size (px)",
+    "de": "Logogröße (px)",
+    "fr": "Taille des logos (px)",
+    "es": "Tamaño del logotipo (px)",
+    "it": "Dimensione logo (px)"
+  },
+  "show_status": {
+    "en": "Show opening status",
+    "de": "Öffnungsstatus anzeigen",
+    "fr": "Afficher l’état d’ouverture",
+    "es": "Mostrar estado de apertura",
+    "it": "Mostra stato di apertura"
+  },
+  "dim_closed": {
+    "en": "Dim closed stations",
+    "de": "Geschlossene Tankstellen ausgrauen",
+    "fr": "Atténuer les stations fermées",
+    "es": "Atenuar estaciones cerradas",
+    "it": "Attenua stazioni chiuse"
+  },
+  "exclude_closed": {
+    "en": "Exclude closed stations from best price",
+    "de": "Geschlossene vom Bestpreis ausschließen",
+    "fr": "Exclure les stations fermées du meilleur prix",
+    "es": "Excluir estaciones cerradas del mejor precio",
+    "it": "Escludi stazioni chiuse dal miglior prezzo"
+  },
+  "show_difference": {
+    "en": "Show price difference",
+    "de": "Preisdifferenz anzeigen",
+    "fr": "Afficher l’écart de prix",
+    "es": "Mostrar diferencia de precio",
+    "it": "Mostra differenza prezzo"
+  },
+  "highlight": {
+    "en": "Highlight cheapest price",
+    "de": "Günstigsten Preis umrahmen",
+    "fr": "Mettre en évidence le meilleur prix",
+    "es": "Resaltar el precio más bajo",
+    "it": "Evidenzia il prezzo più basso"
+  },
+  "highlight_color": {
+    "en": "Best price border color",
+    "de": "Bestpreis-Rahmenfarbe",
+    "fr": "Couleur du cadre meilleur prix",
+    "es": "Color del borde del mejor precio",
+    "it": "Colore bordo miglior prezzo"
+  },
+  "highlight_width": {
+    "en": "Best price border width (px)",
+    "de": "Bestpreis-Rahmenstärke (px)",
+    "fr": "Épaisseur du cadre (px)",
+    "es": "Grosor del borde (px)",
+    "it": "Spessore bordo (px)"
+  },
+  "show_graph": {
+    "en": "Show price chart",
+    "de": "Preisgraph anzeigen",
+    "fr": "Afficher le graphique",
+    "es": "Mostrar gráfico",
+    "it": "Mostra grafico"
+  },
+  "graph_mode": {
+    "en": "Chart mode",
+    "de": "Graph-Modus",
+    "fr": "Mode du graphique",
+    "es": "Modo del gráfico",
+    "it": "Modalità grafico"
+  },
+  "selected": {
+    "en": "Selected station",
+    "de": "Ausgewählte Tankstelle",
+    "fr": "Station sélectionnée",
+    "es": "Estación seleccionada",
+    "it": "Stazione selezionata"
+  },
+  "compare": {
+    "en": "Compare stations",
+    "de": "Tankstellen vergleichen",
+    "fr": "Comparer les stations",
+    "es": "Comparar estaciones",
+    "it": "Confronta stazioni"
+  },
+  "history_days": {
+    "de": "Standardzeitraum (Tage)",
+    "en": "Default range (days)",
+    "fr": "Période par défaut (jours)",
+    "es": "Período predeterminado (días)",
+    "it": "Periodo predefinito (giorni)"
+  },
+  "history_source": {
+    "en": "History source",
+    "de": "Historienquelle",
+    "fr": "Source de l’historique",
+    "es": "Fuente del historial",
+    "it": "Fonte storico"
+  },
+  "history": {
+    "en": "Recorder history (state changes)",
+    "de": "Recorder-Historie (Zustandswechsel)",
+    "fr": "Historique Recorder (changements d’état)",
+    "es": "Historial Recorder (cambios de estado)",
+    "it": "Storico Recorder (cambi di stato)"
+  },
+  "statistics": {
+    "en": "Recorder statistics (hourly)",
+    "de": "Recorder-Statistik (stündlich)",
+    "fr": "Statistiques Recorder (horaires)",
+    "es": "Estadísticas Recorder (horarias)",
+    "it": "Statistiche Recorder (orarie)"
+  },
+  "history_help": {
+    "en": "Automatic: use history for up to 10 days, statistics for longer periods when available. Data availability depends on the recorder and sensors.",
+    "de": "Automatik: Historie bis 10 Tage, bei längeren Zeiträumen Statistik, sofern vorhanden. Daten hängen von Recorder und Sensoren ab.",
+    "fr": "Automatique : historique jusqu’à 10 jours, statistiques au-delà si disponibles. Dépend du Recorder et des capteurs.",
+    "es": "Automático: historial hasta 10 días; estadísticas en períodos mayores si existen. Depende de Recorder y sensores.",
+    "it": "Automatico: storico fino a 10 giorni, statistiche per periodi maggiori se disponibili. Dipende da Recorder e sensori."
+  },
+  "graph_height": {
+    "en": "Chart height (px)",
+    "de": "Graphenhöhe (px)",
+    "fr": "Hauteur du graphique (px)",
+    "es": "Altura del gráfico (px)",
+    "it": "Altezza grafico (px)"
+  },
+  "line_width": {
+    "en": "Price line width (px)",
+    "de": "Preis-Linienstärke (px)",
+    "fr": "Épaisseur de la courbe (px)",
+    "es": "Grosor de línea (px)",
+    "it": "Spessore linea (px)"
+  },
+  "line_color": {
+    "en": "Price line color",
+    "de": "Preis-Linienfarbe",
+    "fr": "Couleur de la courbe",
+    "es": "Color de línea",
+    "it": "Colore linea prezzo"
+  },
+  "min_color": {
+    "en": "Minimum color",
+    "de": "Minimum-Farbe",
+    "fr": "Couleur du minimum",
+    "es": "Color del mínimo",
+    "it": "Colore minimo"
+  },
+  "max_color": {
+    "en": "Maximum color",
+    "de": "Maximum-Farbe",
+    "fr": "Couleur du maximum",
+    "es": "Color del máximo",
+    "it": "Colore massimo"
+  },
+  "show_summary": {
+    "en": "Show min/current/max values",
+    "de": "Min/Aktuell/Max anzeigen",
+    "fr": "Afficher min/actuel/max",
+    "es": "Mostrar mín./actual/máx.",
+    "it": "Mostra min/attuale/max"
+  },
+  "show_legend": {
+    "en": "Show legend",
+    "de": "Legende anzeigen",
+    "fr": "Afficher la légende",
+    "es": "Mostrar leyenda",
+    "it": "Mostra legenda"
+  },
+  "axis_mode": {
+    "en": "Y-axis scale",
+    "de": "Y-Achsen-Skalierung",
+    "fr": "Échelle de l’axe Y",
+    "es": "Escala del eje Y",
+    "it": "Scala asse Y"
+  },
+  "axis_min": {
+    "en": "Y-axis minimum",
+    "de": "Y-Achse Minimum",
+    "fr": "Minimum axe Y",
+    "es": "Mínimo eje Y",
+    "it": "Minimo asse Y"
+  },
+  "axis_max": {
+    "en": "Y-axis maximum",
+    "de": "Y-Achse Maximum",
+    "fr": "Maximum axe Y",
+    "es": "Máximo eje Y",
+    "it": "Massimo asse Y"
+  },
+  "design": {
+    "en": "Appearance",
+    "de": "Design",
+    "fr": "Apparence",
+    "es": "Apariencia",
+    "it": "Aspetto"
+  },
+  "background_color": {
+    "en": "Background color",
+    "de": "Hintergrundfarbe",
+    "fr": "Couleur de fond",
+    "es": "Color de fondo",
+    "it": "Colore sfondo"
+  },
+  "background_opacity": {
+    "en": "Background opacity (%)",
+    "de": "Hintergrund-Deckkraft (%)",
+    "fr": "Opacité du fond (%)",
+    "es": "Opacidad del fondo (%)",
+    "it": "Opacità sfondo (%)"
+  },
+  "show_border": {
+    "en": "Show card border",
+    "de": "Kartenrahmen anzeigen",
+    "fr": "Afficher le cadre",
+    "es": "Mostrar borde",
+    "it": "Mostra bordo"
+  },
+  "border_color": {
+    "en": "Card border color",
+    "de": "Kartenrahmenfarbe",
+    "fr": "Couleur du cadre",
+    "es": "Color del borde",
+    "it": "Colore bordo"
+  },
+  "border_width": {
+    "en": "Card border width (px)",
+    "de": "Kartenrahmenstärke (px)",
+    "fr": "Épaisseur du cadre (px)",
+    "es": "Grosor del borde (px)",
+    "it": "Spessore bordo (px)"
+  },
+  "border_radius": {
+    "en": "Card corner radius (px)",
+    "de": "Karten-Eckenradius (px)",
+    "fr": "Arrondi du cadre (px)",
+    "es": "Radio de esquina (px)",
+    "it": "Raggio angoli (px)"
+  },
+  "advanced": {
+    "en": "Advanced settings",
+    "de": "Erweiterte Einstellungen",
+    "fr": "Paramètres avancés",
+    "es": "Ajustes avanzados",
+    "it": "Impostazioni avanzate"
+  },
+  "station_help_short": {
+    "en": "Add stations in the desired order. Select a price sensor; other settings are optional.",
+    "de": "Tankstellen in gewünschter Reihenfolge hinzufügen. Preissensor auswählen, alles Weitere ist optional.",
+    "fr": "Ajoutez les stations dans l’ordre souhaité. Sélectionnez un capteur de prix ; le reste est facultatif.",
+    "es": "Añade las estaciones en el orden deseado. Selecciona un sensor de precio; el resto es opcional.",
+    "it": "Aggiungi le stazioni nell’ordine desiderato. Seleziona un sensore prezzo; il resto è facoltativo."
+  },
+  "new_station": {
+    "en": "New station",
+    "de": "Neue Tankstelle",
+    "fr": "Nouvelle station",
+    "es": "Nueva estación",
+    "it": "Nuova stazione"
+  },
+  "status_configured": {
+    "en": "Opening status",
+    "de": "Öffnungsstatus",
+    "fr": "État d’ouverture",
+    "es": "Estado de apertura",
+    "it": "Stato di apertura"
+  },
+  "border_opacity": {
+    "en": "Border opacity (%)",
+    "de": "Rahmen-Deckkraft (%)",
+    "fr": "Opacité de la bordure (%)",
+    "es": "Opacidad del borde (%)",
+    "it": "Opacità del bordo (%)"
+  },
+  "show_shadow": {
+    "en": "Card shadow",
+    "de": "Kartenschatten anzeigen",
+    "fr": "Ombre de la carte",
+    "es": "Sombra de la tarjeta",
+    "it": "Ombra della scheda"
+  },
+  "colors": {
+    "en": "Colors and line styles",
+    "de": "Farben und Linien",
+    "fr": "Couleurs et styles de lignes",
+    "es": "Colores y estilos de línea",
+    "it": "Colori e stili delle linee"
+  },
+  "reset_appearance": {
+    "en": "Restore default design",
+    "de": "Standarddesign wiederherstellen",
+    "fr": "Rétablir le design par défaut",
+    "es": "Restaurar diseño predeterminado",
+    "it": "Ripristina design predefinito"
+  },
+  "reset_appearance_help": {
+    "en": "Resets colors, borders and background only. Stations and chart settings are retained.",
+    "de": "Setzt nur Farben, Rahmen, Linien und Hintergrund zurück. Tankstellen und Graph-Optionen bleiben erhalten.",
+    "fr": "Réinitialise uniquement couleurs, bordures et fond. Les stations et options du graphique sont conservées.",
+    "es": "Restablece solo colores, bordes y fondo. Conserva estaciones y opciones del gráfico.",
+    "it": "Ripristina solo colori, bordi e sfondo. Stazioni e opzioni del grafico restano invariati."
+  },
+  "display_description": {
+    "en": "Columns, logos and best price",
+    "de": "Spalten, Logos und Bestpreis",
+    "fr": "Colonnes, logos et meilleur prix",
+    "es": "Columnas, logos y mejor precio",
+    "it": "Colonne, loghi e miglior prezzo"
+  },
+  "graph_description": {
+    "en": "Time range, daily limits and history",
+    "de": "Zeitraum, Tagesgrenzen und Historie",
+    "fr": "Période, limites quotidiennes et historique",
+    "es": "Período, límites diarios e historial",
+    "it": "Periodo, limiti giornalieri e cronologia"
+  },
+  "design_description": {
+    "en": "Background, frame and colors",
+    "de": "Hintergrund, Rahmen und Farben",
+    "fr": "Fond, bordure et couleurs",
+    "es": "Fondo, borde y colores",
+    "it": "Sfondo, bordo e colori"
+  },
+  "detect_short": {
+    "en": "Find related sensors",
+    "de": "Weitere Sensoren finden",
+    "fr": "Rechercher des capteurs associés",
+    "es": "Buscar sensores relacionados",
+    "it": "Trova sensori associati"
+  },
+  "suggestions_hint": {
+    "en": "Select the additional sensors you want to use.",
+    "de": "Wähle die zusätzlichen Sensoren aus, die du verwenden möchtest.",
+    "fr": "Sélectionnez les capteurs supplémentaires à utiliser.",
+    "es": "Selecciona los sensores adicionales que quieras usar.",
+    "it": "Seleziona i sensori aggiuntivi da utilizzare."
+  },
+  "use_sensor": {
+    "en": "Use",
+    "de": "Übernehmen",
+    "fr": "Utiliser",
+    "es": "Usar",
+    "it": "Usa"
+  },
+  "nothing_to_configure": {
+    "en": "No additional options are active.",
+    "de": "Keine weiteren Optionen aktiv.",
+    "fr": "Aucune option supplémentaire active.",
+    "es": "No hay más opciones activas.",
+    "it": "Nessuna altra opzione attiva."
+  },
+  "show_limits": {
+    "en": "Show daily minimum and maximum",
+    "de": "Tagesminimum und -maximum anzeigen",
+    "fr": "Afficher le minimum et le maximum quotidiens",
+    "es": "Mostrar mínimo y máximo diarios",
+    "it": "Mostra minimo e massimo giornalieri"
+  },
+  "provisional_note": {
+    "en": "Today’s limits include yesterday as a temporary reference",
+    "de": "Heutige Grenzen berücksichtigen den Vortag vorläufig",
+    "fr": "Les limites du jour incluent provisoirement celles de la veille",
+    "es": "Los límites de hoy incluyen provisionalmente los de ayer",
+    "it": "I limiti di oggi includono provvisoriamente quelli di ieri"
+  },
+  "limits_note": {
+    "en": "Daily limits for",
+    "de": "Tagesgrenzen für",
+    "fr": "Limites quotidiennes pour",
+    "es": "Límites diarios de",
+    "it": "Limiti giornalieri per"
+  },
+  "raw_tail_note": {
+    "en": "Latest values from history",
+    "de": "Neueste Werte aus dem Verlauf",
+    "fr": "Dernières valeurs de l’historique",
+    "es": "Últimos valores del historial",
+    "it": "Ultimi valori dalla cronologia"
+  },
+  "held_note": {
+    "en": "Missing observations are shown using the last known value, for display only",
+    "de": "Datenlücken werden nur grafisch mit dem letzten bekannten Wert überbrückt",
+    "fr": "Les données manquantes sont représentées par la dernière valeur connue, uniquement pour l’affichage",
+    "es": "Los datos ausentes se muestran con el último valor conocido, solo a efectos de visualización",
+    "it": "I dati mancanti sono visualizzati usando l’ultimo valore noto, solo a scopo grafico"
+  },
+  "held_value": {
+    "en": "last known",
+    "de": "zuletzt bekannt",
+    "fr": "dernière valeur connue",
+    "es": "último valor conocido",
+    "it": "ultimo valore noto"
+  },
+  "last_24_hours": {
+    "de": "24 Stunden",
+    "en": "24 hours",
+    "fr": "24 heures",
+    "es": "24 horas",
+    "it": "24 ore"
+  },
+  "history_range": {
+    "de": "Zeitraum auswählen",
+    "en": "Select history range",
+    "fr": "Choisir la période",
+    "es": "Seleccionar período",
+    "it": "Seleziona periodo"
+  },
+  "open_entity_history": {
+    "en": "Open history in Home Assistant",
+    "de": "Verlauf in Home Assistant öffnen",
+    "fr": "Ouvrir l’historique dans Home Assistant",
+    "es": "Abrir el historial en Home Assistant",
+    "it": "Apri la cronologia in Home Assistant"
+  }
+}

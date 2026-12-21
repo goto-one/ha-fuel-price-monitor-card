@@ -1,0 +1,180 @@
+Logo source records supplied by the user. Wikimedia metadata not independently verified.
+User-supplied WebP assets: aral.webp, jet2.webp, hem2.webp, esso2.webp, schwaiger2.webp, edeka.webp, kaufland.webp, globus.webp, vmarkt.webp, bp.webp, bp3.webp, bp2.webp, bp1.webp. Original provenance/license unknown.
+All brand marks remain subject to applicable rights. Check redistribution rights before public release.
+All raster images were re-encoded to WebP and resized to max 256 px; original proportions preserved.
+
+Fuel Price Monitor Card - Logo-Kandidaten (nicht visuell verifiziert)
+Nur zur lokalen Sichtung. Vor Veroeffentlichung Rechte und Markenidentitaet pruefen.
+Unbekannte Lizenz bedeutet nicht Public Domain.
+Commons-Vorschaubilder, normalerweise 250 Pixel breit.
+
+file: shell.png
+title: File:Shell wordmark 2019.svg
+source: https://commons.wikimedia.org/wiki/File:Shell_wordmark_2019.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Shell_wordmark_2019.svg/250px-Shell_wordmark_2019.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/e/e3/Shell_wordmark_2019.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Royal Dutch Shell
+attribution: Unbekannt
+--------------------------------------------------
+file: totalenergies.png
+title: File:Logo TotalEnergies (2021).png
+source: https://commons.wikimedia.org/wiki/File:Logo_TotalEnergies_(2021).png
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Logo_TotalEnergies_%282021%29.png/250px-Logo_TotalEnergies_%282021%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/f/f0/Logo_TotalEnergies_%282021%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: TotalEnergies
+attribution: Unbekannt
+--------------------------------------------------
+file: total_alt.png
+title: File:Total 1980 logo.svg
+source: https://commons.wikimedia.org/wiki/File:Total_1980_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Total_1980_logo.svg/250px-Total_1980_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/a/ac/Total_1980_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Total S.A.
+attribution: Unbekannt
+--------------------------------------------------
+file: agip.png
+title: File:Agip wordmark.svg
+source: https://commons.wikimedia.org/wiki/File:Agip_wordmark.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Agip_wordmark.svg/250px-Agip_wordmark.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/4/48/Agip_wordmark.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Agip S.p.A.
+attribution: Unbekannt
+--------------------------------------------------
+file: avia.png
+title: File:AVIA International logo.svg
+source: https://commons.wikimedia.org/wiki/File:AVIA_International_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/AVIA_International_logo.svg/250px-AVIA_International_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/c/c0/AVIA_International_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Unknown author Unknown author
+attribution: Unbekannt
+--------------------------------------------------
+file: star.png
+title: File:Star Tankstelle Logo 2020.svg
+source: https://commons.wikimedia.org/wiki/File:Star_Tankstelle_Logo_2020.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Star_Tankstelle_Logo_2020.svg/250px-Star_Tankstelle_Logo_2020.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/e/ed/Star_Tankstelle_Logo_2020.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: ORLEN Deutschland GmbH
+attribution: Unbekannt
+--------------------------------------------------
+file: orlen.png
+title: File:Orlen wordmark logo.svg
+source: https://commons.wikimedia.org/wiki/File:Orlen_wordmark_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Orlen_wordmark_logo.svg/250px-Orlen_wordmark_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/d/d1/Orlen_wordmark_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: ORLEN SA
+attribution: Unbekannt
+--------------------------------------------------
+file: agrola.png
+title: File:Agrola logo.svg
+source: https://commons.wikimedia.org/wiki/File:Agrola_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Agrola_logo.svg/250px-Agrola_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/7/7e/Agrola_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Unknown author Unknown author
+attribution: Unbekannt
+--------------------------------------------------
+file: circle_k.png
+title: File:Circle K logo 2016.svg
+source: https://commons.wikimedia.org/wiki/File:Circle_K_logo_2015.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Circle_K_logo_2015.svg/250px-Circle_K_logo_2015.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/7/7e/Circle_K_logo_2015.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Circle K
+attribution: Unbekannt
+--------------------------------------------------
+file: gulf.png
+title: File:Gulf Oil logo.svg
+source: https://commons.wikimedia.org/wiki/File:Gulf_Oil_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Gulf_Oil_logo.svg/250px-Gulf_Oil_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/7/72/Gulf_Oil_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Gulf Oil
+attribution: Unbekannt
+--------------------------------------------------
+file: benzina.jpg
+title: File:Benzina ORLEN - logo.jpg
+source: https://commons.wikimedia.org/wiki/File:Benzina_ORLEN_-_logo.jpg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Benzina_ORLEN_-_logo.jpg/250px-Benzina_ORLEN_-_logo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/6/64/Benzina_ORLEN_-_logo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: CC BY 4.0
+license_url: https://creativecommons.org/licenses/by/4.0
+artist: ORLEN Unipetrol RPA s.r.o., BENZINA ,odštěpný závod
+attribution: Unbekannt
+--------------------------------------------------
+file: leclerc.png
+title: File:E.Leclerc logo.svg
+source: https://commons.wikimedia.org/wiki/File:E.Leclerc_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/E.Leclerc_logo.svg/250px-E.Leclerc_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/1/14/E.Leclerc_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: E.Leclerc
+attribution: Unbekannt
+--------------------------------------------------
+file: repsol.png
+title: File:Repsol logo.svg
+source: https://commons.wikimedia.org/wiki/File:Repsol_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Repsol_logo.svg/250px-Repsol_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/e/e8/Repsol_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Repsol
+attribution: Unbekannt
+--------------------------------------------------
+file: moeve.png
+title: File:Moeve logo.svg
+source: https://commons.wikimedia.org/wiki/File:Moeve_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Moeve_logo.svg/250px-Moeve_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/7/75/Moeve_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: es:Moeve
+attribution: Unbekannt
+--------------------------------------------------
+file: texaco.png
+title: File:Texaco logo.svg
+source: https://commons.wikimedia.org/wiki/File:Texaco_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Texaco_logo.svg/250px-Texaco_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/8/8f/Texaco_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Texaco
+attribution: Unbekannt
+--------------------------------------------------
+file: chevron.png
+title: File:Chevron Logo.svg
+source: https://commons.wikimedia.org/wiki/File:Chevron_Logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Chevron_Logo.svg/250px-Chevron_Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/8/86/Chevron_Logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: Chevron Corporation
+attribution: Unbekannt
+--------------------------------------------------
+file: mobil.png
+title: File:Mobil logo.svg
+source: https://commons.wikimedia.org/wiki/File:Mobil_logo.svg
+thumbnail: https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Mobil_logo.svg/250px-Mobil_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+original: https://upload.wikimedia.org/wikipedia/commons/3/3d/Mobil_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
+license: Public domain
+license_url: Unbekannt
+artist: The original uploader was Cheeselouise at English Wikipedia .
+attribution: Unbekannt
+--------------------------------------------------
