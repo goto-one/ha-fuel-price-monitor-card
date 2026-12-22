@@ -20,13 +20,13 @@ Die Card fasst deine vorhandenen Kraftstoffpreissensoren in einer schnellen Dash
 3. **Fuel Price Monitor Card** suchen und herunterladen.
 4. Dashboard neu laden, bearbeiten und über **Karte hinzufügen** die Fuel Price Monitor Card auswählen.
 
-Dazu muss das Repository mit dem Release `v0.1.7` und der JS-Datei veröffentlicht sein. Die Installation als benutzerdefiniertes Repository ist vorbereitet; eine Aufnahme in den offiziellen HACS-Katalog wird nicht behauptet.
+Die Installation als benutzerdefiniertes HACS-Repository wurde vom Maintainer mit v0.1.7 erfolgreich durchgeführt. Eine Aufnahme in den offiziellen HACS-Katalog wird nicht behauptet. Für das Update auf v0.1.8 muss der neue Release veröffentlicht werden.
 
 ### Manuell
 
 1. `fuel-price-monitor-card.js` aus dem Release herunterladen und nach `/config/www/` kopieren. Beim erstmaligen Anlegen des Ordners `www` ist gegebenenfalls ein HA-Neustart nötig.
 2. Unter **Einstellungen → Dashboards → Ressourcen** eine Ressource hinzufügen. Gegebenenfalls im Benutzerprofil den erweiterten Modus aktivieren.
-3. URL `/local/fuel-price-monitor-card.js?v=0.1.7`, Typ **JavaScript-Modul** auswählen.
+3. URL `/local/fuel-price-monitor-card.js?v=0.1.8`, Typ **JavaScript-Modul** auswählen.
 4. Browser neu laden und die Karte zum Dashboard hinzufügen.
 
 Du brauchst nur diese eine JS-Datei. Die Logos und alle weiteren Bestandteile sind bereits enthalten.
@@ -91,7 +91,7 @@ Bei bekannten Marken werden die eingebetteten Logos bevorzugt. Du brauchst keine
 
 ## Update von einer älteren Version
 
-Bei HACS über die normale Update-Funktion aktualisieren. Bei manueller Installation die vorhandene JS-Datei ersetzen und die bestehende Ressource auf `?v=0.1.7` ändern. Keine zweite Ressource für dieselbe Card anlegen. Browser anschließend mit `Strg+F5` neu laden. Bestehende Tankstellen und Sensorzuordnungen bleiben erhalten. Die früheren getrennten Min-/Max-/Band-Schalter werden auf den gemeinsamen Schalter migriert.
+Bei HACS über die normale Update-Funktion aktualisieren. Bei manueller Installation die vorhandene JS-Datei ersetzen und die bestehende Ressource auf `?v=0.1.8` ändern. Keine zweite Ressource für dieselbe Card anlegen. Browser anschließend mit `Strg+F5` neu laden. Bestehende Tankstellen und Sensorzuordnungen bleiben erhalten. Die früheren getrennten Min-/Max-/Band-Schalter werden auf den gemeinsamen Schalter migriert.
 
 ## Hilfe bei Problemen
 

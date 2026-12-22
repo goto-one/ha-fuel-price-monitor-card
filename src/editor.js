@@ -1,50 +1,562 @@
-const EDITOR_CSS=`:host{display:block;color:var(--primary-text-color);font-family:inherit;font-size:14px}*{box-sizing:border-box} .editor{display:flex;flex-direction:column;gap:12px;padding:3px 1px 14px}h3,h4,p{margin:0}h3{font-size:16px}.editor-title{display:flex;align-items:center;justify-content:space-between}.editor-title .version{white-space:nowrap}h4{font-size:14px}.hint{font-size:12px;color:var(--secondary-text-color);line-height:1.45}.field{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}.field>span{font-size:12px;font-weight:500;color:var(--secondary-text-color)}input:not([type=checkbox]),select{font:inherit;color:var(--primary-text-color);background:var(--secondary-background-color,var(--card-background-color,#8881));border:1px solid var(--divider-color,#8885);border-radius:6px;padding:8px;min-height:36px;width:100%;min-width:0}input[type=color]{padding:3px;min-height:34px;cursor:pointer}.row{display:flex;align-items:flex-end;gap:9px;min-width:0}.row.wrap{flex-wrap:wrap}.row.wrap>.field{flex:1 1 130px}.actions{display:flex;align-items:center;gap:5px;margin-left:auto}button{font:inherit;color:var(--primary-color);cursor:pointer;padding:7px 10px;border:1px solid var(--divider-color,#8885);border-radius:6px;background:transparent;white-space:nowrap}button:hover{background:var(--secondary-background-color,#8881)}button:disabled{opacity:.35;cursor:default}button.danger{color:var(--error-color,#d66)}button.add{align-self:flex-start;border-color:var(--primary-color);font-weight:500}.station{padding:10px;border:1px solid var(--divider-color,#8885);border-radius:9px;display:flex;flex-direction:column;gap:10px;min-width:0}.station-heading{display:flex;align-items:center;gap:8px}.station-heading strong{min-width:0;overflow-wrap:anywhere;display:block}.station-heading .station-toggle{border:0;padding:2px 0;background:none;display:flex;gap:8px;align-items:center;flex:1;min-width:0;color:var(--primary-text-color);text-align:left;white-space:normal}.station-title{min-width:0;flex:1}.station-title small{display:block;color:var(--secondary-text-color);font-size:11px;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}.station-chevron{color:var(--secondary-text-color);font-size:16px;flex:none}.station-body{display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--divider-color,#8883)}.station-heading .actions{margin-left:0;gap:3px}.station-heading .actions button{padding:5px 7px;min-width:25px}.station-heading .danger{font-size:12px}.station-heading ha-icon{flex:none;color:var(--secondary-text-color)}.suggestion{display:flex;align-items:center;gap:6px;min-width:0}.suggestion .hint{flex:1;overflow-wrap:anywhere}.suggestion button{padding:5px 8px}.station-body details{border:0;background:var(--secondary-background-color,#8881)}.editor details[data-section$="-advanced"] summary{font-size:12px;color:var(--secondary-text-color)}.price-config button{min-height:36px}.section-description{font-size:11px;font-weight:400;color:var(--secondary-text-color);margin-top:4px;padding-left:13px}.station-body .add{font-size:13px}.reset-button{align-self:flex-start;white-space:normal;text-align:left}.mini-logo{width:32px;height:26px;object-fit:contain;flex:none}.switch{display:flex;gap:8px;align-items:center;cursor:pointer;line-height:1.3;margin:3px 0}.switch input{accent-color:var(--primary-color);width:17px;height:17px;flex:none}details{border:1px solid var(--divider-color,#8885);border-radius:8px;padding:9px 10px}summary{cursor:pointer;font-weight:600;user-select:none}details .body{display:flex;flex-direction:column;gap:10px;padding-top:12px} .price-config{display:grid;grid-template-columns:minmax(65px,1fr) minmax(110px,2.4fr) auto;gap:6px;align-items:end}ha-entity-picker{width:100%;min-width:0} .version{text-align:right;font-size:11px;color:var(--secondary-text-color)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:6px}.msg{font-size:12px;color:var(--secondary-text-color)}@media(max-width:400px){.row:not(.wrap){flex-wrap:wrap}.price-config{grid-template-columns:1fr auto}.price-config>.field:first-child{grid-column:1/-1}.station-heading .actions button{padding:5px 7px}}`;
-if(typeof HTMLElement!=='undefined'){
-class FuelPriceMonitorEditor extends HTMLElement{
- constructor(){super();this.attachShadow({mode:'open'});this._config=normalizeConfig();this._hass=null;this._expanded=new Set(['stations']);this._openStation='';this._suggestions={};this._registry=null;this._rendered=false;this._messages={};this._renderId=0;}
- setConfig(raw){const c=normalizeConfig(raw);if(this._rendered&&JSON.stringify(c)===JSON.stringify(this._config))return;this._config=c;if(!c.stations.some(s=>s.id===this._openStation))this._openStation='';this._render();}
- set hass(h){const first=!this._hass;this._hass=h;if(first||!this._rendered)this._render();else this.shadowRoot.querySelectorAll('ha-entity-picker').forEach(p=>{p.hass=h;});}
- connectedCallback(){if(!this._rendered)this._render();}
- _edit(fn){const next=clone(this._config);fn(next);this._config=normalizeConfig(next);this._render();dispatchConfig(this,this._config);}
- _newId(){return 'station-'+(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7));}
- _getStation(c,id){return c.stations.find(s=>s.id===id);}
- async _detect(id){const s=this._getStation(this._config,id),h=this._hass,l=lang(this._config,h);if(!s||!h)return;if(!s.prices.some(p=>p.entity)){this._messages[id]=t(l,'select_first');this._render();return;}this._messages[id]=t(l,'detecting');this._render();let records=h.entities||{};if(this._registry)records=this._registry;else try{const result=await h.callWS({type:'config/entity_registry/list'});if(Array.isArray(result)){records=result;this._registry=result;}}catch{/* Non-admin users can still use the frontend registry if available. */}const current=this._getStation(this._config,id);if(!current)return;const found=suggestRelated(current,h,records);this._suggestions[id]=found;this._messages[id]=found.prices.some(p=>!current.prices.some(x=>x.entity===p.entity||fuelKey(x.fuel)===fuelKey(p.fuel)&&x.entity))||(!current.status_entity&&found.status)?t(l,'suggestions_hint'):t(l,'nothing_detected');this._render();}
- _choosePrice(c,id,index,value){const s=this._getStation(c,id),p=s?.prices[index];if(!p)return;const first=!s.prices.some(x=>x.entity);p.entity=value||'';if(first&&value){const state=this._hass?.states?.[value];const f=inferFuel(`${value.replace(/^\w+\./,'')} ${state?.attributes?.friendly_name||''}`);if(f&&p.fuel==='E10')p.fuel=f;const suggestions=suggestRelated(s,this._hass,this._registry||this._hass?.entities||{});if(!s.status_entity&&suggestions.status)s.status_entity=suggestions.status;}delete this._suggestions[id];delete this._messages[id];}
- _render(){const c=this._config,h=this._hass,l=lang(c,h),T=k=>esc(t(l,k)),root=this.shadowRoot;const active=root.activeElement;const restore=active?.dataset?.focus;const prevScroll=root.querySelector('.editor')?.scrollTop||0;const controls=[];const add=(label,value,type,apply,opts={})=>{const key='field-'+controls.length;controls.push({key,apply,type,value,opts});let inner='';if(type==='checkbox')return `<label class="switch"><input data-control="${key}" type="checkbox" ${value?'checked':''}>${T(label)}</label>`;if(type==='select'){inner=`<select data-control="${key}" data-focus="${key}">${opts.options.map(o=>`<option value="${esc(o[0])}" ${String(value)===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;}else if(type==='entity'){if(customElements.get('ha-entity-picker'))inner=`<ha-entity-picker data-control="${key}" data-focus="${key}"></ha-entity-picker>`;else inner=`<input data-control="${key}" data-focus="${key}" value="${esc(value)}" list="entity-list-${opts.domains?.join('-')||'all'}" placeholder="${T('entity_placeholder')}">`;}else inner=`<input data-control="${key}" data-focus="${key}" type="${type}" value="${esc(value)}" ${opts.min!==undefined?`min="${opts.min}" max="${opts.max}" step="${opts.step||1}"`:''} ${opts.placeholder?`placeholder="${esc(opts.placeholder)}"`:''}>`;return `<label class="field"><span>${T(label)}</span>${inner}</label>`;};
- const g=(k,type,opts={})=>add(k,c[k],type,(x,v)=>{x[k]=v;},opts);const sfield=(s,k,type,opts={})=>add(k,s[k],type,(x,v)=>{this._getStation(x,s.id)[k]=v;},opts);const opts=(...keys)=>keys.map(k=>[k,t(l,k)]);const row=(...body)=>`<div class="row wrap">${body.join('')}</div>`;const details=(id,title,body,description='')=>`<details data-section="${esc(id)}" ${this._expanded.has(id)?'open':''}><summary>${T(title)}${description?`<div class="section-description">${T(description)}</div>`:''}</summary><div class="body">${body}</div></details>`;
- let html=`<style>${EDITOR_CSS}</style><div class="editor"><div class="editor-title"><h3>Fuel Price Monitor Card</h3><span class="version">v${VERSION}</span></div>${g('title','text')}`;
- let stations=`<div class="hint">${T('station_help_short')}</div>`;
- for(let i=0;i<c.stations.length;i++){
-  const s=c.stations[i],name=s.name||s.prices.some(p=>p.entity)?stationName(s,h):t(l,'new_station'),open=this._openStation===s.id,fuels=s.prices.filter(p=>p.entity).map(p=>p.fuel),summary=[fuels.join(' · ')||t(l,'select_first'),s.status_entity?t(l,'status_configured'):''].filter(Boolean).join(' · ');
-  stations+=`<section class="station"><div class="station-heading"><button type="button" class="station-toggle" data-action="toggle-station" data-id="${esc(s.id)}" aria-expanded="${open}"><span class="station-chevron">${open?'▾':'▸'}</span>${logoMarkup(s,h,'mini-logo')}<span class="station-title"><strong>${i+1}. ${esc(name)}</strong><small>${esc(summary)}</small></span></button><div class="actions"><button data-action="up" data-id="${esc(s.id)}" ${i===0?'disabled':''} title="${T('up')}" aria-label="${T('up')}">↑</button><button data-action="down" data-id="${esc(s.id)}" ${i===c.stations.length-1?'disabled':''} title="${T('down')}" aria-label="${T('down')}">↓</button><button class="danger" data-action="remove" data-id="${esc(s.id)}" title="${T('remove')}" aria-label="${T('remove')}">✕</button></div></div>`;
-  if(open){stations+=`<div class="station-body"><h4>${T('prices')}</h4>`;
-   for(let j=0;j<s.prices.length;j++){const p=s.prices[j];stations+=`<div class="price-config">${add('fuel',p.fuel,'text',(x,v)=>{const a=this._getStation(x,s.id).prices[j];a.fuel=v||'E10';},{placeholder:'E10'})}${add('price_entity',p.entity,'entity',(x,v)=>this._choosePrice(x,s.id,j,v),{domains:['sensor','input_number','number']})}<button class="danger" data-action="remove-price" data-id="${esc(s.id)}" data-index="${j}" title="${T('remove')}" aria-label="${T('remove')}">✕</button></div>`;}
-   stations+=`<button class="add" data-action="add-price" data-id="${esc(s.id)}">+ ${T('add_fuel')}</button>${sfield(s,'name','text',{placeholder:s.prices.some(p=>p.entity)?stationName({...s,name:''},h):t(l,'auto')})}${sfield(s,'status_entity','entity',{domains:['binary_sensor','sensor','input_boolean','input_select','switch']})}${sfield(s,'brand','select',{options:[['auto',t(l,'auto')],['generic',t(l,'generic')],...BRANDS.map(b=>[b.id,b.name]).sort((a,b)=>a[1].localeCompare(b[1],l))]})}`;
-   if(s.prices.some(p=>p.entity))stations+=`<button data-action="detect" data-id="${esc(s.id)}">${T('detect_short')}</button>`;
-   if(this._messages[s.id])stations+=`<div class="msg">${esc(this._messages[s.id])}</div>`;
-   const suggestions=this._suggestions[s.id];if(suggestions){if(suggestions.status&&!s.status_entity)stations+=`<div class="suggestion"><div class="hint">${T('status_entity')}: ${esc(h?.states?.[suggestions.status]?.attributes?.friendly_name||suggestions.status)}</div><button data-action="use-status" data-id="${esc(s.id)}">+ ${T('use_sensor')}</button></div>`;for(let j=0;j<suggestions.prices.length;j++){const p=suggestions.prices[j];if(!s.prices.some(x=>x.entity===p.entity)&&!s.prices.some(x=>fuelKey(x.fuel)===fuelKey(p.fuel)&&x.entity))stations+=`<div class="suggestion"><div class="hint">${esc(p.fuel)} · ${esc(h?.states?.[p.entity]?.attributes?.friendly_name||p.entity)}</div><button data-action="use-price" data-id="${esc(s.id)}" data-index="${j}">+ ${T('use_sensor')}</button></div>`;}}
-   stations+=details('station-'+s.id+'-advanced','advanced',sfield(s,'logo','text',{placeholder:'/local/logos/my-station.webp'})+`<div class="hint">${T('local_only')}</div>`+(s.status_entity?row(sfield(s,'open_values','text',{placeholder:'on, open'}),sfield(s,'closed_values','text',{placeholder:'off, closed'}))+`<div class="hint">${T('status_help')}</div>`:''))+'</div>';
-  }stations+='</section>';
- }
- stations+=`<button class="add" data-action="add-station">+ ${T('add_station')}</button>`;html+=details('stations','stations',stations);
- const fuels=allFuels(c),hasStatus=c.stations.some(s=>s.status_entity);
- html+=details('display','display',row(g('columns','number',{min:1,max:4}),g('sort','select',{options:[['manual',t(l,'manual')],['price',t(l,'price')],['name',t(l,'name_sort')]]}))+(fuels.length>1?g('fuel_display','select',{options:opts('single','all')})+g('default_fuel','select',{options:[['',t(l,'auto')],...fuels.map(f=>[f.label,f.label])]}):'')+g('show_logos','checkbox')+g('highlight','checkbox')+(hasStatus?g('show_status','checkbox')+g('dim_closed','checkbox')+g('exclude_closed','checkbox'):'')+g('show_difference','checkbox')+details('display-advanced','advanced',(c.show_logos?g('logo_size','number',{min:24,max:80}):'')+row(g('decimals','number',{min:0,max:5}),g('default_unit','text'))),'display_description');
- let graph=g('show_graph','checkbox');if(c.show_graph){graph+=row(g('graph_mode','select',{options:opts('selected','compare')}),g('history_days','number',{min:1,max:90}))+g('show_limits','checkbox')+g('show_summary','checkbox')+g('show_legend','checkbox')+details('graph-advanced','advanced',g('history_source','select',{options:opts('auto','history','statistics')})+`<div class="hint">${T('history_help')}</div>`+row(g('graph_height','number',{min:100,max:420}),g('line_width','number',{min:.5,max:5,step:.1}))+g('axis_mode','select',{options:opts('auto','manual')})+(c.axis_mode==='manual'?row(g('axis_min','number',{min:0,max:100000,step:.01}),g('axis_max','number',{min:0,max:100000,step:.01})):'') );}html+=details('graph','graph',graph,'graph_description');
- let design=row(g('background_color','color'),g('background_opacity','number',{min:0,max:100}))+g('show_border','checkbox')+(c.show_border?row(g('border_color','color'),g('border_opacity','number',{min:0,max:100}),g('border_width','number',{min:0,max:5})):'')+g('show_shadow','checkbox')+g('border_radius','number',{min:0,max:32});
- design+=details('colors-advanced','colors',(c.highlight?row(g('highlight_color','color'),g('highlight_width','number',{min:1,max:5})):'')+(c.show_graph?g('line_color','color')+(c.show_limits?row(g('min_color','color'),g('max_color','color')):''):'')||`<div class="hint">${T('nothing_to_configure')}</div>`);
- design+=`<button class="reset-button" data-action="reset-appearance">${T('reset_appearance')}</button><div class="hint">${T('reset_appearance_help')}</div>`;
- html+=details('design','design',design,'design_description');
- html+=details('general-advanced','advanced',g('language','select',{options:[['auto',t(l,'auto')],['de','Deutsch'],['en','English'],['fr','Français'],['es','Español'],['it','Italiano']]}));
- html+=`<div class="version">${T('local_only_short')}</div></div>`;
- if(!customElements.get('ha-entity-picker')){const groups=new Map(controls.filter(f=>f.type==='entity').map(f=>[f.opts.domains?.join('-')||'all',f.opts.domains]));for(const [key,domains] of groups)html+=`<datalist id="entity-list-${esc(key)}">${Object.keys(h?.states||{}).filter(id=>!domains||domains.includes(id.split('.')[0])).sort().map(id=>`<option value="${esc(id)}">${esc(h.states[id].attributes?.friendly_name||id)}</option>`).join('')}</datalist>`;}
- root.innerHTML=html;this._rendered=true;attachLogoFallbacks(root,c.stations,h);
- for(const field of controls){const el=root.querySelector(`[data-control="${field.key}"]`);if(!el)continue;const change=v=>{if(field.type==='number'&&(v===''||!Number.isFinite(Number(v))))return;this._edit(x=>field.apply(x,field.type==='number'?Number(v):field.type==='checkbox'?!!v:v));};if(el.tagName==='HA-ENTITY-PICKER'){el.hass=h;el.value=field.value;el.includeDomains=field.opts.domains;el.allowCustomEntity=true;el.label='';el.addEventListener('value-changed',ev=>{ev.stopPropagation();const v=ev.detail?.value||'';if(v!==field.value)change(v);});}else el.addEventListener('change',ev=>change(field.type==='checkbox'?el.checked:el.value));}
- root.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)this._expanded.add(d.dataset.section);else this._expanded.delete(d.dataset.section);}));
- root.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const {action,id,index}=b.dataset;if(action==='detect'){this._detect(id);return;}if(action==='toggle-station'){this._openStation=this._openStation===id?'':id;this._render();return;}if(action==='reset-appearance'){this._edit(x=>resetAppearance(x));return;}this._edit(x=>{const i=x.stations.findIndex(s=>s.id===id),s=x.stations[i];switch(action){case 'add-station':{const newId=this._newId();x.stations.push({id:newId,name:'',brand:'auto',prices:[{fuel:'E10',entity:''}]});this._openStation=newId;this._expanded.add('stations');break;}case 'remove':if(i>=0){x.stations.splice(i,1);if(this._openStation===id)this._openStation='';delete this._suggestions[id];delete this._messages[id];}break;case 'up':if(i>0)[x.stations[i-1],x.stations[i]]=[x.stations[i],x.stations[i-1]];break;case 'down':if(i>=0&&i<x.stations.length-1)[x.stations[i+1],x.stations[i]]=[x.stations[i],x.stations[i+1]];break;case 'add-price':if(s){const labels=['E10','E5','Diesel','Super Plus','HVO100','LPG'];let f=labels.find(a=>!s.prices.some(p=>fuelKey(p.fuel)===fuelKey(a)))||'Fuel '+(s.prices.length+1);let k=s.prices.length+1;while(s.prices.some(p=>fuelKey(p.fuel)===fuelKey(f)))f='Fuel '+(++k);s.prices.push({fuel:f,entity:''});}break;case 'remove-price':if(s)s.prices.splice(Number(index),1);break;case 'use-status':if(s&&!s.status_entity)s.status_entity=this._suggestions[id]?.status||'';break;case 'use-price':{const p=this._suggestions[id]?.prices[Number(index)];if(s&&p&&!s.prices.some(x=>x.entity===p.entity)){const same=s.prices.find(x=>fuelKey(x.fuel)===fuelKey(p.fuel));if(same&&!same.entity)same.entity=p.entity;else if(!same)s.prices.push({...p});}break;}}});}));
- if(restore){const el=root.querySelector(`[data-focus="${restore}"]`);if(el?.tagName==='INPUT'&&active?.type==='text')el.focus({preventScroll:true});}if(prevScroll)root.querySelector('.editor').scrollTop=prevScroll;
- }
-}
-if(!customElements.get('fuel-price-monitor-card-editor'))customElements.define('fuel-price-monitor-card-editor',FuelPriceMonitorEditor);
-window.customCards=window.customCards||[];if(!window.customCards.some(c=>c.type==='fuel-price-monitor-card'))window.customCards.push({type:'fuel-price-monitor-card',name:'Fuel Price Monitor Card',description:'Compare fuel prices from any Home Assistant entity. Local logos and optional history.',preview:true,documentationURL:'https://github.com/goto-one/ha-fuel-price-monitor-card'});
-console.info('%c FUEL PRICE MONITOR CARD %c v'+VERSION+' ','background:#176b94;color:white;font-weight:bold','background:#333;color:white');
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// File:         editor.js
+// Date:         2026-12-22
+// Comments:     Visual configuration editor and entity selection.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+const EDITOR_CSS = `:host{display:block;color:var(--primary-text-color);font-family:inherit;font-size:14px}*{box-sizing:border-box} .editor{display:flex;flex-direction:column;gap:12px;padding:3px 1px 14px}h3,h4,p{margin:0}h3{font-size:16px}.editor-title{display:flex;align-items:center;justify-content:space-between}.editor-title .version{white-space:nowrap}h4{font-size:14px}.hint{font-size:12px;color:var(--secondary-text-color);line-height:1.45}.field{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}.field>span{font-size:12px;font-weight:500;color:var(--secondary-text-color)}input:not([type=checkbox]),select{font:inherit;color:var(--primary-text-color);background:var(--secondary-background-color,var(--card-background-color,#8881));border:1px solid var(--divider-color,#8885);border-radius:6px;padding:8px;min-height:36px;width:100%;min-width:0}input[type=color]{padding:3px;min-height:34px;cursor:pointer}.row{display:flex;align-items:flex-end;gap:9px;min-width:0}.row.wrap{flex-wrap:wrap}.row.wrap>.field{flex:1 1 130px}.actions{display:flex;align-items:center;gap:5px;margin-left:auto}button{font:inherit;color:var(--primary-color);cursor:pointer;padding:7px 10px;border:1px solid var(--divider-color,#8885);border-radius:6px;background:transparent;white-space:nowrap}button:hover{background:var(--secondary-background-color,#8881)}button:disabled{opacity:.35;cursor:default}button.danger{color:var(--error-color,#d66)}button.add{align-self:flex-start;border-color:var(--primary-color);font-weight:500}.station{padding:10px;border:1px solid var(--divider-color,#8885);border-radius:9px;display:flex;flex-direction:column;gap:10px;min-width:0}.station-heading{display:flex;align-items:center;gap:8px}.station-heading strong{min-width:0;overflow-wrap:anywhere;display:block}.station-heading .station-toggle{border:0;padding:2px 0;background:none;display:flex;gap:8px;align-items:center;flex:1;min-width:0;color:var(--primary-text-color);text-align:left;white-space:normal}.station-title{min-width:0;flex:1}.station-title small{display:block;color:var(--secondary-text-color);font-size:11px;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}.station-chevron{color:var(--secondary-text-color);font-size:16px;flex:none}.station-body{display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--divider-color,#8883)}.station-heading .actions{margin-left:0;gap:3px}.station-heading .actions button{padding:5px 7px;min-width:25px}.station-heading .danger{font-size:12px}.station-heading ha-icon{flex:none;color:var(--secondary-text-color)}.suggestion{display:flex;align-items:center;gap:6px;min-width:0}.suggestion .hint{flex:1;overflow-wrap:anywhere}.suggestion button{padding:5px 8px}.station-body details{border:0;background:var(--secondary-background-color,#8881)}.editor details[data-section$="-advanced"] summary{font-size:12px;color:var(--secondary-text-color)}.price-config button{min-height:36px}.section-description{font-size:11px;font-weight:400;color:var(--secondary-text-color);margin-top:4px;padding-left:13px}.station-body .add{font-size:13px}.reset-button{align-self:flex-start;white-space:normal;text-align:left}.mini-logo{width:32px;height:26px;object-fit:contain;flex:none}.switch{display:flex;gap:8px;align-items:center;cursor:pointer;line-height:1.3;margin:3px 0}.switch input{accent-color:var(--primary-color);width:17px;height:17px;flex:none}details{border:1px solid var(--divider-color,#8885);border-radius:8px;padding:9px 10px}summary{cursor:pointer;font-weight:600;user-select:none}details .body{display:flex;flex-direction:column;gap:10px;padding-top:12px} .price-config{display:grid;grid-template-columns:minmax(65px,1fr) minmax(110px,2.4fr) auto;gap:6px;align-items:end}ha-entity-picker{width:100%;min-width:0} .version{text-align:right;font-size:11px;color:var(--secondary-text-color)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:6px}.msg{font-size:12px;color:var(--secondary-text-color)}@media(max-width:400px){.row:not(.wrap){flex-wrap:wrap}.price-config{grid-template-columns:1fr auto}.price-config>.field:first-child{grid-column:1/-1}.station-heading .actions button{padding:5px 7px}}`;
+if (typeof HTMLElement !== 'undefined')
+{
+	class FuelPriceMonitorEditor extends HTMLElement
+	{
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     constructor
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Initialize the shadow root and editor state.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		constructor()
+		{
+			super();
+			this.attachShadow({ mode: 'open' });
+			this._config = normalizeConfig();
+			this._hass = null;
+			this._expanded = new Set(['stations']);
+			this._openStation = '';
+			this._suggestions = {};
+			this._registry = null;
+			this._rendered = false;
+			this._messages = {};
+			this._renderId = 0;
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     setConfig
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Apply the configuration received from the Home Assistant editor.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		setConfig(oRawConfig)
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oConfig = normalizeConfig(oRawConfig);
+
+			if (this._rendered && JSON.stringify(oConfig) === JSON.stringify(this._config))
+			{
+				return;
+			}
+			this._config = oConfig;
+			if (!oConfig.stations.some(oStation => oStation.id === this._openStation))
+			{
+				this._openStation = '';
+			}
+			this._render();
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     set hass
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Update entity pickers and refresh the editor when required.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		set hass(oHass)
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const bFirstUpdate = !this._hass;
+
+			this._hass = oHass;
+			if (bFirstUpdate || !this._rendered)
+			{
+				this._render();
+			}
+			else
+			{
+				this.shadowRoot.querySelectorAll('ha-entity-picker').forEach(oPicker =>
+				{
+					oPicker.hass = oHass;
+				});
+			}
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     connectedCallback
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Render the visual editor on its first attachment.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		connectedCallback()
+		{
+			if (!this._rendered)
+			{
+				this._render();
+			}
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _edit
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Apply an editor change to a copy, normalize and emit the configuration.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_edit(fnEdit)
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oNext = clone(this._config);
+
+			fnEdit(oNext);
+			this._config = normalizeConfig(oNext);
+			this._render();
+			dispatchConfig(this, this._config);
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _newId
+		// Date:         2026-12-22
+		// Return Value: string
+		// Comments:     Generate a unique identifier for a new station.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_newId()
+		{
+			return 'station-' + (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7));
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _getStation
+		// Date:         2026-12-22
+		// Return Value: object | undefined
+		// Comments:     Find a station by its stored identifier.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_getStation(oConfig, sId)
+		{
+			return oConfig.stations.find(oStation => oStation.id === sId);
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _detect
+		// Date:         2026-12-22
+		// Return Value: Promise<void>
+		// Comments:     Find related entities using the available local entity registry.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		async _detect(sId)
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oStation = this._getStation(this._config, sId);
+			const oHass = this._hass;
+			const sLanguage = lang(this._config, oHass);
+
+			if (!oStation || !oHass)
+			{
+				return;
+			}
+			if (!oStation.prices.some(oPrice => oPrice.entity))
+			{
+				this._messages[sId] = t(sLanguage, 'select_first');
+				this._render();
+				return;
+			}
+			this._messages[sId] = t(sLanguage, 'detecting');
+			this._render();
+			let vRegistry = oHass.entities || {};
+			if (this._registry)
+			{
+				vRegistry = this._registry;
+			}
+			else
+			{
+				try
+				{
+					const vResult = await oHass.callWS({ type: 'config/entity_registry/list' });
+					if (Array.isArray(vResult))
+					{
+						vRegistry = vResult;
+						this._registry = vResult;
+					}
+				}
+				catch
+				{ /* Non-admin users can still use the frontend registry if available. */
+				}
+			}
+			const oCurrentStation = this._getStation(this._config, sId);
+			if (!oCurrentStation)
+			{
+				return;
+			}
+			const oFound = suggestRelated(oCurrentStation, oHass, vRegistry);
+			this._suggestions[sId] = oFound;
+			this._messages[sId] = oFound.prices.some(oPrice => !oCurrentStation.prices.some(oExistingPrice => oExistingPrice.entity === oPrice.entity || fuelKey(oExistingPrice.fuel) === fuelKey(oPrice.fuel) && oExistingPrice.entity)) || (!oCurrentStation.status_entity && oFound.status) ? t(sLanguage, 'suggestions_hint') : t(sLanguage, 'nothing_detected');
+			this._render();
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _choosePrice
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Assign a price sensor and infer optional metadata for the first sensor.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_choosePrice(oConfig, sId, iIndex, sEntityId)
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oStation = this._getStation(oConfig, sId);
+			const oPrice = oStation?.prices[iIndex];
+
+			if (!oPrice)
+			{
+				return;
+			}
+			const bFirstPrice = !oStation.prices.some(oExistingPrice => oExistingPrice.entity);
+			oPrice.entity = sEntityId || '';
+			if (bFirstPrice && sEntityId)
+			{
+				const oState = this._hass?.states?.[sEntityId];
+				const sFuel = inferFuel(`${sEntityId.replace(/^\w+\./, '')} ${oState?.attributes?.friendly_name || ''}`);
+				if (sFuel && oPrice.fuel === 'E10')
+				{
+					oPrice.fuel = sFuel;
+				}
+				const oSuggestions = suggestRelated(oStation, this._hass, this._registry || this._hass?.entities || {});
+				if (!oStation.status_entity && oSuggestions.status)
+				{
+					oStation.status_entity = oSuggestions.status;
+				}
+			}
+			delete this._suggestions[sId];
+			delete this._messages[sId];
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _render
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Render grouped controls, station details and local sensor suggestions.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_render()
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oConfig = this._config;
+			const oHass = this._hass;
+			const sLanguage = lang(oConfig, oHass);
+			const fnTranslate = sKey => esc(t(sLanguage, sKey));
+			const oRoot = this.shadowRoot;
+			const oActiveElement = oRoot.activeElement;
+			const sRestoreFocus = oActiveElement?.dataset?.focus;
+			const iPreviousScroll = oRoot.querySelector('.editor')?.scrollTop || 0;
+			const aControls = [];
+			const fnAddControl = (sLabel, vValue, sType, fnApply, oOptions = {}) =>
+			{
+				const sControlKey = 'field-' + aControls.length;
+				aControls.push({
+					key: sControlKey,
+					apply: fnApply,
+					type: sType,
+					value: vValue,
+					opts: oOptions
+				});
+				let sInner = '';
+				if (sType === 'checkbox')
+				{
+					return `<label class="switch"><input data-control="${sControlKey}" type="checkbox" ${vValue ? 'checked' : ''}>${fnTranslate(sLabel)}</label>`;
+				}
+				if (sType === 'select')
+				{
+					sInner = `<select data-control="${sControlKey}" data-focus="${sControlKey}">${oOptions.options.map(aOption => `<option value="${esc(aOption[0])}" ${String(vValue) === String(aOption[0]) ? 'selected' : ''}>${esc(aOption[1])}</option>`).join('')}</select>`;
+				}
+				else if (sType === 'entity')
+				{
+					if (customElements.get('ha-entity-picker'))
+					{
+						sInner = `<ha-entity-picker data-control="${sControlKey}" data-focus="${sControlKey}"></ha-entity-picker>`;
+					}
+					else
+					{
+						sInner = `<input data-control="${sControlKey}" data-focus="${sControlKey}" value="${esc(vValue)}" list="entity-list-${oOptions.domains?.join('-') || 'all'}" placeholder="${fnTranslate('entity_placeholder')}">`;
+					}
+				}
+				else
+				{
+					sInner = `<input data-control="${sControlKey}" data-focus="${sControlKey}" type="${sType}" value="${esc(vValue)}" ${oOptions.min !== undefined ? `min="${oOptions.min}" max="${oOptions.max}" step="${oOptions.step || 1}"` : ''} ${oOptions.placeholder ? `placeholder="${esc(oOptions.placeholder)}"` : ''}>`;
+				}
+				return `<label class="field"><span>${fnTranslate(sLabel)}</span>${sInner}</label>`;
+			};
+			const fnGlobalField = (sKey, sType, oOptions = {}) => fnAddControl(sKey, oConfig[sKey], sType, (oDraftConfig, vNewValue) =>
+			{
+				oDraftConfig[sKey] = vNewValue;
+			}, oOptions);
+			const fnStationField = (oStation, sKey, sType, oOptions = {}) => fnAddControl(sKey, oStation[sKey], sType, (oDraftConfig, vNewValue) =>
+			{
+				this._getStation(oDraftConfig, oStation.id)[sKey] = vNewValue;
+			}, oOptions);
+			const fnOptions = (...aKeys) => aKeys.map(sKey => [sKey, t(sLanguage, sKey)]);
+			const fnRow = (...aBody) => `<div class="row wrap">${aBody.join('')}</div>`;
+			const fnDetails = (sId, sTitle, sBody, sDescription = '') => `<details data-section="${esc(sId)}" ${this._expanded.has(sId) ? 'open' : ''}><summary>${fnTranslate(sTitle)}${sDescription ? `<div class="section-description">${fnTranslate(sDescription)}</div>` : ''}</summary><div class="body">${sBody}</div></details>`;
+			let sHtml = `<style>${EDITOR_CSS}</style><div class="editor"><div class="editor-title"><h3>Fuel Price Monitor Card</h3><span class="version">v${VERSION}</span></div>${fnGlobalField('title', 'text')}`;
+			let sStationsMarkup = `<div class="hint">${fnTranslate('station_help_short')}</div>`;
+
+			for (let iIndex = 0; iIndex < oConfig.stations.length; iIndex++)
+			{
+				const oStation = oConfig.stations[iIndex];
+				const sName = oStation.name || oStation.prices.some(oPrice => oPrice.entity) ? stationName(oStation, oHass) : t(sLanguage, 'new_station');
+				const bOpen = this._openStation === oStation.id;
+				const aFuels = oStation.prices.filter(oPrice => oPrice.entity).map(oPrice => oPrice.fuel);
+				const sSummary = [aFuels.join(' · ') || t(sLanguage, 'select_first'), oStation.status_entity ? t(sLanguage, 'status_configured') : ''].filter(Boolean).join(' · ');
+				sStationsMarkup += `<section class="station"><div class="station-heading"><button type="button" class="station-toggle" data-action="toggle-station" data-id="${esc(oStation.id)}" aria-expanded="${bOpen}"><span class="station-chevron">${bOpen ? '▾' : '▸'}</span>${logoMarkup(oStation, oHass, 'mini-logo')}<span class="station-title"><strong>${iIndex + 1}. ${esc(sName)}</strong><small>${esc(sSummary)}</small></span></button><div class="actions"><button data-action="up" data-id="${esc(oStation.id)}" ${iIndex === 0 ? 'disabled' : ''} title="${fnTranslate('up')}" aria-label="${fnTranslate('up')}">↑</button><button data-action="down" data-id="${esc(oStation.id)}" ${iIndex === oConfig.stations.length - 1 ? 'disabled' : ''} title="${fnTranslate('down')}" aria-label="${fnTranslate('down')}">↓</button><button class="danger" data-action="remove" data-id="${esc(oStation.id)}" title="${fnTranslate('remove')}" aria-label="${fnTranslate('remove')}">✕</button></div></div>`;
+				if (bOpen)
+				{
+					sStationsMarkup += `<div class="station-body"><h4>${fnTranslate('prices')}</h4>`;
+					for (let iSubIndex = 0; iSubIndex < oStation.prices.length; iSubIndex++)
+					{
+						const oPrice = oStation.prices[iSubIndex];
+						sStationsMarkup += `<div class="price-config">${fnAddControl('fuel', oPrice.fuel, 'text', (oDraftConfig, vNewValue) =>
+						{
+							const oEditedPrice = this._getStation(oDraftConfig, oStation.id).prices[iSubIndex];
+							oEditedPrice.fuel = vNewValue || 'E10';
+						}, { placeholder: 'E10' })}${fnAddControl('price_entity', oPrice.entity, 'entity', (oDraftConfig, vNewValue) => this._choosePrice(oDraftConfig, oStation.id, iSubIndex, vNewValue), { domains: ['sensor', 'input_number', 'number'] })}<button class="danger" data-action="remove-price" data-id="${esc(oStation.id)}" data-index="${iSubIndex}" title="${fnTranslate('remove')}" aria-label="${fnTranslate('remove')}">✕</button></div>`;
+					}
+					sStationsMarkup += `<button class="add" data-action="add-price" data-id="${esc(oStation.id)}">+ ${fnTranslate('add_fuel')}</button>${fnStationField(oStation, 'name', 'text', { placeholder: oStation.prices.some(oPrice => oPrice.entity) ? stationName({ ...oStation, name: '' }, oHass) : t(sLanguage, 'auto') })}${fnStationField(oStation, 'status_entity', 'entity', { domains: ['binary_sensor', 'sensor', 'input_boolean', 'input_select', 'switch'] })}${fnStationField(oStation, 'brand', 'select', { options: [['auto', t(sLanguage, 'auto')], ['generic', t(sLanguage, 'generic')], ...BRANDS.map(vSecond => [vSecond.id, vSecond.name]).sort((oEditedPrice, vSecond) => oEditedPrice[1].localeCompare(vSecond[1], sLanguage))] })}`;
+					if (oStation.prices.some(oPrice => oPrice.entity))
+					{
+						sStationsMarkup += `<button data-action="detect" data-id="${esc(oStation.id)}">${fnTranslate('detect_short')}</button>`;
+					}
+					if (this._messages[oStation.id])
+					{
+						sStationsMarkup += `<div class="msg">${esc(this._messages[oStation.id])}</div>`;
+					}
+					const oSuggestions = this._suggestions[oStation.id];
+					if (oSuggestions)
+					{
+						if (oSuggestions.status && !oStation.status_entity)
+						{
+							sStationsMarkup += `<div class="suggestion"><div class="hint">${fnTranslate('status_entity')}: ${esc(oHass?.states?.[oSuggestions.status]?.attributes?.friendly_name || oSuggestions.status)}</div><button data-action="use-status" data-id="${esc(oStation.id)}">+ ${fnTranslate('use_sensor')}</button></div>`;
+						}
+						for (let iSubIndex = 0; iSubIndex < oSuggestions.prices.length; iSubIndex++)
+						{
+							const oPrice = oSuggestions.prices[iSubIndex];
+							if (!oStation.prices.some(oExistingPrice => oExistingPrice.entity === oPrice.entity) && !oStation.prices.some(oExistingPrice => fuelKey(oExistingPrice.fuel) === fuelKey(oPrice.fuel) && oExistingPrice.entity))
+							{
+								sStationsMarkup += `<div class="suggestion"><div class="hint">${esc(oPrice.fuel)} · ${esc(oHass?.states?.[oPrice.entity]?.attributes?.friendly_name || oPrice.entity)}</div><button data-action="use-price" data-id="${esc(oStation.id)}" data-index="${iSubIndex}">+ ${fnTranslate('use_sensor')}</button></div>`;
+							}
+						}
+					}
+					sStationsMarkup += fnDetails('station-' + oStation.id + '-advanced', 'advanced', fnStationField(oStation, 'logo', 'text', { placeholder: '/local/logos/my-station.webp' }) + `<div class="hint">${fnTranslate('local_only')}</div>` + (oStation.status_entity ? fnRow(fnStationField(oStation, 'open_values', 'text', { placeholder: 'on, open' }), fnStationField(oStation, 'closed_values', 'text', { placeholder: 'off, closed' })) + `<div class="hint">${fnTranslate('status_help')}</div>` : '')) + '</div>';
+				}
+				sStationsMarkup += '</section>';
+			}
+			sStationsMarkup += `<button class="add" data-action="add-station">+ ${fnTranslate('add_station')}</button>`;
+			sHtml += fnDetails('stations', 'stations', sStationsMarkup);
+			const aFuels = allFuels(oConfig);
+			const bHasStatus = oConfig.stations.some(oStation => oStation.status_entity);
+			sHtml += fnDetails('display', 'display', fnRow(fnGlobalField('columns', 'number', { min: 1, max: 4 }), fnGlobalField('sort', 'select', { options: [['manual', t(sLanguage, 'manual')], ['price', t(sLanguage, 'price')], ['name', t(sLanguage, 'name_sort')]] })) + (aFuels.length > 1 ? fnGlobalField('fuel_display', 'select', { options: fnOptions('single', 'all') }) + fnGlobalField('default_fuel', 'select', { options: [['', t(sLanguage, 'auto')], ...aFuels.map(oFuel => [oFuel.label, oFuel.label])] }) : '') + fnGlobalField('show_logos', 'checkbox') + fnGlobalField('highlight', 'checkbox') + (bHasStatus ? fnGlobalField('show_status', 'checkbox') + fnGlobalField('dim_closed', 'checkbox') + fnGlobalField('exclude_closed', 'checkbox') : '') + fnGlobalField('show_difference', 'checkbox') + fnDetails('display-advanced', 'advanced', (oConfig.show_logos ? fnGlobalField('logo_size', 'number', { min: 24, max: 80 }) : '') + fnRow(fnGlobalField('decimals', 'number', { min: 0, max: 5 }), fnGlobalField('default_unit', 'text'))), 'display_description');
+			let sGraphMarkup = fnGlobalField('show_graph', 'checkbox');
+			if (oConfig.show_graph)
+			{
+				sGraphMarkup += fnRow(fnGlobalField('graph_mode', 'select', { options: fnOptions('selected', 'compare') }), fnGlobalField('history_days', 'number', { min: 1, max: 90 })) + fnGlobalField('show_limits', 'checkbox') + fnGlobalField('show_summary', 'checkbox') + fnGlobalField('show_legend', 'checkbox') + fnDetails('graph-advanced', 'advanced', fnGlobalField('history_source', 'select', { options: fnOptions('auto', 'history', 'statistics') }) + `<div class="hint">${fnTranslate('history_help')}</div>` + fnRow(fnGlobalField('graph_height', 'number', { min: 100, max: 420 }), fnGlobalField('line_width', 'number', { min: .5, max: 5, step: .1 })) + fnGlobalField('axis_mode', 'select', { options: fnOptions('auto', 'manual') }) + (oConfig.axis_mode === 'manual' ? fnRow(fnGlobalField('axis_min', 'number', { min: 0, max: 100000, step: .01 }), fnGlobalField('axis_max', 'number', { min: 0, max: 100000, step: .01 })) : ''));
+			}
+			sHtml += fnDetails('graph', 'graph', sGraphMarkup, 'graph_description');
+			let sDesignMarkup = fnRow(fnGlobalField('background_color', 'color'), fnGlobalField('background_opacity', 'number', { min: 0, max: 100 })) + fnGlobalField('show_border', 'checkbox') + (oConfig.show_border ? fnRow(fnGlobalField('border_color', 'color'), fnGlobalField('border_opacity', 'number', { min: 0, max: 100 }), fnGlobalField('border_width', 'number', { min: 0, max: 5 })) : '') + fnGlobalField('show_shadow', 'checkbox') + fnGlobalField('border_radius', 'number', { min: 0, max: 32 });
+			sDesignMarkup += fnDetails('colors-advanced', 'colors', (oConfig.highlight ? fnRow(fnGlobalField('highlight_color', 'color'), fnGlobalField('highlight_width', 'number', { min: 1, max: 5 })) : '') + (oConfig.show_graph ? fnGlobalField('line_color', 'color') + (oConfig.show_limits ? fnRow(fnGlobalField('min_color', 'color'), fnGlobalField('max_color', 'color')) : '') : '') || `<div class="hint">${fnTranslate('nothing_to_configure')}</div>`);
+			sDesignMarkup += `<button class="reset-button" data-action="reset-appearance">${fnTranslate('reset_appearance')}</button><div class="hint">${fnTranslate('reset_appearance_help')}</div>`;
+			sHtml += fnDetails('design', 'design', sDesignMarkup, 'design_description');
+			sHtml += fnDetails('general-advanced', 'advanced', fnGlobalField('language', 'select', { options: [['auto', t(sLanguage, 'auto')], ['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français'], ['es', 'Español'], ['it', 'Italiano']] }));
+			sHtml += `<div class="version">${fnTranslate('local_only_short')}</div></div>`;
+			if (!customElements.get('ha-entity-picker'))
+			{
+				const oGroups = new Map(aControls.filter(oControl => oControl.type === 'entity').map(oControl => [oControl.opts.domains?.join('-') || 'all', oControl.opts.domains]));
+				for (const [sDomainGroupKey, aDomains] of oGroups)
+				{
+					sHtml += `<datalist id="entity-list-${esc(sDomainGroupKey)}">${Object.keys(oHass?.states || {}).filter(sId => !aDomains || aDomains.includes(sId.split('.')[0])).sort().map(sId => `<option value="${esc(sId)}">${esc(oHass.states[sId].attributes?.friendly_name || sId)}</option>`).join('')}</datalist>`;
+				}
+			}
+			oRoot.innerHTML = sHtml;
+			this._rendered = true;
+			attachLogoFallbacks(oRoot, oConfig.stations, oHass);
+			for (const oField of aControls)
+			{
+				const oElement = oRoot.querySelector(`[data-control="${oField.key}"]`);
+				if (!oElement)
+				{
+					continue;
+				}
+				const fnChange = vNewValue =>
+				{
+					if (oField.type === 'number' && (vNewValue === '' || !Number.isFinite(Number(vNewValue))))
+					{
+						return;
+					}
+					this._edit(oDraftConfig => oField.apply(oDraftConfig, oField.type === 'number' ? Number(vNewValue) : oField.type === 'checkbox' ? !!vNewValue : vNewValue));
+				};
+				if (oElement.tagName === 'HA-ENTITY-PICKER')
+				{
+					oElement.hass = oHass;
+					oElement.value = oField.value;
+					oElement.includeDomains = oField.opts.domains;
+					oElement.allowCustomEntity = true;
+					oElement.label = '';
+					oElement.addEventListener('value-changed', oEvent =>
+					{
+						oEvent.stopPropagation();
+						const vNewValue = oEvent.detail?.value || '';
+						if (vNewValue !== oField.value)
+						{
+							fnChange(vNewValue);
+						}
+					});
+				}
+				else
+				{
+					oElement.addEventListener('change', oEvent => fnChange(oField.type === 'checkbox' ? oElement.checked : oElement.value));
+				}
+			}
+			oRoot.querySelectorAll('details').forEach(dValue => dValue.addEventListener('toggle', () =>
+			{
+				if (dValue.open)
+				{
+					this._expanded.add(dValue.dataset.section);
+				}
+				else
+				{
+					this._expanded.delete(dValue.dataset.section);
+				}
+			}));
+			oRoot.querySelectorAll('[data-action]').forEach(oButton => oButton.addEventListener('click', () =>
+			{
+				const { action: sAction, id: sId, index: sActionIndex } = oButton.dataset;
+				if (sAction === 'detect')
+				{
+					this._detect(sId);
+					return;
+				}
+				if (sAction === 'toggle-station')
+				{
+					this._openStation = this._openStation === sId ? '' : sId;
+					this._render();
+					return;
+				}
+				if (sAction === 'reset-appearance')
+				{
+					this._edit(oDraftConfig => resetAppearance(oDraftConfig));
+					return;
+				}
+				this._edit(oDraftConfig =>
+				{
+					const iIndex = oDraftConfig.stations.findIndex(oStation => oStation.id === sId);
+					const oStation = oDraftConfig.stations[iIndex];
+					switch (sAction)
+					{
+						case 'add-station': {
+							const sNewId = this._newId();
+							oDraftConfig.stations.push({ id: sNewId, name: '', brand: 'auto', prices: [{ fuel: 'E10', entity: '' }] });
+							this._openStation = sNewId;
+							this._expanded.add('stations');
+							break;
+						}
+						case 'remove':
+							if (iIndex >= 0)
+							{
+								oDraftConfig.stations.splice(iIndex, 1);
+								if (this._openStation === sId)
+								{
+									this._openStation = '';
+								}
+								delete this._suggestions[sId];
+								delete this._messages[sId];
+							}
+							break;
+						case 'up':
+							if (iIndex > 0)
+							{
+								[oDraftConfig.stations[iIndex - 1], oDraftConfig.stations[iIndex]] = [oDraftConfig.stations[iIndex], oDraftConfig.stations[iIndex - 1]];
+							}
+							break;
+						case 'down':
+							if (iIndex >= 0 && iIndex < oDraftConfig.stations.length - 1)
+							{
+								[oDraftConfig.stations[iIndex + 1], oDraftConfig.stations[iIndex]] = [oDraftConfig.stations[iIndex], oDraftConfig.stations[iIndex + 1]];
+							}
+							break;
+						case 'add-price':
+							if (oStation)
+							{
+								const aLabels = ['E10', 'E5', 'Diesel', 'Super Plus', 'HVO100', 'LPG'];
+								let sFuel = aLabels.find(sFirst => !oStation.prices.some(oPrice => fuelKey(oPrice.fuel) === fuelKey(sFirst))) || 'Fuel ' + (oStation.prices.length + 1);
+								let sKey = oStation.prices.length + 1;
+								while (oStation.prices.some(oPrice => fuelKey(oPrice.fuel) === fuelKey(sFuel)))
+								{
+									sFuel = 'Fuel ' + (++sKey);
+								}
+								oStation.prices.push({ fuel: sFuel, entity: '' });
+							}
+							break;
+						case 'remove-price':
+							if (oStation)
+							{
+								oStation.prices.splice(Number(sActionIndex), 1);
+							}
+							break;
+						case 'use-status':
+							if (oStation && !oStation.status_entity)
+							{
+								oStation.status_entity = this._suggestions[sId]?.status || '';
+							}
+							break;
+						case 'use-price': {
+							const oPrice = this._suggestions[sId]?.prices[Number(sActionIndex)];
+							if (oStation && oPrice && !oStation.prices.some(oExistingPrice => oExistingPrice.entity === oPrice.entity))
+							{
+								const oSamePrice = oStation.prices.find(oExistingPrice => fuelKey(oExistingPrice.fuel) === fuelKey(oPrice.fuel));
+								if (oSamePrice && !oSamePrice.entity)
+								{
+									oSamePrice.entity = oPrice.entity;
+								}
+								else if (!oSamePrice)
+								{
+									oStation.prices.push({ ...oPrice });
+								}
+							}
+							break;
+						}
+					}
+				});
+			}));
+			if (sRestoreFocus)
+			{
+				const oElement = oRoot.querySelector(`[data-focus="${sRestoreFocus}"]`);
+				if (oElement?.tagName === 'INPUT' && oActiveElement?.type === 'text')
+				{
+					oElement.focus({ preventScroll: true });
+				}
+			}
+			if (iPreviousScroll)
+			{
+				oRoot.querySelector('.editor').scrollTop = iPreviousScroll;
+			}
+		}
+	}
+	if (!customElements.get('fuel-price-monitor-card-editor'))
+	{
+		customElements.define('fuel-price-monitor-card-editor', FuelPriceMonitorEditor);
+	}
+	window.customCards = window.customCards || [];
+	if (!window.customCards.some(oConfig => oConfig.type === 'fuel-price-monitor-card'))
+	{
+		window.customCards.push({
+			type: 'fuel-price-monitor-card',
+			name: 'Fuel Price Monitor Card',
+			description: 'Compare fuel prices from any Home Assistant entity. Local logos and optional history.',
+			preview: true,
+			documentationURL: 'https://github.com/goto-one/ha-fuel-price-monitor-card'
+		});
+	}
+	console.info('%c FUEL PRICE MONITOR CARD %c v' + VERSION + ' ', 'background:#176b94;color:white;font-weight:bold', 'background:#333;color:white');
 }

@@ -35,16 +35,16 @@ node --test tests/core.test.cjs
 
 The checked-in JS must be identical to the output of the build. The supplied GitHub Actions workflow runs the build and Node tests on push and pull requests. The browser test is optional and requires Python Playwright and a Chromium executable (`CHROMIUM_PATH` if needed). The GitHub CI workflow does not claim a live HA test.
 
-## Create v0.1.7 on GitHub
+## Create v0.1.8 on GitHub
 
 1. Open **Releases → Draft a new release**.
-2. Choose a new tag `v0.1.7` at `main` and title `Fuel Price Monitor Card v0.1.7`.
+2. Choose a new tag `v0.1.8` at `main` and title `Fuel Price Monitor Card v0.1.8`.
 3. Copy the text from [release notes](RELEASE_NOTES.md).
 4. Attach the root `fuel-price-monitor-card.js` **without a version suffix** as a release asset. No separate logos are needed. Do not attach the repository archive as the only installation asset.
 5. Publish the release when the remaining pre-release checks are complete.
-6. Add the GitHub repository URL as a custom Dashboard repository in HACS and test installation, reload and update. This package has not itself been published, and live HACS compatibility has not been independently confirmed.
+6. Add the GitHub repository URL as a custom Dashboard repository in HACS and test installation, reload and update. The custom HACS repository was successfully installed by the maintainer for v0.1.7. The v0.1.8 update remains to be tested on a live installation.
 
-Do not create a second tag if `v0.1.7` already exists. The built JS and source version are unchanged by this documentation-only package.
+Do not modify the existing v0.1.7 tag. Commit both the reformatted sources and rebuilt JavaScript before publishing the new maintenance release.
 
 ## Subsequent versions
 

@@ -1,29 +1,289 @@
-const COMPARE_COLORS=['#039be5','#8e24aa','#00897b','#d81b60','#c0a000','#3949ab','#795548','#689f38','#d500f9'];
-function niceScale(lo,hi){if(!Number.isFinite(lo)||!Number.isFinite(hi))return [1,2,0.25];const span=Math.max(hi-lo,Math.max(Math.abs(hi)*.015,.02));const step0=span/4,pow=10**Math.floor(Math.log10(step0));const step=[1,2,2.5,5,10].map(v=>v*pow).find(v=>v>=step0)||10*pow;let a=Math.floor((lo-span*.07)/step)*step,b=Math.ceil((hi+span*.07)/step)*step;if(a===b)b=a+step;return [a,b,step];}
-function stepPath(segments,x,y,prop='v'){
- let d='',prev=null;for(const s of segments){const v=s[prop];if(!Number.isFinite(v)){prev=null;continue;}const xx=x(s.from).toFixed(2),yy=y(v).toFixed(2),end=x(s.to).toFixed(2);d+=prev&&Math.abs(prev.to-s.from)<2?`V${yy}H${end}`:`M${xx} ${yy}H${end}`;prev=s;}return d;
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// File:         chart.js
+// Date:         2026-12-22
+// Comments:     SVG price chart rendering and interaction.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+const COMPARE_COLORS = ['#039be5', '#8e24aa', '#00897b', '#d81b60', '#c0a000', '#3949ab', '#795548', '#689f38', '#d500f9'];
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     niceScale
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Calculate a readable automatic price-axis range and tick step.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function niceScale(dLow, dHigh)
+{
+	if (!Number.isFinite(dLow) || !Number.isFinite(dHigh))
+	{
+		return [1, 2, 0.25];
+	}
+	const dSpan = Math.max(dHigh - dLow, Math.max(Math.abs(dHigh) * .015, .02));
+	const dInitialStep = dSpan / 4;
+	const dPower = 10 ** Math.floor(Math.log10(dInitialStep));
+	const dStep = [1, 2, 2.5, 5, 10].map(dValue => dValue * dPower).find(dValue => dValue >= dInitialStep) || 10 * dPower;
+	let dAxisMin = Math.floor((dLow - dSpan * .07) / dStep) * dStep;
+	let dAxisMax = Math.ceil((dHigh + dSpan * .07) / dStep) * dStep;
+	if (dAxisMin === dAxisMax)
+	{
+		dAxisMax = dAxisMin + dStep;
+	}
+	return [dAxisMin, dAxisMax, dStep];
 }
-function chartMarkup(data,series,selected,c,l,tz,unique,width=520){
- const active=series.map((s,i)=>({...s,color:series.length===1||s.id===selected?c.line_color:COMPARE_COLORS[i%COMPARE_COLORS.length],data:data.byEntity[s.entity]})).filter(s=>s.data?.segments?.length);
- if(!active.length)return `<div class="notice">${esc(t(l,series.some(s=>data.byEntity[s.entity]?.error)?'history_error':'no_history'))}</div>`;
- const selectedSeries=active.find(s=>s.id===selected)||active[0];const main=selectedSeries.data;const referenceRanges=main.displayRanges||displayRanges(main.ranges||[],data.end,tz);const ranges=main.plotRanges||carryRangeGaps(referenceRanges);const plot=s=>s.data.plotSegments||carryPriceGaps(s.data.segments,data.end);const values=active.flatMap(s=>plot(s).map(p=>p.v));
- if(c.show_limits){for(const s of ranges){if(Number.isFinite(s.min))values.push(s.min);if(Number.isFinite(s.max))values.push(s.max);}}
- let low=Infinity,high=-Infinity;for(const v of values){low=Math.min(low,v);high=Math.max(high,v);}let [a,b,step]=niceScale(low,high);if(c.axis_mode==='manual'&&c.axis_max>c.axis_min){a=c.axis_min;b=c.axis_max;step=(b-a)/4;}
- const W=Math.max(230,Math.round(width)),H=c.graph_height,left=Math.max(44,Math.min(70,24+c.decimals*7)),right=10,top=10,bottom=29;const x=tm=>left+Math.max(0,Math.min(1,(tm-data.start)/(data.end-data.start)))*(W-left-right);const y=v=>top+(b-v)/(b-a)*(H-top-bottom);const plotH=H-top-bottom;const tickCount=Math.max(1,Math.min(8,Math.round((b-a)/step)));const tickStep=(b-a)/tickCount;const axisDigits=Math.max(2,Math.min(6,Number(tickStep.toPrecision(10)).toString().split('.')[1]?.length||0));let markup=`<svg class="price-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="${esc(t(l,'graph'))}" aria-describedby="${unique}-description"><defs><clipPath id="${unique}"><rect x="${left}" y="${top}" width="${W-left-right}" height="${plotH}"/></clipPath></defs>`;
- for(let i=0;i<=tickCount;i++){const v=a+(b-a)*i/tickCount,yy=y(v);markup+=`<line class="gridline" x1="${left}" y1="${yy}" x2="${W-right}" y2="${yy}"/><text class="axis-label" text-anchor="end" x="${left-5}" y="${yy+4}">${esc(numberFormat(v,l,axisDigits))}</text>`;}
- const fmtOpts=c.history_days===1?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit'};let fmt;try{fmt=new Intl.DateTimeFormat(l,{...fmtOpts,timeZone:tz||undefined});}catch{fmt=new Intl.DateTimeFormat(l,fmtOpts);}
- for(let i=0;i<=4;i++){const tm=data.start+(data.end-data.start)*i/4,xx=x(tm);markup+=`<text class="axis-label" text-anchor="${i===0?'start':i===4?'end':'middle'}" x="${xx}" y="${H-7}">${esc(fmt.format(tm))}</text>`;}
- markup+=`<g clip-path="url(#${unique})">`;
- if(c.show_limits)markup+=`<path d="${stepPath(ranges,x,y,'min')}" fill="none" stroke="${c.min_color}" stroke-dasharray="4 3" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`;
- if(c.show_limits)markup+=`<path d="${stepPath(ranges,x,y,'max')}" fill="none" stroke="${c.max_color}" stroke-dasharray="4 3" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`;
- for(const s of active)markup+=`<path d="${stepPath(trimSegments(plot(s)),x,y)}" fill="none" stroke="${s.color}" stroke-width="${c.line_width}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
- markup+=`<line class="cursor" x1="${left}" y1="${top}" x2="${left}" y2="${H-bottom}" visibility="hidden"/></g><rect class="hit" fill="transparent" x="${left}" y="${top}" width="${W-left-right}" height="${plotH}"/></svg><div class="chart-tooltip" hidden></div>`;
- if(c.show_legend){markup+='<div class="legend">'+active.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');if(c.show_limits)markup+=`<span><i style="background:${c.min_color}"></i>${esc(t(l,'minimum'))}</span>`;if(c.show_limits)markup+=`<span><i style="background:${c.max_color}"></i>${esc(t(l,'maximum'))}</span>`;markup+='</div>';}
- const notes=[];if(active.some(s=>s.data.source==='statistics'))notes.push(t(l,'stats_note'));if(active.some(s=>s.data.partial))notes.push(t(l,'partial_note'));if(active.some(s=>s.data.rawTail))notes.push(t(l,'raw_tail_note'));if(c.show_limits&&referenceRanges.some((r,i)=>r.min!==main.ranges?.[i]?.min||r.max!==main.ranges?.[i]?.max))notes.push(t(l,'provisional_note'));if(active.some(s=>plot(s).some(p=>p.held))||(c.show_limits&&ranges.some(r=>r.heldMin||r.heldMax)))notes.push(t(l,'held_note'));if(active.length>1&&c.show_limits)notes.push(t(l,'limits_note')+': '+selectedSeries.name);if(active.length<series.length)notes.push(t(l,'some_missing'));
- markup=markup.replace('</svg>',`<desc id="${unique}-description">${esc(notes.join(' · ')||t(l,'graph'))}</desc></svg>`);
- return markup;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     stepPath
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Generate an SVG step path for contiguous finite price intervals.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function stepPath(aSegments, fnX, fnY, sProperty = 'v')
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	let sPath = '';
+	let oPreviousSegment = null;
+
+	for (const oSegment of aSegments)
+	{
+		const dValue = oSegment[sProperty];
+		if (!Number.isFinite(dValue))
+		{
+			oPreviousSegment = null;
+			continue;
+		}
+		const sX = fnX(oSegment.from).toFixed(2);
+		const sY = fnY(dValue).toFixed(2);
+		const sEndX = fnX(oSegment.to).toFixed(2);
+		sPath += oPreviousSegment && Math.abs(oPreviousSegment.to - oSegment.from) < 2 ? `V${sY}H${sEndX}` : `M${sX} ${sY}H${sEndX}`;
+		oPreviousSegment = oSegment;
+	}
+	return sPath;
 }
-function attachChartTooltip(root,data,series,c,l,tz){const svg=root.querySelector('.price-chart'),tip=root.querySelector('.chart-tooltip');if(!svg||!tip)return;const cursor=svg.querySelector('.cursor');const hit=svg.querySelector('.hit');let fmt;try{fmt=new Intl.DateTimeFormat(l,{dateStyle:'short',timeStyle:'short',timeZone:tz||undefined});}catch{fmt=new Intl.DateTimeFormat(l,{dateStyle:'short',timeStyle:'short'});}const find=(a,tm)=>{let lo=0,hi=a.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(tm<a[m].from)hi=m-1;else if(tm>=a[m].to)lo=m+1;else return a[m];}return null;};
- const move=e=>{const rect=svg.getBoundingClientRect(),W=svg.viewBox.baseVal.width,left=Number(hit.getAttribute('x')),plotWidth=Number(hit.getAttribute('width')),pos=(e.clientX-rect.left)/rect.width*W,px=Math.max(left,Math.min(left+plotWidth,pos)),tm=data.start+(data.end-data.start)*(px-left)/plotWidth;cursor.setAttribute('x1',px);cursor.setAttribute('x2',px);cursor.setAttribute('visibility','visible');tip.hidden=false;tip.innerHTML=`<strong>${esc(fmt.format(tm))}</strong>`+series.map(s=>{const item=data.byEntity[s.entity];const pt=find(item?.plotSegments||carryPriceGaps(item?.segments||[],data.end),Math.min(tm,data.end-1));return `<div>${esc(s.name)}: ${pt?esc(numberFormat(pt.v,l,c.decimals)+' '+s.unit)+(pt.held?` <small>(${esc(t(l,'held_value'))})</small>`:''):'—'}</div>`;}).join('');};
- hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',()=>{tip.hidden=true;cursor.setAttribute('visibility','hidden');});
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     chartMarkup
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Render the price graph, axes, daily limits and accessible notes.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function chartMarkup(oData, aSeries, sSelectedId, oConfig, sLanguage, sTimeZone, sClipId, iWidth = 520)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const aActiveSeries = aSeries.map((oSeries, iIndex) => ({ ...oSeries, color: aSeries.length === 1 || oSeries.id === sSelectedId ? oConfig.line_color : COMPARE_COLORS[iIndex % COMPARE_COLORS.length], data: oData.byEntity[oSeries.entity] })).filter(oSeries => oSeries.data?.segments?.length);
+
+	if (!aActiveSeries.length)
+	{
+		return `<div class="notice">${esc(t(sLanguage, aSeries.some(oSeries => oData.byEntity[oSeries.entity]?.error) ? 'history_error' : 'no_history'))}</div>`;
+	}
+	const oSelectedSeries = aActiveSeries.find(oSeries => oSeries.id === sSelectedId) || aActiveSeries[0];
+	const oMainData = oSelectedSeries.data;
+	const aReferenceRanges = oMainData.displayRanges || displayRanges(oMainData.ranges || [], oData.end, sTimeZone);
+	const aRanges = oMainData.plotRanges || carryRangeGaps(aReferenceRanges);
+	const fnPlot = oSeries => oSeries.data.plotSegments || carryPriceGaps(oSeries.data.segments, oData.end);
+	const aValues = aActiveSeries.flatMap(oSeries => fnPlot(oSeries).map(oPoint => oPoint.v));
+	if (oConfig.show_limits)
+	{
+		for (const oSeries of aRanges)
+		{
+			if (Number.isFinite(oSeries.min))
+			{
+				aValues.push(oSeries.min);
+			}
+			if (Number.isFinite(oSeries.max))
+			{
+				aValues.push(oSeries.max);
+			}
+		}
+	}
+	let dLow = Infinity;
+	let dHigh = -Infinity;
+	for (const dValue of aValues)
+	{
+		dLow = Math.min(dLow, dValue);
+		dHigh = Math.max(dHigh, dValue);
+	}
+	let [dAxisMin, dAxisMax, dStep] = niceScale(dLow, dHigh);
+	if (oConfig.axis_mode === 'manual' && oConfig.axis_max > oConfig.axis_min)
+	{
+		dAxisMin = oConfig.axis_min;
+		dAxisMax = oConfig.axis_max;
+		dStep = (dAxisMax - dAxisMin) / 4;
+	}
+	const iSvgWidth = Math.max(230, Math.round(iWidth));
+	const iHeight = oConfig.graph_height;
+	const iLeft = Math.max(44, Math.min(70, 24 + oConfig.decimals * 7));
+	const iRight = 10;
+	const iTop = 10;
+	const iBottom = 29;
+	const fnX = iTimestamp => iLeft + Math.max(0, Math.min(1, (iTimestamp - oData.start) / (oData.end - oData.start))) * (iSvgWidth - iLeft - iRight);
+	const fnY = dValue => iTop + (dAxisMax - dValue) / (dAxisMax - dAxisMin) * (iHeight - iTop - iBottom);
+	const iPlotHeight = iHeight - iTop - iBottom;
+	const iTickCount = Math.max(1, Math.min(8, Math.round((dAxisMax - dAxisMin) / dStep)));
+	const dTickStep = (dAxisMax - dAxisMin) / iTickCount;
+	const iAxisDigits = Math.max(2, Math.min(6, Number(dTickStep.toPrecision(10)).toString().split('.')[1]?.length || 0));
+	let sMarkup = `<svg class="price-chart" viewBox="0 0 ${iSvgWidth} ${iHeight}" preserveAspectRatio="none" style="height:${iHeight}px" role="img" aria-label="${esc(t(sLanguage, 'graph'))}" aria-describedby="${sClipId}-description"><defs><clipPath id="${sClipId}"><rect x="${iLeft}" y="${iTop}" width="${iSvgWidth - iLeft - iRight}" height="${iPlotHeight}"/></clipPath></defs>`;
+	for (let iIndex = 0; iIndex <= iTickCount; iIndex++)
+	{
+		const dValue = dAxisMin + (dAxisMax - dAxisMin) * iIndex / iTickCount;
+		const dY = fnY(dValue);
+		sMarkup += `<line class="gridline" x1="${iLeft}" y1="${dY}" x2="${iSvgWidth - iRight}" y2="${dY}"/><text class="axis-label" text-anchor="end" x="${iLeft - 5}" y="${dY + 4}">${esc(numberFormat(dValue, sLanguage, iAxisDigits))}</text>`;
+	}
+	const oFormatOptions = oConfig.history_days === 1 ? { hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: '2-digit' };
+	let oFormatter;
+	try
+	{
+		oFormatter = new Intl.DateTimeFormat(sLanguage, { ...oFormatOptions, timeZone: sTimeZone || undefined });
+	}
+	catch
+	{
+		oFormatter = new Intl.DateTimeFormat(sLanguage, oFormatOptions);
+	}
+	for (let iIndex = 0; iIndex <= 4; iIndex++)
+	{
+		const iTimestamp = oData.start + (oData.end - oData.start) * iIndex / 4;
+		const dX = fnX(iTimestamp);
+		sMarkup += `<text class="axis-label" text-anchor="${iIndex === 0 ? 'start' : iIndex === 4 ? 'end' : 'middle'}" x="${dX}" y="${iHeight - 7}">${esc(oFormatter.format(iTimestamp))}</text>`;
+	}
+	sMarkup += `<g clip-path="url(#${sClipId})">`;
+	if (oConfig.show_limits)
+	{
+		sMarkup += `<path d="${stepPath(aRanges, fnX, fnY, 'min')}" fill="none" stroke="${oConfig.min_color}" stroke-dasharray="4 3" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`;
+	}
+	if (oConfig.show_limits)
+	{
+		sMarkup += `<path d="${stepPath(aRanges, fnX, fnY, 'max')}" fill="none" stroke="${oConfig.max_color}" stroke-dasharray="4 3" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`;
+	}
+	for (const oSeries of aActiveSeries)
+	{
+		sMarkup += `<path d="${stepPath(trimSegments(fnPlot(oSeries)), fnX, fnY)}" fill="none" stroke="${oSeries.color}" stroke-width="${oConfig.line_width}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+	}
+	sMarkup += `<line class="cursor" x1="${iLeft}" y1="${iTop}" x2="${iLeft}" y2="${iHeight - iBottom}" visibility="hidden"/></g><rect class="hit" fill="transparent" x="${iLeft}" y="${iTop}" width="${iSvgWidth - iLeft - iRight}" height="${iPlotHeight}"/></svg><div class="chart-tooltip" hidden></div>`;
+	if (oConfig.show_legend)
+	{
+		sMarkup += '<div class="legend">' + aActiveSeries.map(oSeries => `<span><i style="background:${oSeries.color}"></i>${esc(oSeries.name)}</span>`).join('');
+		if (oConfig.show_limits)
+		{
+			sMarkup += `<span><i style="background:${oConfig.min_color}"></i>${esc(t(sLanguage, 'minimum'))}</span>`;
+		}
+		if (oConfig.show_limits)
+		{
+			sMarkup += `<span><i style="background:${oConfig.max_color}"></i>${esc(t(sLanguage, 'maximum'))}</span>`;
+		}
+		sMarkup += '</div>';
+	}
+	const aNotes = [];
+	if (aActiveSeries.some(oSeries => oSeries.data.source === 'statistics'))
+	{
+		aNotes.push(t(sLanguage, 'stats_note'));
+	}
+	if (aActiveSeries.some(oSeries => oSeries.data.partial))
+	{
+		aNotes.push(t(sLanguage, 'partial_note'));
+	}
+	if (aActiveSeries.some(oSeries => oSeries.data.rawTail))
+	{
+		aNotes.push(t(sLanguage, 'raw_tail_note'));
+	}
+	if (oConfig.show_limits && aReferenceRanges.some((oRange, iIndex) => oRange.min !== oMainData.ranges?.[iIndex]?.min || oRange.max !== oMainData.ranges?.[iIndex]?.max))
+	{
+		aNotes.push(t(sLanguage, 'provisional_note'));
+	}
+	if (aActiveSeries.some(oSeries => fnPlot(oSeries).some(oPoint => oPoint.held)) || (oConfig.show_limits && aRanges.some(oRange => oRange.heldMin || oRange.heldMax)))
+	{
+		aNotes.push(t(sLanguage, 'held_note'));
+	}
+	if (aActiveSeries.length > 1 && oConfig.show_limits)
+	{
+		aNotes.push(t(sLanguage, 'limits_note') + ': ' + oSelectedSeries.name);
+	}
+	if (aActiveSeries.length < aSeries.length)
+	{
+		aNotes.push(t(sLanguage, 'some_missing'));
+	}
+	sMarkup = sMarkup.replace('</svg>', `<desc id="${sClipId}-description">${esc(aNotes.join(' · ') || t(sLanguage, 'graph'))}</desc></svg>`);
+	return sMarkup;
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     attachChartTooltip
+// Date:         2026-12-22
+// Return Value: none
+// Comments:     Attach pointer interaction and display values for the selected time.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function attachChartTooltip(oRoot, oData, aSeries, oConfig, sLanguage, sTimeZone)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const oSvg = oRoot.querySelector('.price-chart');
+	const oTooltip = oRoot.querySelector('.chart-tooltip');
+
+	if (!oSvg || !oTooltip)
+	{
+		return;
+	}
+	const oCursor = oSvg.querySelector('.cursor');
+	const oHitArea = oSvg.querySelector('.hit');
+	let oFormatter;
+	try
+	{
+		oFormatter = new Intl.DateTimeFormat(sLanguage, { dateStyle: 'short', timeStyle: 'short', timeZone: sTimeZone || undefined });
+	}
+	catch
+	{
+		oFormatter = new Intl.DateTimeFormat(sLanguage, { dateStyle: 'short', timeStyle: 'short' });
+	}
+	const fnFindSegment = (aSegments, iTimestamp) =>
+	{
+		let iLow = 0;
+		let iHigh = aSegments.length - 1;
+		while (iLow <= iHigh)
+		{
+			const iMiddle = (iLow + iHigh) >> 1;
+			if (iTimestamp < aSegments[iMiddle].from)
+			{
+				iHigh = iMiddle - 1;
+			}
+			else if (iTimestamp >= aSegments[iMiddle].to)
+			{
+				iLow = iMiddle + 1;
+			}
+			else
+			{
+				return aSegments[iMiddle];
+			}
+		}
+		return null;
+	};
+	const fnMove = oEvent =>
+	{
+		const oRect = oSvg.getBoundingClientRect();
+		const dWidth = oSvg.viewBox.baseVal.width;
+		const iLeft = Number(oHitArea.getAttribute('x'));
+		const dPlotWidth = Number(oHitArea.getAttribute('width'));
+		const dPosition = (oEvent.clientX - oRect.left) / oRect.width * dWidth;
+		const dX = Math.max(iLeft, Math.min(iLeft + dPlotWidth, dPosition));
+		const iTimestamp = oData.start + (oData.end - oData.start) * (dX - iLeft) / dPlotWidth;
+		oCursor.setAttribute('x1', dX);
+		oCursor.setAttribute('x2', dX);
+		oCursor.setAttribute('visibility', 'visible');
+		oTooltip.hidden = false;
+		oTooltip.innerHTML = `<strong>${esc(oFormatter.format(iTimestamp))}</strong>` + aSeries.map(oSeries =>
+		{
+			const oItem = oData.byEntity[oSeries.entity];
+			const oPoint = fnFindSegment(oItem?.plotSegments || carryPriceGaps(oItem?.segments || [], oData.end), Math.min(iTimestamp, oData.end - 1));
+			return `<div>${esc(oSeries.name)}: ${oPoint ? esc(numberFormat(oPoint.v, sLanguage, oConfig.decimals) + ' ' + oSeries.unit) + (oPoint.held ? ` <small>(${esc(t(sLanguage, 'held_value'))})</small>` : '') : '—'}</div>`;
+		}).join('');
+	};
+	oHitArea.addEventListener('pointermove', fnMove);
+	oHitArea.addEventListener('pointerdown', fnMove);
+	oSvg.addEventListener('pointerleave', () =>
+	{
+		oTooltip.hidden = true;
+		oCursor.setAttribute('visibility', 'hidden');
+	});
 }

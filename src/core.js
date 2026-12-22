@@ -1,98 +1,829 @@
-const VERSION='0.1.7';
-const DEFAULTS={title:'Fuel prices',language:'auto',columns:2,sort:'manual',fuel_display:'single',default_fuel:'',show_logos:true,logo_size:42,show_status:true,dim_closed:true,exclude_closed:true,show_difference:false,highlight:true,highlight_color:'#00b83f',highlight_width:2,decimals:3,default_unit:'€',show_graph:true,graph_mode:'selected',history_days:7,history_source:'auto',graph_height:175,show_limits:true,show_legend:true,show_summary:true,line_color:'#ff9800',min_color:'#00b83f',max_color:'#e53935',line_width:2,axis_mode:'auto',axis_min:1.0,axis_max:3.0,background_color:'#ffffff',background_opacity:0,show_border:true,border_color:'#000000',border_opacity:40,border_width:1,border_radius:12,show_shadow:true,stations:[]};
-const asText=(v,f='')=>typeof v==='string'?v:f;
-const flag=(v,f)=>typeof v==='boolean'?v:f;
-const clamp=(v,min,max,f)=>v!==''&&v!==null&&Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):f;
-const hex=(v,f)=>typeof v==='string'&&/^#[\da-f]{6}$/i.test(v)?v:f;
-const enumVal=(v,a,f)=>a.includes(v)?v:f;
-const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=(v)=>String(v??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const fuelKey=(v)=>{const k=norm(String(v??'').replace(/\+/g,' plus ')).replace(/\s/g,'');return ({supere10:'e10',supere5:'e5'})[k]||k;};
-const uniq=(v)=>[...new Set(v)];
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// File:         core.js
+// Date:         2026-12-22
+// Comments:     Configuration, pricing, station metadata and local logo helpers.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+const VERSION = '0.1.8';
+const DEFAULTS = {
+	title: 'Fuel prices',
+	language: 'auto',
+	columns: 2,
+	sort: 'manual',
+	fuel_display: 'single',
+	default_fuel: '',
+	show_logos: true,
+	logo_size: 42,
+	show_status: true,
+	dim_closed: true,
+	exclude_closed: true,
+	show_difference: false,
+	highlight: true,
+	highlight_color: '#00b83f',
+	highlight_width: 2,
+	decimals: 3,
+	default_unit: '€',
+	show_graph: true,
+	graph_mode: 'selected',
+	history_days: 7,
+	history_source: 'auto',
+	graph_height: 175,
+	show_limits: true,
+	show_legend: true,
+	show_summary: true,
+	line_color: '#ff9800',
+	min_color: '#00b83f',
+	max_color: '#e53935',
+	line_width: 2,
+	axis_mode: 'auto',
+	axis_min: 1.0,
+	axis_max: 3.0,
+	background_color: '#ffffff',
+	background_opacity: 0,
+	show_border: true,
+	border_color: '#000000',
+	border_opacity: 40,
+	border_width: 1,
+	border_radius: 12,
+	show_shadow: true,
+	stations: []
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     asText
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Accept a string value or use the supplied fallback.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const asText = (vValue, sFallback = '') =>
+{
+	return typeof vValue === 'string' ? vValue : sFallback;
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     flag
+// Date:         2026-12-22
+// Return Value: boolean
+// Comments:     Accept a boolean value or use the supplied fallback.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const flag = (vValue, bFallback) =>
+{
+	return typeof vValue === 'boolean' ? vValue : bFallback;
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     clamp
+// Date:         2026-12-22
+// Return Value: number
+// Comments:     Validate and constrain a numeric configuration value.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const clamp = (vValue, dMinimum, dMaximum, dFallback) =>
+{
+	return vValue !== '' && vValue !== null && Number.isFinite(Number(vValue)) ? Math.max(dMinimum, Math.min(dMaximum, Number(vValue))) : dFallback;
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     hex
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Accept a six-digit hexadecimal color or use the fallback.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const hex = (vValue, sFallback) =>
+{
+	return typeof vValue === 'string' && /^#[\da-f]{6}$/i.test(vValue) ? vValue : sFallback;
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     enumVal
+// Date:         2026-12-22
+// Return Value: value
+// Comments:     Return an allowed configuration value or its fallback.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const enumVal = (vValue, aAllowed, vFallback) =>
+{
+	return aAllowed.includes(vValue) ? vValue : vFallback;
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     esc
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Escape text before inserting it into HTML or SVG markup.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const esc = (vValue) =>
+{
+	return String(vValue ?? '').replace(/[&<>"']/g, sCharacter => ({
+		'&': '&amp;',
+		'<': '&lt;',
+		'>': '&gt;',
+		'"': '&quot;',
+		"'": '&#39;'
+	}[sCharacter]));
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     norm
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Normalize text for case- and accent-insensitive matching.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const norm = (vValue) =>
+{
+	return String(vValue ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     fuelKey
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Convert a fuel label to its comparison key.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const fuelKey = (vValue) =>
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const sFuelKey = norm(String(vValue ?? '').replace(/\+/g, ' plus ')).replace(/\s/g, '');
+
+	return ({ supere10: 'e10', supere5: 'e5' })[sFuelKey] || sFuelKey;
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     uniq
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Remove duplicate values without changing their order.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const uniq = (aValues) =>
+{
+	return [...new Set(aValues)];
+};
 // Runtime range choices are separate from the saved editor configuration.
-const HISTORY_PRESETS=Object.freeze([1,3,7,14,30,90]);
-function historyOptions(defaultDays){return uniq([...HISTORY_PRESETS,Math.round(clamp(defaultDays,1,90,7))]).sort((a,b)=>a-b);}
-function historyLabel(days,l){return days===1?t(l,'last_24_hours'):`${days} ${t(l,'days')}`;}
-const lang=(config,hass)=>{let l=config.language==='auto'?(hass?.locale?.language||hass?.language||'en'):config.language; return ['de','en','fr','es','it'].includes(l.split('-')[0])?l.split('-')[0]:'en';};
-const t=(l,key)=>TRANSLATIONS[key]?.[l]??TRANSLATIONS[key]?.en??key;
-const clone=v=>JSON.parse(JSON.stringify(v));
-const numberFormat=(value,l,d=3)=>Number.isFinite(value)?new Intl.NumberFormat(l,{minimumFractionDigits:d,maximumFractionDigits:d}).format(value):'—';
-function normalizeConfig(raw={}){
- const c={...raw,...DEFAULTS,type:'custom:fuel-price-monitor-card'};
- for(const [k,v] of Object.entries(DEFAULTS)) if(typeof v==='boolean')c[k]=flag(raw[k],v);
- // Migrate old switches: any previously visible limit stays visible, now as a pair.
- c.show_limits=flag(raw.show_limits, ['show_min','show_max','show_band'].some(k=>typeof raw[k]==='boolean') ? ['show_min','show_max','show_band'].some(k=>flag(raw[k],true)) : DEFAULTS.show_limits);
- for(const k of ['show_graph_logo','selection_color','show_band','show_min','show_max','band_color','band_opacity'])delete c[k];
- for(const k of ['title','default_fuel','default_unit'])c[k]=asText(raw[k],DEFAULTS[k]);
- for(const [k,allowed] of Object.entries({language:['auto','en','de','fr','es','it'],sort:['manual','price','name'],fuel_display:['single','all'],graph_mode:['selected','compare'],history_source:['auto','history','statistics'],axis_mode:['auto','manual']}))c[k]=enumVal(raw[k],allowed,DEFAULTS[k]);
- for(const [k,limits] of Object.entries({columns:[1,4],logo_size:[24,80],decimals:[0,5],history_days:[1,90],graph_height:[100,420],line_width:[0.5,5],highlight_width:[1,5],axis_min:[0,100000],axis_max:[0,100000],background_opacity:[0,100],border_opacity:[0,100],border_width:[0,5],border_radius:[0,32]}))c[k]=clamp(raw[k],...limits,DEFAULTS[k]);
- for(const k of ['columns','logo_size','decimals','history_days','graph_height','background_opacity','border_opacity','border_radius'])c[k]=Math.round(c[k]);
- for(const k of ['highlight_color','line_color','min_color','max_color','background_color','border_color'])c[k]=hex(raw[k],DEFAULTS[k]);
- const ids=new Set();
- c.stations=(Array.isArray(raw.stations)?raw.stations:[]).filter(s=>s&&typeof s==='object').map((s,i)=>{
-  let id=asText(s.id,`station-${i+1}`).trim()||`station-${i+1}`; while(ids.has(id))id+='-'; ids.add(id);
-  const prices=(Array.isArray(s.prices)?s.prices:[]).filter(p=>p&&typeof p==='object').map(p=>({fuel:asText(p.fuel,'E10').trim()||'E10',entity:asText(p.entity).trim()}));
-  const seen=new Set(); const clean=prices.filter(p=>{const k=fuelKey(p.fuel); if(seen.has(k))return false; seen.add(k); return true;});
-  return {id,name:asText(s.name),brand:asText(s.brand,'auto')||'auto',logo:asText(s.logo),status_entity:asText(s.status_entity),open_values:asText(s.open_values),closed_values:asText(s.closed_values),prices:clean};
- });
- return c;
+const HISTORY_PRESETS = Object.freeze([1, 3, 7, 14, 30, 90]);
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     historyOptions
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Return the preset ranges and the configured default, sorted by days.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function historyOptions(iDefaultDays)
+{
+	return uniq([...HISTORY_PRESETS, Math.round(clamp(iDefaultDays, 1, 90, 7))]).sort((iFirstDays, iSecondDays) => iFirstDays - iSecondDays);
 }
-function priceValue(raw){if(typeof raw!=='number'&&typeof raw!=='string')return null;const s=String(raw).trim(); if(!/^\+?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s))return null; const n=Number(s.replace(',','.'));return Number.isFinite(n)&&n>0?n:null;}
-function displayUnit(unit){return ({EUR:'€',USD:'USD',GBP:'£'})[unit.trim().toUpperCase()]||unit.trim();}
-function priceState(hass,entity,c){const st=hass?.states?.[entity];return {value:priceValue(st?.state),unit:displayUnit(asText(st?.attributes?.unit_of_measurement,c.default_unit)||c.default_unit),state:st};}
-function statusValue(hass,station){
- if(!station.status_entity)return 'unconfigured';const st=hass?.states?.[station.status_entity];const value=norm(st?.state);
- if(!value||['unavailable','unknown','none','null'].includes(value))return 'unknown';
- const customOpen=station.open_values.split(',').map(norm).filter(Boolean),customClosed=station.closed_values.split(',').map(norm).filter(Boolean);
- if(customOpen.includes(value))return 'open'; if(customClosed.includes(value))return 'closed';
- if(customOpen.length||customClosed.length){return 'unknown';}
- if(['on','open','opened','geoffnet','offen','true','1','ouvert','ouverte','abierto','abierta','aperto','aperta'].includes(value))return 'open';
- if(['off','closed','geschlossen','false','0','ferme','fermee','cerrado','cerrada','chiuso','chiusa'].includes(value))return 'closed';
- return 'unknown';
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     historyLabel
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Format the selected history range in the interface language.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function historyLabel(iDays, sLanguage)
+{
+	return iDays === 1 ? t(sLanguage, 'last_24_hours') : `${iDays} ${t(sLanguage, 'days')}`;
 }
-function allFuels(c){const m=new Map();for(const s of c.stations)for(const p of s.prices)if(p.entity&&!m.has(fuelKey(p.fuel)))m.set(fuelKey(p.fuel),p.fuel);return [...m].map(([key,label])=>({key,label}));}
-function getPrice(s,key){return s.prices.find(p=>fuelKey(p.fuel)===key&&p.entity);}
-function stationBrand(s,hass){const states=s.prices.map(p=>hass?.states?.[p.entity]).filter(Boolean);return detectBrand([s.name,...states.map(x=>x.attributes?.brand),...states.map(x=>x.attributes?.friendly_name),...s.prices.map(p=>p.entity.replace(/^\w+\./,''))]);}
-function stationName(s,hass){if(s.name.trim())return s.name.trim();const p=s.prices.find(p=>p.entity);const st=hass?.states?.[p?.entity];const id=stationBrand(s,hass);return BRANDS.find(b=>b.id===id)?.name||asText(st?.attributes?.friendly_name,p?.entity||'').trim()||s.id;}
-const APPEARANCE_KEYS=['highlight_color','highlight_width','line_color','min_color','max_color','line_width','background_color','background_opacity','show_border','border_color','border_opacity','border_width','border_radius','show_shadow'];
-function resetAppearance(c){for(const k of APPEARANCE_KEYS)c[k]=DEFAULTS[k];return c;}
-function comparePrices(c,hass,key){const rows=c.stations.map(s=>({s,status:statusValue(hass,s),...priceState(hass,getPrice(s,key)?.entity,c)}));const best=new Map();for(const row of rows){if(row.value===null||(c.exclude_closed&&row.status==='closed'))continue;const prev=best.get(row.unit);if(prev===undefined||row.value<prev)best.set(row.unit,row.value);}return rows.map(row=>({...row,best:row.value!==null&&!(c.exclude_closed&&row.status==='closed')&&best.has(row.unit)&&Math.abs(row.value-best.get(row.unit))<1e-8,difference:row.value!==null&&best.has(row.unit)&&!(c.exclude_closed&&row.status==='closed')?row.value-best.get(row.unit):null}));}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     lang
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Select one of the supported interface languages.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const lang = (oConfig, oHass) =>
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	let sLanguage = oConfig.language === 'auto' ? (oHass?.locale?.language || oHass?.language || 'en') : oConfig.language;
+
+	return ['de', 'en', 'fr', 'es', 'it'].includes(sLanguage.split('-')[0]) ? sLanguage.split('-')[0] : 'en';
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     t
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Resolve a translation, falling back to English or the key.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const t = (sLanguage, sKey) =>
+{
+	return TRANSLATIONS[sKey]?.[sLanguage] ?? TRANSLATIONS[sKey]?.en ?? sKey;
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     clone
+// Date:         2026-12-22
+// Return Value: value
+// Comments:     Create an independent JSON-compatible copy.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const clone = vValue =>
+{
+	return JSON.parse(JSON.stringify(vValue));
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     numberFormat
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Format a finite price using the configured decimal precision.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const numberFormat = (dValue, sLanguage, iDecimals = 3) =>
+{
+	return Number.isFinite(dValue) ? new Intl.NumberFormat(sLanguage, { minimumFractionDigits: iDecimals, maximumFractionDigits: iDecimals }).format(dValue) : '—';
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     normalizeConfig
+// Date:         2026-12-22
+// Return Value: object
+// Comments:     Validate configuration and migrate legacy graph switches.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function normalizeConfig(oRawConfig = {})
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const oConfig = { ...oRawConfig, ...DEFAULTS, type: 'custom:fuel-price-monitor-card' };
+
+	for (const [sKey, vDefault] of Object.entries(DEFAULTS))
+	{
+		if (typeof vDefault === 'boolean')
+		{
+			oConfig[sKey] = flag(oRawConfig[sKey], vDefault);
+		}
+	}
+	// Migrate old switches: any previously visible limit stays visible, now as a pair.
+	oConfig.show_limits = flag(oRawConfig.show_limits, ['show_min', 'show_max', 'show_band'].some(sKey => typeof oRawConfig[sKey] === 'boolean') ? ['show_min', 'show_max', 'show_band'].some(sKey => flag(oRawConfig[sKey], true)) : DEFAULTS.show_limits);
+	for (const sKey of ['show_graph_logo', 'selection_color', 'show_band', 'show_min', 'show_max', 'band_color', 'band_opacity'])
+	{
+		delete oConfig[sKey];
+	}
+	for (const sKey of ['title', 'default_fuel', 'default_unit'])
+	{
+		oConfig[sKey] = asText(oRawConfig[sKey], DEFAULTS[sKey]);
+	}
+	for (const [sKey, aAllowed] of Object.entries({
+		language: ['auto', 'en', 'de', 'fr', 'es', 'it'],
+		sort: ['manual', 'price', 'name'],
+		fuel_display: ['single', 'all'],
+		graph_mode: ['selected', 'compare'],
+		history_source: ['auto', 'history', 'statistics'],
+		axis_mode: ['auto', 'manual']
+	}))
+	{
+		oConfig[sKey] = enumVal(oRawConfig[sKey], aAllowed, DEFAULTS[sKey]);
+	}
+	for (const [sKey, aLimits] of Object.entries({
+		columns: [1, 4],
+		logo_size: [24, 80],
+		decimals: [0, 5],
+		history_days: [1, 90],
+		graph_height: [100, 420],
+		line_width: [0.5, 5],
+		highlight_width: [1, 5],
+		axis_min: [0, 100000],
+		axis_max: [0, 100000],
+		background_opacity: [0, 100],
+		border_opacity: [0, 100],
+		border_width: [0, 5],
+		border_radius: [0, 32]
+	}))
+	{
+		oConfig[sKey] = clamp(oRawConfig[sKey], ...aLimits, DEFAULTS[sKey]);
+	}
+	for (const sKey of ['columns', 'logo_size', 'decimals', 'history_days', 'graph_height', 'background_opacity', 'border_opacity', 'border_radius'])
+	{
+		oConfig[sKey] = Math.round(oConfig[sKey]);
+	}
+	for (const sKey of ['highlight_color', 'line_color', 'min_color', 'max_color', 'background_color', 'border_color'])
+	{
+		oConfig[sKey] = hex(oRawConfig[sKey], DEFAULTS[sKey]);
+	}
+	const oStationIds = new Set();
+	oConfig.stations = (Array.isArray(oRawConfig.stations) ? oRawConfig.stations : []).filter(oStation => oStation && typeof oStation === 'object').map((oStation, iIndex) =>
+	{
+		let sId = asText(oStation.id, `station-${iIndex + 1}`).trim() || `station-${iIndex + 1}`;
+		while (oStationIds.has(sId))
+		{
+			sId += '-';
+		}
+		oStationIds.add(sId);
+		const aPrices = (Array.isArray(oStation.prices) ? oStation.prices : []).filter(oPrice => oPrice && typeof oPrice === 'object').map(oPrice => ({ fuel: asText(oPrice.fuel, 'E10').trim() || 'E10', entity: asText(oPrice.entity).trim() }));
+		const oSeenKeys = new Set();
+		const aUniquePrices = aPrices.filter(oPrice =>
+		{
+			const sKey = fuelKey(oPrice.fuel);
+			if (oSeenKeys.has(sKey))
+			{
+				return false;
+			}
+			oSeenKeys.add(sKey);
+			return true;
+		});
+		return {
+			id: sId,
+			name: asText(oStation.name),
+			brand: asText(oStation.brand, 'auto') || 'auto',
+			logo: asText(oStation.logo),
+			status_entity: asText(oStation.status_entity),
+			open_values: asText(oStation.open_values),
+			closed_values: asText(oStation.closed_values),
+			prices: aUniquePrices
+		};
+	});
+	return oConfig;
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     priceValue
+// Date:         2026-12-22
+// Return Value: number | null
+// Comments:     Parse a positive price; unavailable or invalid values remain missing.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function priceValue(vRaw)
+{
+	if (typeof vRaw !== 'number' && typeof vRaw !== 'string')
+	{
+		return null;
+	}
+	const sPrice = String(vRaw).trim();
+	if (!/^\+?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(sPrice))
+	{
+		return null;
+	}
+	const dPrice = Number(sPrice.replace(',', '.'));
+	return Number.isFinite(dPrice) && dPrice > 0 ? dPrice : null;
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     displayUnit
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Normalize common currency unit labels for display and comparison.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function displayUnit(sUnit)
+{
+	return ({ EUR: '€', USD: 'USD', GBP: '£' })[sUnit.trim().toUpperCase()] || sUnit.trim();
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     priceState
+// Date:         2026-12-22
+// Return Value: object
+// Comments:     Read the current price, unit and raw state of a configured entity.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function priceState(oHass, sEntityId, oConfig)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const oState = oHass?.states?.[sEntityId];
+
+	return { value: priceValue(oState?.state), unit: displayUnit(asText(oState?.attributes?.unit_of_measurement, oConfig.default_unit) || oConfig.default_unit), state: oState };
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     statusValue
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Resolve the optional opening status using raw or custom state values.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function statusValue(oHass, oStation)
+{
+	if (!oStation.status_entity)
+	{
+		return 'unconfigured';
+	}
+	const oState = oHass?.states?.[oStation.status_entity];
+	const sStatus = norm(oState?.state);
+	if (!sStatus || ['unavailable', 'unknown', 'none', 'null'].includes(sStatus))
+	{
+		return 'unknown';
+	}
+	const aCustomOpen = oStation.open_values.split(',').map(norm).filter(Boolean);
+	const aCustomClosed = oStation.closed_values.split(',').map(norm).filter(Boolean);
+	if (aCustomOpen.includes(sStatus))
+	{
+		return 'open';
+	}
+	if (aCustomClosed.includes(sStatus))
+	{
+		return 'closed';
+	}
+	if (aCustomOpen.length || aCustomClosed.length)
+	{
+		return 'unknown';
+	}
+	if (['on', 'open', 'opened', 'geoffnet', 'offen', 'true', '1', 'ouvert', 'ouverte', 'abierto', 'abierta', 'aperto', 'aperta'].includes(sStatus))
+	{
+		return 'open';
+	}
+	if (['off', 'closed', 'geschlossen', 'false', '0', 'ferme', 'fermee', 'cerrado', 'cerrada', 'chiuso', 'chiusa'].includes(sStatus))
+	{
+		return 'closed';
+	}
+	return 'unknown';
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     allFuels
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Collect distinct configured fuel types in their original order.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function allFuels(oConfig)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const oFuelMap = new Map();
+
+	for (const oStation of oConfig.stations)
+	{
+		for (const oPrice of oStation.prices)
+		{
+			if (oPrice.entity && !oFuelMap.has(fuelKey(oPrice.fuel)))
+			{
+				oFuelMap.set(fuelKey(oPrice.fuel), oPrice.fuel);
+			}
+		}
+	}
+	return [...oFuelMap].map(([sKey, sLabel]) => ({ key: sKey, label: sLabel }));
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     getPrice
+// Date:         2026-12-22
+// Return Value: object | undefined
+// Comments:     Find the configured price entity for a given fuel key.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function getPrice(oStation, sFuelKey)
+{
+	return oStation.prices.find(oPrice => fuelKey(oPrice.fuel) === sFuelKey && oPrice.entity);
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     stationBrand
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Recognize a station brand from its name and entity metadata.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function stationBrand(oStation, oHass)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const aStates = oStation.prices.map(oPrice => oHass?.states?.[oPrice.entity]).filter(Boolean);
+
+	return detectBrand([oStation.name, ...aStates.map(oState => oState.attributes?.brand), ...aStates.map(oState => oState.attributes?.friendly_name), ...oStation.prices.map(oPrice => oPrice.entity.replace(/^\w+\./, ''))]);
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     stationName
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Keep an explicit name or infer a suitable station label.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function stationName(oStation, oHass)
+{
+	if (oStation.name.trim())
+	{
+		return oStation.name.trim();
+	}
+	const oPrice = oStation.prices.find(oPrice => oPrice.entity);
+	const oState = oHass?.states?.[oPrice?.entity];
+	const sBrandId = stationBrand(oStation, oHass);
+	return BRANDS.find(oBrand => oBrand.id === sBrandId)?.name || asText(oState?.attributes?.friendly_name, oPrice?.entity || '').trim() || oStation.id;
+}
+const APPEARANCE_KEYS = ['highlight_color', 'highlight_width', 'line_color', 'min_color', 'max_color', 'line_width', 'background_color', 'background_opacity', 'show_border', 'border_color', 'border_opacity', 'border_width', 'border_radius', 'show_shadow'];
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     resetAppearance
+// Date:         2026-12-22
+// Return Value: object
+// Comments:     Restore visual defaults without changing station or graph assignments.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function resetAppearance(oConfig)
+{
+	for (const sKey of APPEARANCE_KEYS)
+	{
+		oConfig[sKey] = DEFAULTS[sKey];
+	}
+	return oConfig;
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     comparePrices
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Compare compatible price units and mark eligible cheapest stations.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function comparePrices(oConfig, oHass, sFuelKey)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const aRows = oConfig.stations.map(oStation => ({ s: oStation, status: statusValue(oHass, oStation), ...priceState(oHass, getPrice(oStation, sFuelKey)?.entity, oConfig) }));
+	const oBestByUnit = new Map();
+
+	for (const oRow of aRows)
+	{
+		if (oRow.value === null || (oConfig.exclude_closed && oRow.status === 'closed'))
+		{
+			continue;
+		}
+		const dPreviousBest = oBestByUnit.get(oRow.unit);
+		if (dPreviousBest === undefined || oRow.value < dPreviousBest)
+		{
+			oBestByUnit.set(oRow.unit, oRow.value);
+		}
+	}
+	return aRows.map(oRow => ({ ...oRow, best: oRow.value !== null && !(oConfig.exclude_closed && oRow.status === 'closed') && oBestByUnit.has(oRow.unit) && Math.abs(oRow.value - oBestByUnit.get(oRow.unit)) < 1e-8, difference: oRow.value !== null && oBestByUnit.has(oRow.unit) && !(oConfig.exclude_closed && oRow.status === 'closed') ? oRow.value - oBestByUnit.get(oRow.unit) : null }));
+}
 // Brand detection uses complete word sequences, never substring matching (e.g. Eni inside "benin").
-function detectBrand(values){let best=null;for(const value of values){const str=' '+norm(value)+' ';for(const brand of BRANDS)for(const a of brand.aliases){const k=norm(a);if(k&&str.includes(' '+k+' ')&&(!best||k.length>best.length))best={id:brand.id,length:k.length};}if(best)return best.id;}return '';}
-function localLogo(value,origin=typeof location!=='undefined'?location.origin:'https://homeassistant.local'){
- if(typeof value!=='string'||!value.trim()||/[\\\x00-\x1f]/.test(value))return '';
- try{const u=new URL(value,origin);if(u.origin!==origin||!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';if(!/^\/(local\/|api\/image\/serve\/|image\/|media\/)/.test(u.pathname))return '';return u.pathname+u.search;}catch{return '';}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     detectBrand
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Match full brand aliases; avoid accidental substring matches.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function detectBrand(aValues)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	let oBestMatch = null;
+
+	for (const vValue of aValues)
+	{
+		const sNormalized = ' ' + norm(vValue) + ' ';
+		for (const oBrand of BRANDS)
+		{
+			for (const sAlias of oBrand.aliases)
+			{
+				const sAliasKey = norm(sAlias);
+				if (sAliasKey && sNormalized.includes(' ' + sAliasKey + ' ') && (!oBestMatch || sAliasKey.length > oBestMatch.length))
+				{
+					oBestMatch = { id: oBrand.id, length: sAliasKey.length };
+				}
+			}
+		}
+		if (oBestMatch)
+		{
+			return oBestMatch.id;
+		}
+	}
+	return '';
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     localLogo
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Accept only permitted same-origin Home Assistant image paths.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function localLogo(vValue, sOrigin = typeof location !== 'undefined' ? location.origin : 'https://homeassistant.local')
+{
+	if (typeof vValue !== 'string' || !vValue.trim() || /[\\\x00-\x1f]/.test(vValue))
+	{
+		return '';
+	}
+	try
+	{
+		const oUrl = new URL(vValue, sOrigin);
+		if (oUrl.origin !== sOrigin || !['http:', 'https:'].includes(oUrl.protocol) || oUrl.username || oUrl.password)
+		{
+			return '';
+		}
+		if (!/^\/(local\/|api\/image\/serve\/|image\/|media\/)/.test(oUrl.pathname))
+		{
+			return '';
+		}
+		return oUrl.pathname + oUrl.search;
+	}
+	catch
+	{
+		return '';
+	}
 }
 // Explicit local overrides are optional. Automatic brand logos are self-contained and
 // must not depend on old entity_picture files in the HA www folder.
-function logoCandidates(s,hass){
- const custom=localLogo(s.logo),brand=s.brand||'auto';
- const embedded=id=>BRANDS.find(b=>b.id===id)?.data||'';
- if(brand==='generic')return custom?[custom]:[];
- if(brand!=='auto')return uniq([custom,embedded(brand)].filter(Boolean));
- const bundled=embedded(stationBrand(s,hass));
- const pictures=s.prices.map(p=>localLogo(hass?.states?.[p.entity]?.attributes?.entity_picture));
- // A known brand uses its embedded logo, not an arbitrary entity picture. Unknown
- // brands can still use existing local pictures. Never fetch an external image.
- return uniq([custom,bundled,...(bundled?[]:pictures)].filter(Boolean));
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     logoCandidates
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Build the local logo fallback list, preferring embedded known brands.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function logoCandidates(oStation, oHass)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const sCustomLogo = localLogo(oStation.logo);
+	const sBrandId = oStation.brand || 'auto';
+	const fnEmbeddedLogo = sId => BRANDS.find(vSecond => vSecond.id === sId)?.data || '';
+
+	if (sBrandId === 'generic')
+	{
+		return sCustomLogo ? [sCustomLogo] : [];
+	}
+	if (sBrandId !== 'auto')
+	{
+		return uniq([sCustomLogo, fnEmbeddedLogo(sBrandId)].filter(Boolean));
+	}
+	const sBundledLogo = fnEmbeddedLogo(stationBrand(oStation, oHass));
+	const aPictures = oStation.prices.map(oPrice => localLogo(oHass?.states?.[oPrice.entity]?.attributes?.entity_picture));
+	// A known brand uses its embedded logo, not an arbitrary entity picture. Unknown
+	// brands can still use existing local pictures. Never fetch an external image.
+	return uniq([sCustomLogo, sBundledLogo, ...(sBundledLogo ? [] : aPictures)].filter(Boolean));
 }
-function resolveLogo(s,hass){return logoCandidates(s,hass)[0]||'';}
-function logoMarkup(s,hass,css=''){
- const logo=resolveLogo(s,hass);
- return logo?`<img${css?` class="${esc(css)}"`:''} data-logo-station="${esc(s.id)}" src="${esc(logo)}" alt="" decoding="async" referrerpolicy="no-referrer">`:'<ha-icon icon="mdi:gas-station"></ha-icon>';
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     resolveLogo
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Return the first eligible image path or embedded image.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function resolveLogo(oStation, oHass)
+{
+	return logoCandidates(oStation, oHass)[0] || '';
 }
-function attachLogoFallbacks(root,stations,hass){
- const byId=new Map(stations.map(s=>[s.id,s]));
- root.querySelectorAll('img[data-logo-station]').forEach(img=>{
-  const station=byId.get(img.dataset.logoStation);if(!station)return;
-  const candidates=logoCandidates(station,hass);let index=0;
-  const fallback=()=>{if(!root.contains(img))return;index++;if(index<candidates.length){img.src=candidates[index];return;}const icon=img.ownerDocument.createElement('ha-icon');icon.setAttribute('icon','mdi:gas-station');img.replaceWith(icon);};
-  img.addEventListener('error',fallback);
-  // Also handle errors that were already cached before the listener was attached.
-  if(img.complete&&img.naturalWidth===0)fallback();
- });
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     logoMarkup
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Build the station logo markup or generic gas-station icon.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function logoMarkup(oStation, oHass, sCssClass = '')
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const sLogo = resolveLogo(oStation, oHass);
+
+	return sLogo ? `<img${sCssClass ? ` class="${esc(sCssClass)}"` : ''} data-logo-station="${esc(oStation.id)}" src="${esc(sLogo)}" alt="" decoding="async" referrerpolicy="no-referrer">` : '<ha-icon icon="mdi:gas-station"></ha-icon>';
 }
-function inferFuel(text){const n=norm(text);if(/\b(e10|super e 10)\b/.test(n))return 'E10';if(/\b(e5|super e 5)\b/.test(n))return 'E5';if(/\b(diesel|gasoil|gazole)\b/.test(n))return 'Diesel';if(/\b(hvo100|hvo 100)\b/.test(n))return 'HVO100';if(/\b(lpg|autogas|gpl)\b/.test(n))return 'LPG';if(/\b(super plus|ultimate 102|sp98)\b/.test(n))return 'Super Plus';if(/\b(super|sp95)\b/.test(n))return 'E5';return '';}
-function suggestRelated(s,hass,registry){const first=s.prices.find(p=>p.entity);if(!first)return {prices:[],status:''};const records=Array.isArray(registry)?registry:Object.entries(registry||{}).map(([id,e])=>({...e,entity_id:e?.entity_id||id}));const entry=records.find(e=>e.entity_id===first.entity)||hass?.entities?.[first.entity];if(!entry?.device_id)return {prices:[],status:''};const related=records.filter(e=>e.device_id===entry.device_id&&e.entity_id&&hass?.states?.[e.entity_id]);const prices=[];let status='';for(const e of related){const st=hass.states[e.entity_id];const text=`${e.entity_id.replace(/^\w+\./,'')} ${st.attributes?.friendly_name||''} ${e.original_name||''}`;if(/\b(status|open|opening|offnungsstatus|geoffnet|closed)\b/.test(norm(text))&&(!status||e.entity_id.startsWith('binary_sensor.')))status=e.entity_id;const f=inferFuel(text);if(f&&['sensor','input_number','number'].includes(e.entity_id.split('.')[0])&&!prices.some(p=>fuelKey(p.fuel)===fuelKey(f)))prices.push({fuel:f,entity:e.entity_id});}return {prices,status};}
-function rgba(color,opacity){const h=hex(color,'#ffffff');return `rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${opacity/100})`;}
-function dispatchConfig(el,config){el.dispatchEvent(new CustomEvent('config-changed',{detail:{config:clone(config)},bubbles:true,composed:true}));}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     attachLogoFallbacks
+// Date:         2026-12-22
+// Return Value: none
+// Comments:     Handle missing local images without requesting external assets.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function attachLogoFallbacks(oRoot, aStations, oHass)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const oStationsById = new Map(aStations.map(oStation => [oStation.id, oStation]));
+
+	oRoot.querySelectorAll('img[data-logo-station]').forEach(oImage =>
+	{
+		const oMatchedStation = oStationsById.get(oImage.dataset.logoStation);
+		if (!oMatchedStation)
+		{
+			return;
+		}
+		const aCandidates = logoCandidates(oMatchedStation, oHass);
+		let iIndex = 0;
+		const fnFallback = () =>
+		{
+			if (!oRoot.contains(oImage))
+			{
+				return;
+			}
+			iIndex++;
+			if (iIndex < aCandidates.length)
+			{
+				oImage.src = aCandidates[iIndex];
+				return;
+			}
+			const vIcon = oImage.ownerDocument.createElement('ha-icon');
+			vIcon.setAttribute('icon', 'mdi:gas-station');
+			oImage.replaceWith(vIcon);
+		};
+		oImage.addEventListener('error', fnFallback);
+		// Also handle errors that were already cached before the listener was attached.
+		if (oImage.complete && oImage.naturalWidth === 0)
+		{
+			fnFallback();
+		}
+	});
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     inferFuel
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Recognize common fuel labels from entity names and metadata.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function inferFuel(sText)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const sNormalized = norm(sText);
+
+	if (/\b(e10|super e 10)\b/.test(sNormalized))
+	{
+		return 'E10';
+	}
+	if (/\b(e5|super e 5)\b/.test(sNormalized))
+	{
+		return 'E5';
+	}
+	if (/\b(diesel|gasoil|gazole)\b/.test(sNormalized))
+	{
+		return 'Diesel';
+	}
+	if (/\b(hvo100|hvo 100)\b/.test(sNormalized))
+	{
+		return 'HVO100';
+	}
+	if (/\b(lpg|autogas|gpl)\b/.test(sNormalized))
+	{
+		return 'LPG';
+	}
+	if (/\b(super plus|ultimate 102|sp98)\b/.test(sNormalized))
+	{
+		return 'Super Plus';
+	}
+	if (/\b(super|sp95)\b/.test(sNormalized))
+	{
+		return 'E5';
+	}
+	return '';
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     suggestRelated
+// Date:         2026-12-22
+// Return Value: object
+// Comments:     Suggest fuel and status entities belonging to the same HA device.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function suggestRelated(oStation, oHass, vRegistry)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const oFirstPrice = oStation.prices.find(oPrice => oPrice.entity);
+
+	if (!oFirstPrice)
+	{
+		return { prices: [], status: '' };
+	}
+	const aRecords = Array.isArray(vRegistry) ? vRegistry : Object.entries(vRegistry || {}).map(([sId, oRegistryEntry]) => ({ ...oRegistryEntry, entity_id: oRegistryEntry?.entity_id || sId }));
+	const oEntry = aRecords.find(oRegistryEntry => oRegistryEntry.entity_id === oFirstPrice.entity) || oHass?.entities?.[oFirstPrice.entity];
+	if (!oEntry?.device_id)
+	{
+		return { prices: [], status: '' };
+	}
+	const aRelatedEntries = aRecords.filter(oRegistryEntry => oRegistryEntry.device_id === oEntry.device_id && oRegistryEntry.entity_id && oHass?.states?.[oRegistryEntry.entity_id]);
+	const aPrices = [];
+	let sStatus = '';
+	for (const oRegistryEntry of aRelatedEntries)
+	{
+		const oState = oHass.states[oRegistryEntry.entity_id];
+		const sText = `${oRegistryEntry.entity_id.replace(/^\w+\./, '')} ${oState.attributes?.friendly_name || ''} ${oRegistryEntry.original_name || ''}`;
+		if (/\b(status|open|opening|offnungsstatus|geoffnet|closed)\b/.test(norm(sText)) && (!sStatus || oRegistryEntry.entity_id.startsWith('binary_sensor.')))
+		{
+			sStatus = oRegistryEntry.entity_id;
+		}
+		const sFuel = inferFuel(sText);
+		if (sFuel && ['sensor', 'input_number', 'number'].includes(oRegistryEntry.entity_id.split('.')[0]) && !aPrices.some(oPrice => fuelKey(oPrice.fuel) === fuelKey(sFuel)))
+		{
+			aPrices.push({ fuel: sFuel, entity: oRegistryEntry.entity_id });
+		}
+	}
+	return { prices: aPrices, status: sStatus };
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     rgba
+// Date:         2026-12-22
+// Return Value: string
+// Comments:     Combine a validated color with an opacity percentage.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function rgba(sColor, iOpacity)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const sHexColor = hex(sColor, '#ffffff');
+
+	return `rgba(${parseInt(sHexColor.slice(1, 3), 16)},${parseInt(sHexColor.slice(3, 5), 16)},${parseInt(sHexColor.slice(5, 7), 16)},${iOpacity / 100})`;
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     dispatchConfig
+// Date:         2026-12-22
+// Return Value: none
+// Comments:     Notify the HA editor of a configuration change.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function dispatchConfig(oElement, oConfig)
+{
+	oElement.dispatchEvent(new CustomEvent('config-changed', { detail: { config: clone(oConfig) }, bubbles: true, composed: true }));
+}

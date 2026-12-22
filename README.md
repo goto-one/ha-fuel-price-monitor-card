@@ -2,7 +2,7 @@
 
 A fast, independent dashboard card for **Home Assistant** that compares fuel prices from your existing entities. Find the cheapest station at a glance and explore its price history without leaving your dashboard.
 
-**v0.1.7** · Custom HACS repository · MIT-licensed code · English / Deutsch / Français / Español / Italiano
+**v0.1.8** · Custom HACS repository · MIT-licensed code · English / Deutsch / Français / Español / Italiano
 
 [Deutsche Anleitung](INSTALLATION_DE.md) · [Configuration guide](docs/CONFIGURATION.md) · [Changelog](CHANGELOG.md)
 
@@ -33,13 +33,13 @@ You need Home Assistant and at least one existing numeric fuel-price entity. Thi
 3. Find **Fuel Price Monitor Card**, download it, and reload your dashboard.
 4. Open a dashboard, choose **Edit dashboard → Add card**, and search for **Fuel Price Monitor Card**.
 
-This method requires a published GitHub release containing `fuel-price-monitor-card.js`. The card is prepared for custom-repository installation; it is not claimed to be listed in the default HACS store. Menu names may vary with your HA/HACS version.
+This method requires a published GitHub release containing `fuel-price-monitor-card.js`. Installation from the custom repository was confirmed by the maintainer for v0.1.7; the card is not claimed to be listed in the default HACS store. Menu names may vary with your HA/HACS version.
 
 ### Manual installation
 
 1. Download `fuel-price-monitor-card.js` from the GitHub release (or use the built file at the repository root).
 2. Copy it into your Home Assistant `/config/www/` folder. Create `www` if needed; a first-time folder creation may require a restart.
-3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.1.7` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
+3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.1.8` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
 4. Reload the browser, then add **Fuel Price Monitor Card** to your dashboard.
 
 The single JS file contains the entire card, editor, chart, translations and logos. Do not copy separate image files unless you want custom local logos.
@@ -99,8 +99,8 @@ node --check fuel-price-monitor-card.js
 node --test tests/core.test.cjs
 ```
 
-The build is offline and uses only the Python standard library. The repository includes an optional offline Chromium smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) for development and [release instructions](docs/RELEASING.md) for packaging.
+The build is offline and uses only the Python standard library. The repository includes an optional offline Chromium smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [coding style](docs/CODING_STYLE.md) for development, and [release instructions](docs/RELEASING.md) for packaging.
 
-**Validation:** v0.1.7 has been displayed on a real Home Assistant installation in both themes. The automated test suite uses simulated HA states and history, not a live HA server. Public HACS installation and the native more-info dialog still need explicit end-to-end confirmation.
+**Validation:** v0.1.7 has been displayed on a real Home Assistant installation in both themes, and its installation through HACS as a custom repository was confirmed by the maintainer. v0.1.8 is a source-only readability and maintainability update, with automated regression tests using simulated HA states and history. The v0.1.8 live HA/HACS update and the native more-info dialog still need explicit end-to-end confirmation.
 
 For bug reports, include the card version, Home Assistant version, browser, expected behavior, and relevant sanitized configuration. Never include API keys, access tokens or private URLs.

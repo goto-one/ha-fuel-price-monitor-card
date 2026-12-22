@@ -24,6 +24,8 @@ The unique ID is saved in card configurations. Avoid renaming it after release. 
 
 ## Translations and code
 
+For JavaScript changes, follow the [project coding style](docs/CODING_STYLE.md). Keep type-oriented local names, tab indentation and the documented function headers.
+
 Translations live in `src/translations.json`. Provide the same keys for all five languages. Maintain the local-only architecture: the card consumes Home Assistant data and must not make its own external requests. Do not add a runtime dependency on another custom card or a third-party CDN. The browser test is optional for local contributors but recommended for UI changes.
 
 ## Local checks and pull requests

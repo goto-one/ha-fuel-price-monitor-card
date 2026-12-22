@@ -1,99 +1,608 @@
-const HOUR=3600000, DAY=24*HOUR;
-const timeMs=v=>typeof v==='number'?(v<1e12?v*1000:v):typeof v==='string'?( /^\d+(?:\.\d+)?$/.test(v)?timeMs(Number(v)):Date.parse(v)):NaN;
-function historyPoints(items){
- const m=new Map();for(const x of Array.isArray(items)?items:[]){const tm=timeMs(x?.lu??x?.last_updated??x?.lc??x?.last_changed);if(Number.isFinite(tm))m.set(tm,{t:tm,v:priceValue(x.s??x.state)});}return [...m.values()].sort((a,b)=>a.t-b.t);
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// File:         history.js
+// Date:         2026-12-22
+// Comments:     Local recorder access and history normalization.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     timeMs
+// Date:         2026-12-22
+// Return Value: number
+// Comments:     Convert supported recorder timestamps to milliseconds.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const timeMs = vValue =>
+{
+	return typeof vValue === 'number' ? (vValue < 1e12 ? vValue * 1000 : vValue) : typeof vValue === 'string' ? (/^\d+(?:\.\d+)?$/.test(vValue) ? timeMs(Number(vValue)) : Date.parse(vValue)) : NaN;
+};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     historyPoints
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Normalize, deduplicate and sort raw recorder observations.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function historyPoints(aItems)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const oPointMap = new Map();
+
+	for (const oItem of Array.isArray(aItems) ? aItems : [])
+	{
+		const iTimestamp = timeMs(oItem?.lu ?? oItem?.last_updated ?? oItem?.lc ?? oItem?.last_changed);
+		if (Number.isFinite(iTimestamp))
+		{
+			oPointMap.set(iTimestamp, { t: iTimestamp, v: priceValue(oItem.s ?? oItem.state) });
+		}
+	}
+	return [...oPointMap.values()].sort((oFirstPoint, oSecondPoint) => oFirstPoint.t - oSecondPoint.t);
 }
-function rawSegments(items,start,end){
- const pts=historyPoints(items);const segments=[];for(let i=0;i<pts.length;i++){const a=pts[i],from=Math.max(start,a.t),to=Math.min(end,pts[i+1]?.t??end);if(to>from&&a.v!==null)segments.push({from,to,v:a.v,min:a.v,max:a.v});}return segments;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     rawSegments
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Build price intervals from recorded state changes.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function rawSegments(aItems, iStart, iEnd)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const aPoints = historyPoints(aItems);
+	const aSegments = [];
+
+	for (let iIndex = 0; iIndex < aPoints.length; iIndex++)
+	{
+		const oPoint = aPoints[iIndex];
+		const iFrom = Math.max(iStart, oPoint.t);
+		const iTo = Math.min(iEnd, aPoints[iIndex + 1]?.t ?? iEnd);
+		if (iTo > iFrom && oPoint.v !== null)
+		{
+			aSegments.push({
+				from: iFrom,
+				to: iTo,
+				v: oPoint.v,
+				min: oPoint.v,
+				max: oPoint.v
+			});
+		}
+	}
+	return aSegments;
 }
-function statsSegments(items,start,end){
- return (Array.isArray(items)?items:[]).map(x=>{const from=timeMs(x.start),to=timeMs(x.end);return {from:Math.max(from,start),to:Math.min(Number.isFinite(to)?to:from+HOUR,end),v:priceValue(x.mean),min:priceValue(x.min),max:priceValue(x.max)};}).filter(x=>Number.isFinite(x.from)&&x.to>x.from&&x.v!==null).sort((a,b)=>a.from-b.from);
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     statsSegments
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Normalize recorder statistics; retain true minimum and maximum values.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function statsSegments(aItems, iStart, iEnd)
+{
+	return (Array.isArray(aItems) ? aItems : []).map(oSegment =>
+	{
+		const iFrom = timeMs(oSegment.start);
+		const iTo = timeMs(oSegment.end);
+		return {
+			from: Math.max(iFrom, iStart),
+			to: Math.min(Number.isFinite(iTo) ? iTo : iFrom + HOUR, iEnd),
+			v: priceValue(oSegment.mean),
+			min: priceValue(oSegment.min),
+			max: priceValue(oSegment.max)
+		};
+	}).filter(oSegment => Number.isFinite(oSegment.from) && oSegment.to > oSegment.from && oSegment.v !== null).sort((oFirstSegment, oSecondSegment) => oFirstSegment.from - oSecondSegment.from);
 }
-function dayBins(start,end,timezone){
- let fmt;try{fmt=new Intl.DateTimeFormat('en-CA',{timeZone:timezone||undefined,year:'numeric',month:'2-digit',day:'2-digit'});}catch{fmt=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit'});}
- const bins=[];let a=start;
- while(a<end&&bins.length<100){const key=fmt.format(a);let hi=Math.min(end,a+30*HOUR);if(hi===end&&fmt.format(Math.max(a,end-1))===key){bins.push({from:a,to:end,min:null,max:null});break;}
-  if(fmt.format(hi)===key){bins.push({from:a,to:hi,min:null,max:null});a=hi;continue;}let lo=a;while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(fmt.format(mid)===key)lo=mid;else hi=mid;}bins.push({from:a,to:hi,min:null,max:null});a=hi;
- }
- return bins;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     dayBins
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Split an interval by local calendar days, including DST changes.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function dayBins(iStart, iEnd, sTimeZone)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	let oFormatter;
+
+	try
+	{
+		oFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: sTimeZone || undefined, year: 'numeric', month: '2-digit', day: '2-digit' });
+	}
+	catch
+	{
+		oFormatter = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+	}
+	const aBins = [];
+	let iCursorTime = iStart;
+	while (iCursorTime < iEnd && aBins.length < 100)
+	{
+		const sKey = oFormatter.format(iCursorTime);
+		let iHigh = Math.min(iEnd, iCursorTime + 30 * HOUR);
+		if (iHigh === iEnd && oFormatter.format(Math.max(iCursorTime, iEnd - 1)) === sKey)
+		{
+			aBins.push({ from: iCursorTime, to: iEnd, min: null, max: null });
+			break;
+		}
+		if (oFormatter.format(iHigh) === sKey)
+		{
+			aBins.push({ from: iCursorTime, to: iHigh, min: null, max: null });
+			iCursorTime = iHigh;
+			continue;
+		}
+		let iLow = iCursorTime;
+		while (iHigh - iLow > 1)
+		{
+			const iMiddle = Math.floor((iLow + iHigh) / 2);
+			if (oFormatter.format(iMiddle) === sKey)
+			{
+				iLow = iMiddle;
+			}
+			else
+			{
+				iHigh = iMiddle;
+			}
+		}
+		aBins.push({ from: iCursorTime, to: iHigh, min: null, max: null });
+		iCursorTime = iHigh;
+	}
+	return aBins;
 }
-function dailyRanges(segments,start,end,timezone){
- const bins=dayBins(start,end,timezone);let cursor=0;for(const b of bins){while(cursor<segments.length&&segments[cursor].to<=b.from)cursor++;for(let j=cursor;j<segments.length&&segments[j].from<b.to;j++){const s=segments[j];if(s.to<=b.from)continue;if(s.min!==null&&Number.isFinite(s.min))b.min=b.min===null?s.min:Math.min(b.min,s.min);if(s.max!==null&&Number.isFinite(s.max))b.max=b.max===null?s.max:Math.max(b.max,s.max);}}return bins;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     dailyRanges
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Calculate daily observed extrema from the available segments.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function dailyRanges(aSegments, iStart, iEnd, sTimeZone)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const aBins = dayBins(iStart, iEnd, sTimeZone);
+	let iCursor = 0;
+
+	for (const oBin of aBins)
+	{
+		while (iCursor < aSegments.length && aSegments[iCursor].to <= oBin.from)
+		{
+			iCursor++;
+		}
+		for (let iSubIndex = iCursor; iSubIndex < aSegments.length && aSegments[iSubIndex].from < oBin.to; iSubIndex++)
+		{
+			const oSegment = aSegments[iSubIndex];
+			if (oSegment.to <= oBin.from)
+			{
+				continue;
+			}
+			if (oSegment.min !== null && Number.isFinite(oSegment.min))
+			{
+				oBin.min = oBin.min === null ? oSegment.min : Math.min(oBin.min, oSegment.min);
+			}
+			if (oSegment.max !== null && Number.isFinite(oSegment.max))
+			{
+				oBin.max = oBin.max === null ? oSegment.max : Math.max(oBin.max, oSegment.max);
+			}
+		}
+	}
+	return aBins;
 }
 // Only the unfinished local calendar day uses yesterday's extrema as a provisional reference.
 // Never mutate the recorded daily ranges or the historical summary.
-function referenceDays(end,timezone){
- const bins=dayBins(end-3*DAY,end+1,timezone);
- return {today:bins[bins.length-1],yesterday:bins[bins.length-2]};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     referenceDays
+// Date:         2026-12-22
+// Return Value: object
+// Comments:     Locate today and yesterday in the configured time zone.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function referenceDays(iEnd, sTimeZone)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const aBins = dayBins(iEnd - 3 * DAY, iEnd + 1, sTimeZone);
+
+	return { today: aBins[aBins.length - 1], yesterday: aBins[aBins.length - 2] };
 }
-function displayRanges(ranges,end,timezone,yesterdayRange){
- const {today}=referenceDays(end,timezone);
- const out=ranges.map(r=>({...r}));const last=out[out.length-1];
- if(!last||!today||last.from<today.from||last.to!==end)return out;
- const prev=yesterdayRange||out[out.length-2];
- if(!prev||prev.to!==today.from)return out;
- if(Number.isFinite(last.min)&&Number.isFinite(prev.min))last.min=Math.min(last.min,prev.min);
- if(Number.isFinite(last.max)&&Number.isFinite(prev.max))last.max=Math.max(last.max,prev.max);
- return out;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     displayRanges
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Use provisional previous-day limits for the unfinished current day.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function displayRanges(aRanges, iEnd, sTimeZone, oYesterdayRange)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const { today: oToday } = referenceDays(iEnd, sTimeZone);
+	const aOutput = aRanges.map(oRange => ({ ...oRange }));
+	const oLastRange = aOutput[aOutput.length - 1];
+
+	if (!oLastRange || !oToday || oLastRange.from < oToday.from || oLastRange.to !== iEnd)
+	{
+		return aOutput;
+	}
+	const oPreviousRange = oYesterdayRange || aOutput[aOutput.length - 2];
+	if (!oPreviousRange || oPreviousRange.to !== oToday.from)
+	{
+		return aOutput;
+	}
+	if (Number.isFinite(oLastRange.min) && Number.isFinite(oPreviousRange.min))
+	{
+		oLastRange.min = Math.min(oLastRange.min, oPreviousRange.min);
+	}
+	if (Number.isFinite(oLastRange.max) && Number.isFinite(oPreviousRange.max))
+	{
+		oLastRange.max = Math.max(oLastRange.max, oPreviousRange.max);
+	}
+	return aOutput;
 }
 // Display only: extend the last known price across missing observations.
 // Never backfill before the first known price; never add held prices to statistics.
-function carryPriceGaps(segments,end){
- const out=[];let last=null;
- for(const s of segments){
-  if(!Number.isFinite(s.v)||!(s.to>s.from))continue;
-  if(last&&s.from>last.to)out.push({from:last.to,to:s.from,v:last.v,min:null,max:null,held:true});
-  out.push({...s});last=s;
- }
- if(last&&end>last.to)out.push({from:last.to,to:end,v:last.v,min:null,max:null,held:true});
- return out;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     carryPriceGaps
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Bridge display-only gaps with the last known price.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function carryPriceGaps(aSegments, iEnd)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const aOutput = [];
+	let oLastSegment = null;
+
+	for (const oSegment of aSegments)
+	{
+		if (!Number.isFinite(oSegment.v) || !(oSegment.to > oSegment.from))
+		{
+			continue;
+		}
+		if (oLastSegment && oSegment.from > oLastSegment.to)
+		{
+			aOutput.push({
+				from: oLastSegment.to,
+				to: oSegment.from,
+				v: oLastSegment.v,
+				min: null,
+				max: null,
+				held: true
+			});
+		}
+		aOutput.push({ ...oSegment });
+		oLastSegment = oSegment;
+	}
+	if (oLastSegment && iEnd > oLastSegment.to)
+	{
+		aOutput.push({
+			from: oLastSegment.to,
+			to: iEnd,
+			v: oLastSegment.v,
+			min: null,
+			max: null,
+			held: true
+		});
+	}
+	return aOutput;
 }
 // Preserve observed limits, and carry only missing limits forward, independently.
 // The result is a visual reference, not a measured daily minimum or maximum.
-function carryRangeGaps(ranges){
- let min=null,max=null;
- return ranges.map(r=>{
-  const p={...r};
-  if(Number.isFinite(r.min))min=r.min;else if(Number.isFinite(min)){p.min=min;p.heldMin=true;}
-  if(Number.isFinite(r.max))max=r.max;else if(Number.isFinite(max)){p.max=max;p.heldMax=true;}
-  return p;
- });
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     carryRangeGaps
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Carry missing visual daily limits forward independently.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function carryRangeGaps(aRanges)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	let dMin = null;
+	let dMax = null;
+
+	return aRanges.map(oRange =>
+	{
+		const oPlotRange = { ...oRange };
+		if (Number.isFinite(oRange.min))
+		{
+			dMin = oRange.min;
+		}
+		else if (Number.isFinite(dMin))
+		{
+			oPlotRange.min = dMin;
+			oPlotRange.heldMin = true;
+		}
+		if (Number.isFinite(oRange.max))
+		{
+			dMax = oRange.max;
+		}
+		else if (Number.isFinite(dMax))
+		{
+			oPlotRange.max = dMax;
+			oPlotRange.heldMax = true;
+		}
+		return oPlotRange;
+	});
 }
-function summarize(segments){let min=null,max=null;for(const s of segments){if(s.min!==null)min=min===null?s.min:Math.min(min,s.min);if(s.max!==null)max=max===null?s.max:Math.max(max,s.max);}return {min,max};}
-function trimSegments(segments,max=5000){
- // Keep exact history by default. Very dense input is reduced to min/max pairs per contiguous chunk.
- if(segments.length<=max)return segments;
- const step=Math.ceil(segments.length/(max/2));const out=[];for(let i=0;i<segments.length;){let j=i+1;while(j<segments.length&&j-i<step&&segments[j].from===segments[j-1].to)j++;const group=segments.slice(i,j);if(group.length===1){out.push(group[0]);i=j;continue;}const low=group.reduce((a,b)=>a.v<=b.v?a:b),high=group.reduce((a,b)=>a.v>=b.v?a:b);const ordered=low.from<=high.from?[low,high]:[high,low];const mid=group[0].from+(group[group.length-1].to-group[0].from)/2;out.push({...ordered[0],from:group[0].from,to:mid},{...ordered[1],from:mid,to:group[group.length-1].to});i=j;}return out;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     summarize
+// Date:         2026-12-22
+// Return Value: object
+// Comments:     Calculate actual observed extrema, excluding carried display values.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function summarize(aSegments)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	let dMin = null;
+	let dMax = null;
+
+	for (const oSegment of aSegments)
+	{
+		if (oSegment.min !== null)
+		{
+			dMin = dMin === null ? oSegment.min : Math.min(dMin, oSegment.min);
+		}
+		if (oSegment.max !== null)
+		{
+			dMax = dMax === null ? oSegment.max : Math.max(dMax, oSegment.max);
+		}
+	}
+	return { min: dMin, max: dMax };
 }
-function convertRawResponse(result,ids){
- if(result&&typeof result==='object'&&!Array.isArray(result))return result;
- const out={};if(!Array.isArray(result))return out;
- for(const series of result){if(!Array.isArray(series)||!series.length)continue;const id=series.find(s=>s.entity_id)?.entity_id;if(id&&ids.includes(id))out[id]=series;}return out;
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     trimSegments
+// Date:         2026-12-22
+// Return Value: array
+// Comments:     Reduce dense plot data while preserving extrema and gaps.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function trimSegments(aSegments, iMaxSegments = 5000)
+{
+	// Keep exact history by default. Very dense input is reduced to min/max pairs per contiguous chunk.
+	if (aSegments.length <= iMaxSegments)
+	{
+		return aSegments;
+	}
+	const iChunkSize = Math.ceil(aSegments.length / (iMaxSegments / 2));
+	const aOutput = [];
+	for (let iIndex = 0; iIndex < aSegments.length;)
+	{
+		let iSubIndex = iIndex + 1;
+		while (iSubIndex < aSegments.length && iSubIndex - iIndex < iChunkSize && aSegments[iSubIndex].from === aSegments[iSubIndex - 1].to)
+		{
+			iSubIndex++;
+		}
+		const aGroup = aSegments.slice(iIndex, iSubIndex);
+		if (aGroup.length === 1)
+		{
+			aOutput.push(aGroup[0]);
+			iIndex = iSubIndex;
+			continue;
+		}
+		const oLow = aGroup.reduce((oFirstSegment, oSecondSegment) => oFirstSegment.v <= oSecondSegment.v ? oFirstSegment : oSecondSegment);
+		const oHigh = aGroup.reduce((oFirstSegment, oSecondSegment) => oFirstSegment.v >= oSecondSegment.v ? oFirstSegment : oSecondSegment);
+		const aOrdered = oLow.from <= oHigh.from ? [oLow, oHigh] : [oHigh, oLow];
+		const iMiddle = aGroup[0].from + (aGroup[aGroup.length - 1].to - aGroup[0].from) / 2;
+		aOutput.push({ ...aOrdered[0], from: aGroup[0].from, to: iMiddle }, { ...aOrdered[1], from: iMiddle, to: aGroup[aGroup.length - 1].to });
+		iIndex = iSubIndex;
+	}
+	return aOutput;
 }
-async function requestRaw(hass,ids,start,end){
- const a=new Date(start).toISOString(),b=new Date(end).toISOString();
- try{return convertRawResponse(await hass.callWS({type:'history/history_during_period',start_time:a,end_time:b,entity_ids:ids,minimal_response:true,no_attributes:true,significant_changes_only:false}),ids);}
- catch(err){if(typeof hass.callApi!=='function')throw err;const params=new URLSearchParams({filter_entity_id:ids.join(','),end_time:b,minimal_response:'1',no_attributes:'1'});return convertRawResponse(await hass.callApi('GET',`history/period/${a}?${params}`),ids);}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     convertRawResponse
+// Date:         2026-12-22
+// Return Value: object
+// Comments:     Normalize supported raw recorder response structures by entity ID.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function convertRawResponse(vResult, aIds)
+{
+	if (vResult && typeof vResult === 'object' && !Array.isArray(vResult))
+	{
+		return vResult;
+	}
+	const oByEntity = {};
+	if (!Array.isArray(vResult))
+	{
+		return oByEntity;
+	}
+	for (const aSeries of vResult)
+	{
+		if (!Array.isArray(aSeries) || !aSeries.length)
+		{
+			continue;
+		}
+		const sId = aSeries.find(oState => oState.entity_id)?.entity_id;
+		if (sId && aIds.includes(sId))
+		{
+			oByEntity[sId] = aSeries;
+		}
+	}
+	return oByEntity;
 }
-async function requestStats(hass,ids,start,end){return await hass.callWS({type:'recorder/statistics_during_period',start_time:new Date(start).toISOString(),end_time:new Date(end).toISOString(),statistic_ids:ids,period:'hour',types:['mean','min','max']});}
-async function loadHistory(hass,ids,c,now=Date.now()){
- const end=now,start=end-c.history_days*DAY,tz=hass?.config?.time_zone;const {yesterday}=referenceDays(end,tz);const fetchStart=Math.min(start,yesterday?.from??start);const byEntity={};let raw={},stats={},rawError=false,statsError=false;
- const wantStats=c.history_source==='statistics'||(c.history_source==='auto'&&c.history_days>10);
- if(wantStats){try{stats=await requestStats(hass,ids,fetchStart,end)||{};}catch{statsError=true;}}
- const rawIds=c.history_source==='statistics'?[]:ids.filter(id=>!wantStats||statsSegments(stats[id],start,end).length===0);
- if(rawIds.length){try{raw=await requestRaw(hass,rawIds,fetchStart,end)||{};}catch{rawError=true;}}
- // If the raw recorder returns no data, auto may still find long-term statistics.
- if(c.history_source==='auto'&&!wantStats){const missing=ids.filter(id=>rawSegments(raw[id],start,end).length===0);if(missing.length){try{stats=await requestStats(hass,missing,fetchStart,end)||{};}catch{statsError=true;}}}
- // In auto mode, bridge the unrecorded statistical tail with actual recorder states, if available.
- // Explicit statistics mode stays statistics-only. Do not invent prices when the raw tail is missing.
- let tail={};const tailStarts={};
- if(c.history_source==='auto'&&wantStats){for(const id of ids){const a=statsSegments(stats[id],start,end);if(a.length&&a[a.length-1].to<end)tailStarts[id]=a[a.length-1].to;}
-  if(Object.keys(tailStarts).length){try{tail=await requestRaw(hass,Object.keys(tailStarts),Math.min(...Object.values(tailStarts)),end)||{};}catch{/* keep available statistics */}}}
- for(const id of ids){const r=rawSegments(raw[id],fetchStart,end),s=statsSegments(stats[id],fetchStart,end);const visible=a=>a.some(x=>x.to>start&&x.from<end);const useStats=visible(s)&&(!visible(r)||wantStats);const recent=useStats&&tailStarts[id]!==undefined?rawSegments(tail[id],tailStarts[id],end):[];const full=useStats?[...s,...recent]:r;
-  const segments=full.filter(x=>x.to>start&&x.from<end).map(x=>({...x,from:Math.max(start,x.from),to:Math.min(end,x.to)}));
-  const ranges=dailyRanges(segments,start,end,tz);const prev=yesterday?dailyRanges(full,yesterday.from,yesterday.to,tz)[0]:undefined;
-  const referenceRanges=displayRanges(ranges,end,tz,prev);
-  byEntity[id]={segments,plotSegments:carryPriceGaps(segments,end),source:useStats?'statistics':'history',rawTail:recent.length>0,ranges,displayRanges:referenceRanges,plotRanges:carryRangeGaps(referenceRanges),...summarize(segments),partial:segments.length>0&&(segments[0].from>start+HOUR||segments[segments.length-1].to<end-HOUR),error:segments.length===0&&(c.history_source==='statistics'?statsError:rawError)};
- }
- return {start,end,byEntity};
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     requestRaw
+// Date:         2026-12-22
+// Return Value: Promise<object>
+// Comments:     Read HA recorder history, using the REST fallback if needed.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+async function requestRaw(oHass, aIds, iStart, iEnd)
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const sStartIso = new Date(iStart).toISOString();
+	const sEndIso = new Date(iEnd).toISOString();
+
+	try
+	{
+		return convertRawResponse(await oHass.callWS({
+			type: 'history/history_during_period',
+			start_time: sStartIso,
+			end_time: sEndIso,
+			entity_ids: aIds,
+			minimal_response: true,
+			no_attributes: true,
+			significant_changes_only: false
+		}), aIds);
+	}
+	catch (oError)
+	{
+		if (typeof oHass.callApi !== 'function')
+		{
+			throw oError;
+		}
+		const oParams = new URLSearchParams({ filter_entity_id: aIds.join(','), end_time: sEndIso, minimal_response: '1', no_attributes: '1' });
+		return convertRawResponse(await oHass.callApi('GET', `history/period/${sStartIso}?${oParams}`), aIds);
+	}
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     requestStats
+// Date:         2026-12-22
+// Return Value: Promise<object>
+// Comments:     Read hourly recorder means and observed extrema from Home Assistant.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+async function requestStats(oHass, aIds, iStart, iEnd)
+{
+	return await oHass.callWS({
+		type: 'recorder/statistics_during_period',
+		start_time: new Date(iStart).toISOString(),
+		end_time: new Date(iEnd).toISOString(),
+		statistic_ids: aIds,
+		period: 'hour',
+		types: ['mean', 'min', 'max']
+	});
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     loadHistory
+// Date:         2026-12-22
+// Return Value: Promise<object>
+// Comments:     Load configured history, select available sources and prepare plot data.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+async function loadHistory(oHass, aIds, oConfig, iNow = Date.now())
+{
+	//+++++++++++++++++++++++
+	// Local variables
+	//+++++++++++++++++++++++
+	const iEnd = iNow;
+	const iStart = iEnd - oConfig.history_days * DAY;
+	const sTimeZone = oHass?.config?.time_zone;
+	const { yesterday: oYesterday } = referenceDays(iEnd, sTimeZone);
+	const iFetchStart = Math.min(iStart, oYesterday?.from ?? iStart);
+	const oByEntity = {};
+	let oRaw = {};
+	let oStatistics = {};
+	let bRawError = false;
+	let bStatsError = false;
+	const bWantStats = oConfig.history_source === 'statistics' || (oConfig.history_source === 'auto' && oConfig.history_days > 10);
+
+	if (bWantStats)
+	{
+		try
+		{
+			oStatistics = await requestStats(oHass, aIds, iFetchStart, iEnd) || {};
+		}
+		catch
+		{
+			bStatsError = true;
+		}
+	}
+	const aRawIds = oConfig.history_source === 'statistics' ? [] : aIds.filter(sId => !bWantStats || statsSegments(oStatistics[sId], iStart, iEnd).length === 0);
+	if (aRawIds.length)
+	{
+		try
+		{
+			oRaw = await requestRaw(oHass, aRawIds, iFetchStart, iEnd) || {};
+		}
+		catch
+		{
+			bRawError = true;
+		}
+	}
+	// If the raw recorder returns no data, auto may still find long-term statistics.
+	if (oConfig.history_source === 'auto' && !bWantStats)
+	{
+		const aMissingIds = aIds.filter(sId => rawSegments(oRaw[sId], iStart, iEnd).length === 0);
+		if (aMissingIds.length)
+		{
+			try
+			{
+				oStatistics = await requestStats(oHass, aMissingIds, iFetchStart, iEnd) || {};
+			}
+			catch
+			{
+				bStatsError = true;
+			}
+		}
+	}
+	// In auto mode, bridge the unrecorded statistical tail with actual recorder states, if available.
+	// Explicit statistics mode stays statistics-only. Do not invent prices when the raw tail is missing.
+	let oTail = {};
+	const oTailStarts = {};
+	if (oConfig.history_source === 'auto' && bWantStats)
+	{
+		for (const sId of aIds)
+		{
+			const aStatistics = statsSegments(oStatistics[sId], iStart, iEnd);
+			if (aStatistics.length && aStatistics[aStatistics.length - 1].to < iEnd)
+			{
+				oTailStarts[sId] = aStatistics[aStatistics.length - 1].to;
+			}
+		}
+		if (Object.keys(oTailStarts).length)
+		{
+			try
+			{
+				oTail = await requestRaw(oHass, Object.keys(oTailStarts), Math.min(...Object.values(oTailStarts)), iEnd) || {};
+			}
+			catch
+			{ /* keep available statistics */
+			}
+		}
+	}
+	for (const sId of aIds)
+	{
+		const aRawSegments = rawSegments(oRaw[sId], iFetchStart, iEnd);
+		const aStatSegments = statsSegments(oStatistics[sId], iFetchStart, iEnd);
+		const fnVisible = aSegments => aSegments.some(oSegment => oSegment.to > iStart && oSegment.from < iEnd);
+		const bUseStats = fnVisible(aStatSegments) && (!fnVisible(aRawSegments) || bWantStats);
+		const aRecentSegments = bUseStats && oTailStarts[sId] !== undefined ? rawSegments(oTail[sId], oTailStarts[sId], iEnd) : [];
+		const aFullSegments = bUseStats ? [...aStatSegments, ...aRecentSegments] : aRawSegments;
+		const aVisibleSegments = aFullSegments.filter(oSegment => oSegment.to > iStart && oSegment.from < iEnd).map(oSegment => ({ ...oSegment, from: Math.max(iStart, oSegment.from), to: Math.min(iEnd, oSegment.to) }));
+		const aRanges = dailyRanges(aVisibleSegments, iStart, iEnd, sTimeZone);
+		const oPreviousRange = oYesterday ? dailyRanges(aFullSegments, oYesterday.from, oYesterday.to, sTimeZone)[0] : undefined;
+		const aReferenceRanges = displayRanges(aRanges, iEnd, sTimeZone, oPreviousRange);
+		oByEntity[sId] = {
+			segments: aVisibleSegments,
+			plotSegments: carryPriceGaps(aVisibleSegments, iEnd),
+			source: bUseStats ? 'statistics' : 'history',
+			rawTail: aRecentSegments.length > 0,
+			ranges: aRanges,
+			displayRanges: aReferenceRanges,
+			plotRanges: carryRangeGaps(aReferenceRanges),
+			...summarize(aVisibleSegments),
+			partial: aVisibleSegments.length > 0 && (aVisibleSegments[0].from > iStart + HOUR || aVisibleSegments[aVisibleSegments.length - 1].to < iEnd - HOUR),
+			error: aVisibleSegments.length === 0 && (oConfig.history_source === 'statistics' ? bStatsError : bRawError)
+		};
+	}
+	return { start: iStart, end: iEnd, byEntity: oByEntity };
 }

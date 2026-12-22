@@ -1,56 +1,593 @@
-const CARD_CSS=`
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// File:         card.js
+// Date:         2026-12-22
+// Comments:     Home Assistant dashboard card and lifecycle.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+const CARD_CSS = `
 :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,inherit)}
 *{box-sizing:border-box}ha-card{display:block;overflow:hidden;padding:14px;position:relative;container-type:inline-size;border-style:solid;box-shadow:var(--card-shadow);background:var(--card-bg);border-radius:var(--radius);border-color:var(--border-color);border-width:var(--border-width)}
 .header{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.header ha-icon{color:var(--primary-color);flex:none}.header span{flex:1}.fuel-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}.fuel-tabs button{font-size:12px;padding:6px 12px;border:1px solid var(--divider-color,#8886);background:none;border-radius:20px}.fuel-tabs button[aria-pressed=true]{color:var(--primary-color);border-color:var(--primary-color);font-weight:600}.stations{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:8px}.station{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;padding:9px;border:var(--highlight-width) solid transparent;background:transparent;border-radius:var(--tile-radius);position:relative;width:100%;margin:0}.station{box-shadow:inset 0 0 0 1px var(--divider-color,#8883)}.station.is-best{border-color:var(--highlight-color);box-shadow:none}.station:disabled{cursor:default;opacity:1}.station.dim .logo,.station.dim .station-info{opacity:.48}.selection-check{position:absolute;top:3px;right:4px;width:18px;height:18px;color:#34b7f1;pointer-events:none}.station:not(:disabled) .station-name{padding-right:17px}.logo{width:var(--logo-size);height:var(--logo-size);flex:0 0 var(--logo-size);display:flex;align-items:center;justify-content:center;overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain;display:block}.logo ha-icon{--mdc-icon-size:30px;color:var(--secondary-text-color)}.station-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.station-name{font-size:13px;font-weight:500;overflow-wrap:anywhere;line-height:1.2}.price{font-size:clamp(15px,4.2cqi,23px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;letter-spacing:-.3px}.unit{font-size:.64em;font-weight:500;letter-spacing:0}.status,.delta,.small{font-size:11px;color:var(--secondary-text-color);line-height:1.35}.status.open{color:var(--success-color,#00b83f)}.status.closed{color:var(--secondary-text-color)}.status-dot{display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:5px;vertical-align:1px}.price-row{border:var(--highlight-width) solid transparent;border-radius:5px;display:flex;align-items:center;justify-content:space-between;padding:1px 3px;gap:3px;min-width:0}.price-row.best{border-color:var(--highlight-color)}.price-row .price{font-size:14px;letter-spacing:0}.fuel-label{font-size:11px;color:var(--secondary-text-color);overflow-wrap:anywhere}.station.all .station-info{gap:2px}.graph{border-top:1px solid var(--divider-color,#8884);margin-top:12px;padding-top:12px;position:relative}.graph-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.graph-heading{display:flex;align-items:center;gap:9px;min-width:0;flex:1}.graph-logo{width:34px;height:34px;flex:0 0 34px}.graph-heading-text{min-width:0;display:flex;align-items:center}.graph-title{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}.graph-logo ha-icon{--mdc-icon-size:26px}.graph-header .small{flex:none}.graph-select{font:inherit;font-size:12px;max-width:45%;color:var(--primary-text-color);background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--divider-color,#8885);border-radius:6px;padding:4px}.range-select{font:inherit;font-size:12px;color:var(--secondary-text-color);background:transparent;border:0;border-radius:4px;padding:4px 2px 4px 5px;max-width:45%;flex:none;cursor:pointer;text-align:right}.range-select:hover{color:var(--primary-text-color);background:var(--divider-color,#8883)}.range-select option{background:var(--card-background-color,#262626);color:var(--primary-text-color)}.chart-content{position:relative}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:86%;margin:10px auto 0;align-items:start}.summary>div{min-width:0}.summary>div:nth-child(1){text-align:left}.summary>div:nth-child(2){text-align:center}.summary>div:nth-child(3){text-align:right}.summary-value{font-size:clamp(12px,3.8cqi,16px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.summary-current{display:block;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:center;border-radius:4px;line-height:inherit}.summary-current:hover .summary-value{text-decoration:underline;text-underline-offset:3px}.summary-current:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}.price-chart{display:block;width:100%;overflow:visible;touch-action:pan-y}.gridline{stroke:var(--divider-color,#8885);stroke-dasharray:3 3;stroke-width:1;vector-effect:non-scaling-stroke}.axis-label{fill:var(--secondary-text-color);font-size:10px}.cursor{stroke:var(--primary-text-color);stroke-dasharray:3 3;opacity:.65;pointer-events:none;vector-effect:non-scaling-stroke}.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:3px 0 0;font-size:11px;color:var(--secondary-text-color)}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:10px;height:2px;display:inline-block}.chart-tooltip{position:absolute;top:auto;bottom:30px;left:54px;padding:7px 10px;background:var(--ha-card-background,var(--card-background-color,#262626));border:1px solid var(--divider-color,#8885);border-radius:6px;box-shadow:0 2px 6px #0003;font-size:11px;z-index:2;pointer-events:none;max-width:80%;color:var(--primary-text-color)}.notice{padding:14px 4px;color:var(--secondary-text-color);font-size:13px;text-align:center}.graph .notice{min-height:60px}.error{color:var(--error-color,#e55)}
 @container (max-width:350px){.graph-header:has(.graph-select){flex-wrap:wrap}.graph-header:has(.graph-select) .graph-heading{flex-basis:100%}.graph-header:has(.graph-select) .range-select{margin-left:auto}.stations.all-mode{grid-template-columns:1fr}.station.all .fuel-label{white-space:nowrap}.station.all .price-row{gap:10px}}
 .summary-value{overflow-wrap:normal}@container (max-width:340px){.summary{width:96%}}@container (max-width:290px){.station{gap:4px;padding:5px}.logo{width:28px;height:28px;flex-basis:28px}.price{font-size:15px}.station-name{font-size:12px}.summary-value{font-size:13px}}`;
-let instanceSeq=0;
+let iInstanceSeq = 0;
 // The pure functions are also exported when this bundle is loaded in Node for offline tests.
-if(typeof module!=='undefined'&&module.exports){module.exports={VERSION,BRANDS,TRANSLATIONS,DEFAULTS,normalizeConfig,resetAppearance,stationName,priceValue,priceState,statusValue,allFuels,comparePrices,detectBrand,localLogo,resolveLogo,logoCandidates,inferFuel,suggestRelated,historyPoints,rawSegments,statsSegments,dayBins,dailyRanges,summarize,loadHistory,requestRaw,niceScale,stepPath,displayRanges,referenceDays,chartMarkup,trimSegments,carryPriceGaps,carryRangeGaps,historyOptions,historyLabel};}
-if(typeof HTMLElement!=='undefined'){
-class FuelPriceMonitorCard extends HTMLElement{
- constructor(){super();this.attachShadow({mode:'open'});this._config=normalizeConfig();this._hass=null;this._fuel='';this._selected='';this._historyDays=null;this._cache=new Map();this._pending=new Map();this._data=null;this._activeKey='';this._fingerprint='';this._timer=null;this._width=0;this._observer=null;this._seq=++instanceSeq;}
- static getConfigElement(){return document.createElement('fuel-price-monitor-card-editor');}
- static getStubConfig(hass){return {title:(hass?.language||'').startsWith('de')?'Kraftstoffpreise':'Fuel prices',stations:[]};}
- getCardSize(){return Math.max(2,Math.ceil(this._config.stations.length/this._config.columns)+1+(this._config.show_graph?Math.ceil(this._config.graph_height/50)+2:0));}
- getGridOptions(){return {columns:12,min_columns:4,rows:'auto',min_rows:2};}
- setConfig(raw){const next=normalizeConfig(raw);if(JSON.stringify(next)===JSON.stringify(this._config)&&this._rendered)return;const old=this._config;this._config=next;if(old.default_fuel!==next.default_fuel)this._fuel='';if(old.history_days!==next.history_days)this._historyDays=null;this._fingerprint='';this._activeKey='';this._data=null;this._sync();this._render();this._schedule();this._ensureHistory();}
- set hass(value){this._hass=value;if(!value)return;this._sync();const f=this._makeFingerprint();if(f!==this._fingerprint){this._fingerprint=f;this._render();}this._ensureHistory();}
- connectedCallback(){this._sync();this._render();this._schedule();this._ensureHistory();if(typeof ResizeObserver!=='undefined'){this._observer=new ResizeObserver(entries=>{const width=Math.round(entries[0].contentRect.width);if(width>0&&Math.abs(width-this._width)>2){this._width=width;this._render();}});this._observer.observe(this);}}
- disconnectedCallback(){this._observer?.disconnect();this._observer=null;if(this._timer)clearInterval(this._timer);this._timer=null;this._activeKey='';}
- _schedule(){if(this._timer)clearInterval(this._timer);this._timer=null;if(this.isConnected&&this._config.show_graph)this._timer=setInterval(()=>this._ensureHistory(true),5*60*1000);}
- _sync(){const fuels=allFuels(this._config);if(!fuels.some(f=>f.key===this._fuel))this._fuel=fuels.find(f=>f.key===fuelKey(this._config.default_fuel))?.key||fuels[0]?.key||'';const available=this._config.stations.filter(s=>getPrice(s,this._fuel));if(!available.some(s=>s.id===this._selected))this._selected=available[0]?.id||'';}
- _makeFingerprint(){const s=this._config.stations.flatMap(st=>[stationName(st,this._hass),statusValue(this._hass,st),...st.prices.map(p=>{const state=this._hass?.states?.[p.entity];return [state?.state,state?.attributes?.unit_of_measurement,state?.attributes?.friendly_name,state?.attributes?.brand,state?.attributes?.entity_picture];})]);return JSON.stringify([lang(this._config,this._hass),this._hass?.config?.time_zone,s,this._fuel,this._selected]);}
- _series(){const c=this._config;const picked=c.stations.find(s=>s.id===this._selected);if(!picked)return [];const p=getPrice(picked,this._fuel);if(!p)return [];const unit=priceState(this._hass,p.entity,c).unit;return (c.graph_mode==='compare'?c.stations:[picked]).flatMap(s=>{const p=getPrice(s,this._fuel);if(!p)return [];const u=priceState(this._hass,p.entity,c).unit;return u===unit?[{id:s.id,entity:p.entity,name:stationName(s,this._hass),unit:u}]:[];});}
- _graphConfig(){return this._historyDays===null?this._config:{...this._config,history_days:this._historyDays};}
- _setHistoryDays(value){const days=Number(value);if(!historyOptions(this._config.history_days).includes(days)||days===this._graphConfig().history_days)return;this._historyDays=days===this._config.history_days?null:days;this._data=null;this._activeKey='';this._render();this._ensureHistory();}
- _ensureHistory(force=false){const c=this._graphConfig(),h=this._hass;if(!this.isConnected||!h||!c.show_graph){this._activeKey='';this._data=null;return;}const series=this._series();const ids=uniq(series.map(s=>s.entity)).sort();if(!ids.length){this._activeKey='';this._data=null;return;}const key=JSON.stringify([ids,c.history_days,c.history_source,h.config?.time_zone]);if(this._activeKey!==key){this._activeKey=key;this._data=this._cache.get(key)?.data||null;this._render();}const existing=this._cache.get(key);if(!force&&existing&&Date.now()-existing.at<5*60*1000)return;if(this._pending.has(key))return;
-  const task=loadHistory(h,ids,c).catch(()=>({start:Date.now()-c.history_days*DAY,end:Date.now(),byEntity:Object.fromEntries(ids.map(id=>[id,{segments:[],error:true}]))}));this._pending.set(key,task);task.then(data=>{this._pending.delete(key);this._cache.set(key,{data,at:Date.now()});while(this._cache.size>16)this._cache.delete(this._cache.keys().next().value);if(this.isConnected&&this._config.show_graph&&this._activeKey===key){this._data=data;this._render();}});
- }
- _setFuel(key){if(this._fuel===key)return;this._fuel=key;this._sync();this._data=null;this._activeKey='';this._render();this._ensureHistory();}
- _setSelected(id){if(this._selected===id)return;this._selected=id;if(this._config.graph_mode==='selected'){this._data=null;this._activeKey='';}this._render();this._ensureHistory();}
- _render(){const c=this._graphConfig(),h=this._hass,l=lang(c,h),fuels=allFuels(c),current=fuels.find(f=>f.key===this._fuel),allMode=c.fuel_display==='all'&&fuels.length>1,fmt=(n)=>numberFormat(n,l,c.decimals);const allRows=new Map(fuels.map(f=>[f.key,comparePrices(c,h,f.key)]));let rows=allRows.get(this._fuel)||c.stations.map(s=>({s,status:statusValue(h,s),value:null,unit:c.default_unit,best:false,difference:null}));
-  if(c.sort==='name')rows=[...rows].sort((a,b)=>stationName(a.s,h).localeCompare(stationName(b.s,h),l));else if(c.sort==='price')rows=[...rows].sort((a,b)=>((c.exclude_closed&&a.status==='closed')?Infinity:a.value??Infinity)-((c.exclude_closed&&b.status==='closed')?Infinity:b.value??Infinity));
-  const title=c.title?`<div class="header"><ha-icon icon="mdi:gas-station"></ha-icon><span>${esc(c.title)}</span></div>`:'';
-  let html=`<style>${CARD_CSS}</style><ha-card style="--columns:${c.columns};--logo-size:${c.logo_size}px;--highlight-color:${c.highlight_color};--highlight-width:${c.highlight_width}px;--radius:${c.border_radius}px;--tile-radius:${Math.max(3,c.border_radius-3)}px;--card-shadow:${c.show_shadow?'0 0 5px rgba(0,0,0,.5)':'none'};--card-bg:${c.background_opacity?rgba(c.background_color,c.background_opacity):'transparent'};--border-color:${c.show_border?rgba(c.border_color,c.border_opacity):'transparent'};--border-width:${c.show_border?c.border_width:0}px">${title}`;
-  if(!fuels.length){html+=`<div class="notice">${esc(t(l,'empty'))}</div></ha-card>`;this.shadowRoot.innerHTML=html;this._rendered=true;return;}
-  if(fuels.length>1&&!allMode)html+=`<div class="fuel-tabs" role="group" aria-label="${esc(t(l,'fuel'))}">${fuels.map(f=>`<button type="button" data-fuel="${esc(f.key)}" aria-pressed="${f.key===this._fuel}">${esc(f.label)}</button>`).join('')}</div>`;
-  html+=`<div class="stations ${allMode?'all-mode':''}">`;
-  for(const row of rows){const s=row.s,name=stationName(s,h),status=row.status,dim=c.dim_closed&&status==='closed',selected=c.show_graph&&this._selected===s.id,hasFuel=!!getPrice(s,this._fuel),best=c.highlight&&!allMode&&row.best;let statusHtml=c.show_status&&status!=='unconfigured'?`<div class="status ${status}"><span class="status-dot"></span>${esc(t(l,status==='unknown'?'status_unknown':status))}</div>`:'';
-   const displayPrice=(x)=>x?.value!==null&&x?.value!==undefined?`${esc(fmt(x.value))} <span class="unit">${esc(x.unit)}</span>`:'—';
-   let priceHtml=allMode?fuels.flatMap(f=>{if(!getPrice(s,f.key))return [];const r=allRows.get(f.key).find(r=>r.s.id===s.id);return [`<div class="price-row ${c.highlight&&r.best?'best':''}"><span class="fuel-label">${esc(f.label)}</span><span class="price">${displayPrice(r)}</span></div>`];}).join(''):`<div class="price">${displayPrice(row)}</div>${c.show_difference&&row.difference!==null&&row.difference>0?`<div class="delta">+${esc(fmt(row.difference))} ${esc(row.unit)}</div>`:''}`;
-   html+=`<button type="button" class="station ${best?'is-best':''} ${dim?'dim':''} ${selected?'selected':''} ${allMode?'all':''}" data-station="${esc(s.id)}" ${!c.show_graph||!hasFuel?'disabled':''} ${selected?'aria-pressed="true"':c.show_graph?'aria-pressed="false"':''} aria-label="${esc(name+(row.value===null?'':': '+fmt(row.value)+' '+row.unit))}">${c.show_logos?`<span class="logo">${logoMarkup(s,h)}</span>`:''}<span class="station-info"><span class="station-name">${esc(name)}</span>${priceHtml}${statusHtml}</span>${selected?'<svg class="selection-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5m20-2-7.5 7.5L13 16"/></svg>':''}</button>`;
-  }
-  html+='</div>';
-  if(c.show_graph){const series=this._series(),picked=series.find(s=>s.id===this._selected)||series[0],station=c.stations.find(s=>s.id===picked?.id);html+=`<div class="graph"><div class="graph-header"><div class="graph-heading">${station?`<span class="logo graph-logo">${logoMarkup(station,h)}</span>`:''}<div class="graph-heading-text"><span class="graph-title">${picked?esc(picked.name)+(current?' · '+esc(current.label):''):esc(t(l,'graph'))}</span></div></div>${allMode?`<select class="graph-select" aria-label="${esc(t(l,'fuel'))}">${fuels.map(f=>`<option value="${esc(f.key)}" ${f.key===this._fuel?'selected':''}>${esc(f.label)}</option>`).join('')}</select>`:''}<select class="range-select" aria-label="${esc(t(l,'history_range'))}" title="${esc(t(l,'history_range'))}">${historyOptions(this._config.history_days).map(days=>`<option value="${days}" ${days===c.history_days?'selected':''}>${esc(historyLabel(days,l))}</option>`).join('')}</select></div>`;
-   html+='<div class="chart-content">';
-   html+=!picked?`<div class="notice">${esc(t(l,'no_history'))}</div>`:!this._data?`<div class="notice">${esc(t(l,'loading'))}</div>`:chartMarkup(this._data,series,this._selected,c,l,h?.config?.time_zone,`fuel-clip-${this._seq}`,Math.max(230,(this._width||this.clientWidth||548)-28-(c.show_border?c.border_width*2:0)));html+='</div>';
-   const selectedData=this._data?.byEntity?.[picked?.entity];if(c.show_summary&&picked){const actual=priceState(h,picked.entity,c);html+=`<div class="summary">${[['minimum',selectedData?.min,c.min_color],['current',actual.value,c.line_color],['maximum',selectedData?.max,c.max_color]].map(([k,v,color])=>{const content=`<span class="small" style="display:block">${esc(t(l,k))}</span><span class="summary-value" style="display:block;color:${color}">${v!=null?esc(fmt(v))+' '+esc(picked.unit):'—'}</span>`;return `<div data-metric="${k}">${k==='current'&&h?.states?.[picked.entity]?`<button type="button" class="summary-current" data-more-info="${esc(picked.entity)}" title="${esc(t(l,'open_entity_history'))}">${content}</button>`:content}</div>`;}).join('')}</div>`;}
-   html+='</div>';
-  }
-  this.shadowRoot.innerHTML=html+'</ha-card>';this._rendered=true;
-  this.shadowRoot.querySelectorAll('[data-fuel]').forEach(b=>b.addEventListener('click',()=>this._setFuel(b.dataset.fuel)));this.shadowRoot.querySelectorAll('[data-station]').forEach(b=>b.addEventListener('click',()=>this._setSelected(b.dataset.station)));this.shadowRoot.querySelector('.graph-select')?.addEventListener('change',e=>this._setFuel(e.target.value));this.shadowRoot.querySelector('.range-select')?.addEventListener('change',e=>this._setHistoryDays(e.target.value));this.shadowRoot.querySelector('[data-more-info]')?.addEventListener('click',e=>{e.stopPropagation();const entityId=e.currentTarget.dataset.moreInfo;if(this._hass?.states?.[entityId])this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId},bubbles:true,composed:true}));});attachLogoFallbacks(this.shadowRoot,c.stations,h);if(c.show_graph&&this._data)attachChartTooltip(this.shadowRoot,this._data,this._series(),c,l,h?.config?.time_zone);
- }
+if (typeof module !== 'undefined' && module.exports)
+{
+	module.exports = {
+		VERSION,
+		BRANDS,
+		TRANSLATIONS,
+		DEFAULTS,
+		normalizeConfig,
+		resetAppearance,
+		stationName,
+		priceValue,
+		priceState,
+		statusValue,
+		allFuels,
+		comparePrices,
+		detectBrand,
+		localLogo,
+		resolveLogo,
+		logoCandidates,
+		inferFuel,
+		suggestRelated,
+		historyPoints,
+		rawSegments,
+		statsSegments,
+		dayBins,
+		dailyRanges,
+		summarize,
+		loadHistory,
+		requestRaw,
+		niceScale,
+		stepPath,
+		displayRanges,
+		referenceDays,
+		chartMarkup,
+		trimSegments,
+		carryPriceGaps,
+		carryRangeGaps,
+		historyOptions,
+		historyLabel
+	};
 }
-if(!customElements.get('fuel-price-monitor-card'))customElements.define('fuel-price-monitor-card',FuelPriceMonitorCard);
+if (typeof HTMLElement !== 'undefined')
+{
+	class FuelPriceMonitorCard extends HTMLElement
+	{
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     constructor
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Initialize card state, shadow root and local history cache.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		constructor()
+		{
+			super();
+			this.attachShadow({ mode: 'open' });
+			this._config = normalizeConfig();
+			this._hass = null;
+			this._fuel = '';
+			this._selected = '';
+			this._historyDays = null;
+			this._cache = new Map();
+			this._pending = new Map();
+			this._data = null;
+			this._activeKey = '';
+			this._fingerprint = '';
+			this._timer = null;
+			this._width = 0;
+			this._observer = null;
+			this._seq = ++iInstanceSeq;
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     getConfigElement
+		// Date:         2026-12-22
+		// Return Value: HTMLElement
+		// Comments:     Create the visual card configuration editor.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		static getConfigElement()
+		{
+			return document.createElement('fuel-price-monitor-card-editor');
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     getStubConfig
+		// Date:         2026-12-22
+		// Return Value: object
+		// Comments:     Provide a localized default card configuration.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		static getStubConfig(oHass)
+		{
+			return { title: (oHass?.language || '').startsWith('de') ? 'Kraftstoffpreise' : 'Fuel prices', stations: [] };
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     getCardSize
+		// Date:         2026-12-22
+		// Return Value: number
+		// Comments:     Estimate the card height for the Home Assistant dashboard.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		getCardSize()
+		{
+			return Math.max(2, Math.ceil(this._config.stations.length / this._config.columns) + 1 + (this._config.show_graph ? Math.ceil(this._config.graph_height / 50) + 2 : 0));
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     getGridOptions
+		// Date:         2026-12-22
+		// Return Value: object
+		// Comments:     Provide the default dashboard grid dimensions.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		getGridOptions()
+		{
+			return { columns: 12, min_columns: 4, rows: 'auto', min_rows: 2 };
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     setConfig
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Apply a validated dashboard configuration and refresh the card.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		setConfig(oRawConfig)
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oNextConfig = normalizeConfig(oRawConfig);
+
+			if (JSON.stringify(oNextConfig) === JSON.stringify(this._config) && this._rendered)
+			{
+				return;
+			}
+			const oOldConfig = this._config;
+			this._config = oNextConfig;
+			if (oOldConfig.default_fuel !== oNextConfig.default_fuel)
+			{
+				this._fuel = '';
+			}
+			if (oOldConfig.history_days !== oNextConfig.history_days)
+			{
+				this._historyDays = null;
+			}
+			this._fingerprint = '';
+			this._activeKey = '';
+			this._data = null;
+			this._sync();
+			this._render();
+			this._schedule();
+			this._ensureHistory();
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     set hass
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Receive updated Home Assistant state and render only when needed.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		set hass(oHass)
+		{
+			this._hass = oHass;
+			if (!oHass)
+			{
+				return;
+			}
+			this._sync();
+			const sFingerprint = this._makeFingerprint();
+			if (sFingerprint !== this._fingerprint)
+			{
+				this._fingerprint = sFingerprint;
+				this._render();
+			}
+			this._ensureHistory();
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     connectedCallback
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Initialize rendering, history refresh and resize observation.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		connectedCallback()
+		{
+			this._sync();
+			this._render();
+			this._schedule();
+			this._ensureHistory();
+			if (typeof ResizeObserver !== 'undefined')
+			{
+				this._observer = new ResizeObserver(aEntries =>
+				{
+					const iWidth = Math.round(aEntries[0].contentRect.width);
+					if (iWidth > 0 && Math.abs(iWidth - this._width) > 2)
+					{
+						this._width = iWidth;
+						this._render();
+					}
+				});
+				this._observer.observe(this);
+			}
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     disconnectedCallback
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Release timers and observers when the card is removed.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		disconnectedCallback()
+		{
+			this._observer?.disconnect();
+			this._observer = null;
+			if (this._timer)
+			{
+				clearInterval(this._timer);
+			}
+			this._timer = null;
+			this._activeKey = '';
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _schedule
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Manage the periodic local history refresh timer.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_schedule()
+		{
+			if (this._timer)
+			{
+				clearInterval(this._timer);
+			}
+			this._timer = null;
+			if (this.isConnected && this._config.show_graph)
+			{
+				this._timer = setInterval(() => this._ensureHistory(true), 5 * 60 * 1000);
+			}
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _sync
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Keep the selected station and fuel consistent with configuration.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_sync()
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const aFuels = allFuels(this._config);
+
+			if (!aFuels.some(oFuel => oFuel.key === this._fuel))
+			{
+				this._fuel = aFuels.find(oFuel => oFuel.key === fuelKey(this._config.default_fuel))?.key || aFuels[0]?.key || '';
+			}
+			const aAvailableStations = this._config.stations.filter(oStation => getPrice(oStation, this._fuel));
+			if (!aAvailableStations.some(oStation => oStation.id === this._selected))
+			{
+				this._selected = aAvailableStations[0]?.id || '';
+			}
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _makeFingerprint
+		// Date:         2026-12-22
+		// Return Value: string
+		// Comments:     Track display-relevant state changes to avoid unnecessary renders.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_makeFingerprint()
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const aStateValues = this._config.stations.flatMap(oStation => [stationName(oStation, this._hass), statusValue(this._hass, oStation), ...oStation.prices.map(oPrice =>
+			{
+				const oState = this._hass?.states?.[oPrice.entity];
+				return [oState?.state, oState?.attributes?.unit_of_measurement, oState?.attributes?.friendly_name, oState?.attributes?.brand, oState?.attributes?.entity_picture];
+			})]);
+
+			return JSON.stringify([lang(this._config, this._hass), this._hass?.config?.time_zone, aStateValues, this._fuel, this._selected]);
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _series
+		// Date:         2026-12-22
+		// Return Value: array
+		// Comments:     Build the selected or comparable graph series in the same unit.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_series()
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oConfig = this._config;
+			const oSelectedStation = oConfig.stations.find(oStation => oStation.id === this._selected);
+
+			if (!oSelectedStation)
+			{
+				return [];
+			}
+			const oPrice = getPrice(oSelectedStation, this._fuel);
+			if (!oPrice)
+			{
+				return [];
+			}
+			const sUnit = priceState(this._hass, oPrice.entity, oConfig).unit;
+			return (oConfig.graph_mode === 'compare' ? oConfig.stations : [oSelectedStation]).flatMap(oStation =>
+			{
+				const oPrice = getPrice(oStation, this._fuel);
+				if (!oPrice)
+				{
+					return [];
+				}
+				const sSeriesUnit = priceState(this._hass, oPrice.entity, oConfig).unit;
+				return sSeriesUnit === sUnit ? [{ id: oStation.id, entity: oPrice.entity, name: stationName(oStation, this._hass), unit: sSeriesUnit }] : [];
+			});
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _graphConfig
+		// Date:         2026-12-22
+		// Return Value: object
+		// Comments:     Apply the temporary dashboard range without changing saved settings.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_graphConfig()
+		{
+			return this._historyDays === null ? this._config : { ...this._config, history_days: this._historyDays };
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _setHistoryDays
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Change the runtime chart range and reload the required history.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_setHistoryDays(vValue)
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const iDays = Number(vValue);
+
+			if (!historyOptions(this._config.history_days).includes(iDays) || iDays === this._graphConfig().history_days)
+			{
+				return;
+			}
+			this._historyDays = iDays === this._config.history_days ? null : iDays;
+			this._data = null;
+			this._activeKey = '';
+			this._render();
+			this._ensureHistory();
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _ensureHistory
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Reuse cached history and prevent outdated responses from replacing the active graph.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_ensureHistory(bForce = false)
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oConfig = this._graphConfig();
+			const oHass = this._hass;
+
+			if (!this.isConnected || !oHass || !oConfig.show_graph)
+			{
+				this._activeKey = '';
+				this._data = null;
+				return;
+			}
+			const aSeries = this._series();
+			const aIds = uniq(aSeries.map(oSeries => oSeries.entity)).sort();
+			if (!aIds.length)
+			{
+				this._activeKey = '';
+				this._data = null;
+				return;
+			}
+			const sKey = JSON.stringify([aIds, oConfig.history_days, oConfig.history_source, oHass.config?.time_zone]);
+			if (this._activeKey !== sKey)
+			{
+				this._activeKey = sKey;
+				this._data = this._cache.get(sKey)?.data || null;
+				this._render();
+			}
+			const oCached = this._cache.get(sKey);
+			if (!bForce && oCached && Date.now() - oCached.at < 5 * 60 * 1000)
+			{
+				return;
+			}
+			if (this._pending.has(sKey))
+			{
+				return;
+			}
+			const oTask = loadHistory(oHass, aIds, oConfig).catch(() => ({ start: Date.now() - oConfig.history_days * DAY, end: Date.now(), byEntity: Object.fromEntries(aIds.map(sId => [sId, { segments: [], error: true }])) }));
+			this._pending.set(sKey, oTask);
+			oTask.then(oData =>
+			{
+				this._pending.delete(sKey);
+				this._cache.set(sKey, { data: oData, at: Date.now() });
+				while (this._cache.size > 16)
+				{
+					this._cache.delete(this._cache.keys().next().value);
+				}
+				if (this.isConnected && this._config.show_graph && this._activeKey === sKey)
+				{
+					this._data = oData;
+					this._render();
+				}
+			});
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _setFuel
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Change the fuel selection and refresh the corresponding graph.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_setFuel(sFuelKey)
+		{
+			if (this._fuel === sFuelKey)
+			{
+				return;
+			}
+			this._fuel = sFuelKey;
+			this._sync();
+			this._data = null;
+			this._activeKey = '';
+			this._render();
+			this._ensureHistory();
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _setSelected
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Select a station for the graph without changing best-price highlighting.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_setSelected(sStationId)
+		{
+			if (this._selected === sStationId)
+			{
+				return;
+			}
+			this._selected = sStationId;
+			if (this._config.graph_mode === 'selected')
+			{
+				this._data = null;
+				this._activeKey = '';
+			}
+			this._render();
+			this._ensureHistory();
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _render
+		// Date:         2026-12-22
+		// Return Value: none
+		// Comments:     Render station tiles, graph selection, price summary and interaction handlers.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_render()
+		{
+			//+++++++++++++++++++++++
+			// Local variables
+			//+++++++++++++++++++++++
+			const oConfig = this._graphConfig();
+			const oHass = this._hass;
+			const sLanguage = lang(oConfig, oHass);
+			const aFuels = allFuels(oConfig);
+			const oCurrentFuel = aFuels.find(oFuel => oFuel.key === this._fuel);
+			const bAllMode = oConfig.fuel_display === 'all' && aFuels.length > 1;
+			const fnFormatPrice = (dNumber) => numberFormat(dNumber, sLanguage, oConfig.decimals);
+			const oAllRows = new Map(aFuels.map(oFuel => [oFuel.key, comparePrices(oConfig, oHass, oFuel.key)]));
+			let aRows = oAllRows.get(this._fuel) || oConfig.stations.map(oStation => ({
+				s: oStation,
+				status: statusValue(oHass, oStation),
+				value: null,
+				unit: oConfig.default_unit,
+				best: false,
+				difference: null
+			}));
+
+			if (oConfig.sort === 'name')
+			{
+				aRows = [...aRows].sort((oFirstRow, oSecondRow) => stationName(oFirstRow.s, oHass).localeCompare(stationName(oSecondRow.s, oHass), sLanguage));
+			}
+			else if (oConfig.sort === 'price')
+			{
+				aRows = [...aRows].sort((oFirstRow, oSecondRow) => ((oConfig.exclude_closed && oFirstRow.status === 'closed') ? Infinity : oFirstRow.value ?? Infinity) - ((oConfig.exclude_closed && oSecondRow.status === 'closed') ? Infinity : oSecondRow.value ?? Infinity));
+			}
+			const sTitle = oConfig.title ? `<div class="header"><ha-icon icon="mdi:gas-station"></ha-icon><span>${esc(oConfig.title)}</span></div>` : '';
+			let sHtml = `<style>${CARD_CSS}</style><ha-card style="--columns:${oConfig.columns};--logo-size:${oConfig.logo_size}px;--highlight-color:${oConfig.highlight_color};--highlight-width:${oConfig.highlight_width}px;--radius:${oConfig.border_radius}px;--tile-radius:${Math.max(3, oConfig.border_radius - 3)}px;--card-shadow:${oConfig.show_shadow ? '0 0 5px rgba(0,0,0,.5)' : 'none'};--card-bg:${oConfig.background_opacity ? rgba(oConfig.background_color, oConfig.background_opacity) : 'transparent'};--border-color:${oConfig.show_border ? rgba(oConfig.border_color, oConfig.border_opacity) : 'transparent'};--border-width:${oConfig.show_border ? oConfig.border_width : 0}px">${sTitle}`;
+			if (!aFuels.length)
+			{
+				sHtml += `<div class="notice">${esc(t(sLanguage, 'empty'))}</div></ha-card>`;
+				this.shadowRoot.innerHTML = sHtml;
+				this._rendered = true;
+				return;
+			}
+			if (aFuels.length > 1 && !bAllMode)
+			{
+				sHtml += `<div class="fuel-tabs" role="group" aria-label="${esc(t(sLanguage, 'fuel'))}">${aFuels.map(oFuel => `<button type="button" data-fuel="${esc(oFuel.key)}" aria-pressed="${oFuel.key === this._fuel}">${esc(oFuel.label)}</button>`).join('')}</div>`;
+			}
+			sHtml += `<div class="stations ${bAllMode ? 'all-mode' : ''}">`;
+			for (const oRow of aRows)
+			{
+				const oStation = oRow.s;
+				const sName = stationName(oStation, oHass);
+				const sStatus = oRow.status;
+				const bDim = oConfig.dim_closed && sStatus === 'closed';
+				const bSelected = oConfig.show_graph && this._selected === oStation.id;
+				const bHasFuel = !!getPrice(oStation, this._fuel);
+				const bBest = oConfig.highlight && !bAllMode && oRow.best;
+				let sStatusHtml = oConfig.show_status && sStatus !== 'unconfigured' ? `<div class="status ${sStatus}"><span class="status-dot"></span>${esc(t(sLanguage, sStatus === 'unknown' ? 'status_unknown' : sStatus))}</div>` : '';
+				const fnDisplayPrice = (oPriceRow) => oPriceRow?.value !== null && oPriceRow?.value !== undefined ? `${esc(fnFormatPrice(oPriceRow.value))} <span class="unit">${esc(oPriceRow.unit)}</span>` : '—';
+				let sPriceHtml = bAllMode ? aFuels.flatMap(oFuel =>
+				{
+					if (!getPrice(oStation, oFuel.key))
+					{
+						return [];
+					}
+					const oFuelRow = oAllRows.get(oFuel.key).find(oCandidateRow => oCandidateRow.s.id === oStation.id);
+					return [`<div class="price-row ${oConfig.highlight && oFuelRow.best ? 'best' : ''}"><span class="fuel-label">${esc(oFuel.label)}</span><span class="price">${fnDisplayPrice(oFuelRow)}</span></div>`];
+				}).join('') : `<div class="price">${fnDisplayPrice(oRow)}</div>${oConfig.show_difference && oRow.difference !== null && oRow.difference > 0 ? `<div class="delta">+${esc(fnFormatPrice(oRow.difference))} ${esc(oRow.unit)}</div>` : ''}`;
+				sHtml += `<button type="button" class="station ${bBest ? 'is-best' : ''} ${bDim ? 'dim' : ''} ${bSelected ? 'selected' : ''} ${bAllMode ? 'all' : ''}" data-station="${esc(oStation.id)}" ${!oConfig.show_graph || !bHasFuel ? 'disabled' : ''} ${bSelected ? 'aria-pressed="true"' : oConfig.show_graph ? 'aria-pressed="false"' : ''} aria-label="${esc(sName + (oRow.value === null ? '' : ': ' + fnFormatPrice(oRow.value) + ' ' + oRow.unit))}">${oConfig.show_logos ? `<span class="logo">${logoMarkup(oStation, oHass)}</span>` : ''}<span class="station-info"><span class="station-name">${esc(sName)}</span>${sPriceHtml}${sStatusHtml}</span>${bSelected ? '<svg class="selection-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5m20-2-7.5 7.5L13 16"/></svg>' : ''}</button>`;
+			}
+			sHtml += '</div>';
+			if (oConfig.show_graph)
+			{
+				const aSeries = this._series();
+				const oSelectedSeries = aSeries.find(oSeries => oSeries.id === this._selected) || aSeries[0];
+				const oGraphStation = oConfig.stations.find(oStation => oStation.id === oSelectedSeries?.id);
+				sHtml += `<div class="graph"><div class="graph-header"><div class="graph-heading">${oGraphStation ? `<span class="logo graph-logo">${logoMarkup(oGraphStation, oHass)}</span>` : ''}<div class="graph-heading-text"><span class="graph-title">${oSelectedSeries ? esc(oSelectedSeries.name) + (oCurrentFuel ? ' · ' + esc(oCurrentFuel.label) : '') : esc(t(sLanguage, 'graph'))}</span></div></div>${bAllMode ? `<select class="graph-select" aria-label="${esc(t(sLanguage, 'fuel'))}">${aFuels.map(oFuel => `<option value="${esc(oFuel.key)}" ${oFuel.key === this._fuel ? 'selected' : ''}>${esc(oFuel.label)}</option>`).join('')}</select>` : ''}<select class="range-select" aria-label="${esc(t(sLanguage, 'history_range'))}" title="${esc(t(sLanguage, 'history_range'))}">${historyOptions(this._config.history_days).map(iDays => `<option value="${iDays}" ${iDays === oConfig.history_days ? 'selected' : ''}>${esc(historyLabel(iDays, sLanguage))}</option>`).join('')}</select></div>`;
+				sHtml += '<div class="chart-content">';
+				sHtml += !oSelectedSeries ? `<div class="notice">${esc(t(sLanguage, 'no_history'))}</div>` : !this._data ? `<div class="notice">${esc(t(sLanguage, 'loading'))}</div>` : chartMarkup(this._data, aSeries, this._selected, oConfig, sLanguage, oHass?.config?.time_zone, `fuel-clip-${this._seq}`, Math.max(230, (this._width || this.clientWidth || 548) - 28 - (oConfig.show_border ? oConfig.border_width * 2 : 0)));
+				sHtml += '</div>';
+				const oSelectedData = this._data?.byEntity?.[oSelectedSeries?.entity];
+				if (oConfig.show_summary && oSelectedSeries)
+				{
+					const oActualPrice = priceState(oHass, oSelectedSeries.entity, oConfig);
+					sHtml += `<div class="summary">${[['minimum', oSelectedData?.min, oConfig.min_color], ['current', oActualPrice.value, oConfig.line_color], ['maximum', oSelectedData?.max, oConfig.max_color]].map(([sKey, dValue, sColor]) =>
+					{
+						const sContent = `<span class="small" style="display:block">${esc(t(sLanguage, sKey))}</span><span class="summary-value" style="display:block;color:${sColor}">${dValue != null ? esc(fnFormatPrice(dValue)) + ' ' + esc(oSelectedSeries.unit) : '—'}</span>`;
+						return `<div data-metric="${sKey}">${sKey === 'current' && oHass?.states?.[oSelectedSeries.entity] ? `<button type="button" class="summary-current" data-more-info="${esc(oSelectedSeries.entity)}" title="${esc(t(sLanguage, 'open_entity_history'))}">${sContent}</button>` : sContent}</div>`;
+					}).join('')}</div>`;
+				}
+				sHtml += '</div>';
+			}
+			this.shadowRoot.innerHTML = sHtml + '</ha-card>';
+			this._rendered = true;
+			this.shadowRoot.querySelectorAll('[data-fuel]').forEach(oButton => oButton.addEventListener('click', () => this._setFuel(oButton.dataset.fuel)));
+			this.shadowRoot.querySelectorAll('[data-station]').forEach(oButton => oButton.addEventListener('click', () => this._setSelected(oButton.dataset.station)));
+			this.shadowRoot.querySelector('.graph-select')?.addEventListener('change', oEvent => this._setFuel(oEvent.target.value));
+			this.shadowRoot.querySelector('.range-select')?.addEventListener('change', oEvent => this._setHistoryDays(oEvent.target.value));
+			this.shadowRoot.querySelector('[data-more-info]')?.addEventListener('click', oEvent =>
+			{
+				oEvent.stopPropagation();
+				const sEntityId = oEvent.currentTarget.dataset.moreInfo;
+				if (this._hass?.states?.[sEntityId])
+				{
+					this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: sEntityId }, bubbles: true, composed: true }));
+				}
+			});
+			attachLogoFallbacks(this.shadowRoot, oConfig.stations, oHass);
+			if (oConfig.show_graph && this._data)
+			{
+				attachChartTooltip(this.shadowRoot, this._data, this._series(), oConfig, sLanguage, oHass?.config?.time_zone);
+			}
+		}
+	}
+	if (!customElements.get('fuel-price-monitor-card'))
+	{
+		customElements.define('fuel-price-monitor-card', FuelPriceMonitorCard);
+	}
 }

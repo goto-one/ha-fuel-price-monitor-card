@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.8 — Source readability and coding style
+
+- Reformatted all five runtime JavaScript source modules: four-column tab indentation, braces on separate lines, explicit control blocks, and individually declared local variables.
+- Renamed local variables and parameters to descriptive, type-oriented prefixes; retained external HA/YAML/JSON keys, class properties, function names and behavior.
+- Added English file and function headers with date, return value and purpose; marked initial local declaration blocks without changing declaration order or scope.
+- Added the coding style guide and EditorConfig; rebuilt the self-contained release file with the same 30 embedded logos.
+- Maintenance-only release. No intended change to UI, behavior or configuration.
+- All 40 existing Node tests and the offline Chromium regression suite passed. Verified unchanged exports, defaults, logo assets, translations and string/template/regular-expression values except for the version. Live v0.1.8 HA/HACS update is pending.
+
 ## 0.1.7 — Embedded logo fallback
 
 - Automatic logo matching prefers the embedded brand image over obsolete local entity_picture paths.

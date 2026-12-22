@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a card improvement, logo, or translation
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: What would you like to improve?
+      description: Explain the use case and how the change would help.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional details
+      description: For a logo request, include brand aliases and a source with redistribution permission if available.
