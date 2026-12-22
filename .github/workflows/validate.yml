@@ -1,6 +1,8 @@
 name: Validate card
 on:
   push:
+    branches:
+      - '**'
   pull_request:
 permissions:
   contents: read
@@ -16,6 +18,9 @@ jobs:
         with:
           node-version: '22'
       - run: python tools/build.py
-      - run: git diff --exit-code -- fuel-price-monitor-card.js
+      - run: git diff --exit-code -- fuel-price-monitor-card.js docs/LOGO_GALLERY.md
+      - name: Check release metadata
+        run: python tools/check_release.py "v$(node -p 'require("./package.json").version')"
       - run: node --check fuel-price-monitor-card.js
       - run: node --test tests/core.test.cjs
+      - run: python -m unittest discover -s tests -p 'test_*.py'

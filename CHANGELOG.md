@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — Extended history and automated releases
+
+- Replaced the 3- and 90-day graph presets with 182 days (6 months), 365 days (1 year) and Max; retained 24 hours, 7, 14 and 30 days. Max starts at the oldest available data point across the displayed series. Saved 3-/90-day defaults migrate to 7/182 days; custom numeric defaults are still editable.
+- Daily statistics for older portions of long ranges, hourly statistics for yesterday/today, and available raw prefixes/tails in automatic mode. No arbitrary plot limit for Max, no fabricated leading data. Fixed the 100-day daily-extrema truncation and optimized calendar-day binning, including DST. Longer chart axes include years.
+- Added tag-triggered release automation with deterministic build, matching version/tag/release notes, syntax and logic checks, and automatic HACS JS asset upload. Existing releases remain intact.
+- Added deterministic logo registry validation, automatic logo gallery, and optional offline raster importer with aspect-ratio-preserving 256-pixel WebP conversion. Retained all 30 existing images. Added LF line-ending policy and translation checks.
+- Local validation: 47 Node logic tests, 8 Python registry tests and the offline Chromium regression suite. Live HA v0.2.0 and first hosted release-workflow validation are pending.
+
 ## 0.1.8 — Source readability and coding style
 
 - Reformatted all five runtime JavaScript source modules: four-column tab indentation, braces on separate lines, explicit control blocks, and individually declared local variables.
@@ -7,14 +15,14 @@
 - Added English file and function headers with date, return value and purpose; marked initial local declaration blocks without changing declaration order or scope.
 - Added the coding style guide and EditorConfig; rebuilt the self-contained release file with the same 30 embedded logos.
 - Maintenance-only release. No intended change to UI, behavior or configuration.
-- All 40 existing Node tests and the offline Chromium regression suite passed. Verified unchanged exports, defaults, logo assets, translations and string/template/regular-expression values except for the version. Live v0.1.8 HA/HACS update is pending.
+- All 40 existing Node tests and the offline Chromium regression suite passed. Verified unchanged exports, defaults, logo assets, translations and string/template/regular-expression values except for the version. The maintainer subsequently confirmed a successful live HA/HACS update.
 
 ## 0.1.7 — Embedded logo fallback
 
 - Automatic logo matching prefers the embedded brand image over obsolete local entity_picture paths.
 - Explicit local logo overrides remain supported; broken overrides fall back to the embedded brand or generic station icon. Unknown brands may still use local entity pictures.
 - Consistent fallback behavior in station tiles, chart headers and the editor. All 30 assets remain embedded; no external image requests or configuration migration required.
-- 40 Node tests and offline Chromium regressions passed, including a simulated HA origin with missing local image paths. The card was subsequently displayed on a real HA dashboard in both light and dark themes. HACS installation and the native HA dialog have not been independently verified.
+- 40 Node tests and offline Chromium regressions passed, including a simulated HA origin with missing local image paths. The card was subsequently displayed on a real HA dashboard in both light and dark themes. The maintainer subsequently confirmed installation through HACS as a custom repository; the native HA dialog was not independently verified.
 
 ## 0.1.6 — Native Home Assistant history dialog
 

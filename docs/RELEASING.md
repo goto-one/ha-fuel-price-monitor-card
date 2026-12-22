@@ -2,59 +2,54 @@
 
 [Back to README](../README.md)
 
-## First GitHub repository
+## Update an existing GitHub repository
 
-Recommended repository name: `ha-fuel-price-monitor-card`.
+1. In GitHub Desktop, select the correct repository and branch `main`, fetch/pull, and make sure there are no uncommitted changes to preserve.
+2. Extract the complete new repository ZIP into a separate folder. Replace the previous project files with the new contents, including `.github`, `.gitignore`, `.gitattributes` and `.editorconfig`. **Never delete the existing `.git` directory.** Keep any independent local work that is not part of the archive.
+3. Review the added, changed and deleted files in GitHub Desktop. Commit and push to `main`. Verify the green Validate card check under GitHub Actions. A normal push alone does not publish a release.
+4. Review the [logo notices](LOGOS.md) and [source records](../LOGO-SOURCES.txt) before redistribution. Verify the release notes and version. Do not modify previous release tags or assets.
 
-Suggested description: **Fast, integration-independent Home Assistant dashboard card for fuel prices, station logos and price history.**
+## Automated release (v0.2.0 and later)
 
-Suggested topics: `home-assistant`, `hacs`, `lovelace`, `custom-card`, `fuel-price`, `tankerkonig`, `dashboard`, `energy`.
-
-1. Review the [logo notices](LOGOS.md) and [source records](../LOGO-SOURCES.txt) before public redistribution. Review screenshots for details you do not wish to share (the station-detail screenshot contains a station name and street). Confirm whether you want a public or private repository; HACS distribution generally requires accessible repository/release assets.
-2. Create an empty repository on GitHub (do not initialize it with another README, license or gitignore). Extract this archive and open its `ha-fuel-price-monitor-card` folder. It includes the root build file and hidden `.github`/`.gitignore` files, which should be kept.
-3. Run the following in that folder, after replacing `<your-account>` with your GitHub account name:
+After pushing the new version, create and push its version tag. The reliable command-line method is to open the existing repository in a terminal (GitHub Desktop → Repository → Open in Terminal/Command Prompt) and run:
 
 ```sh
-git init
-git add .
-git commit -m "Initial release: Fuel Price Monitor Card v0.1.7"
-git branch -M main
-git remote add origin https://github.com/<your-account>/ha-fuel-price-monitor-card.git
-git push -u origin main
+git status
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
-Alternatively use GitHub Desktop to publish the extracted repository.
+Only tag the reviewed, pushed release commit. If using a GitHub Desktop version with **Create tag** in the commit-history context menu, you can instead create the same tag there and push it. Do not also create a manual release in the web interface.
 
-## Validate before creating a release
+`.github/workflows/release.yml` runs only on a pushed `v*` tag. The workflow:
+
+- checks out the tagged commit and runs the deterministic offline build;
+- verifies the generated JS and logo gallery match the committed files;
+- checks that the tag, source/package version, HACS filename, release notes and changelog agree;
+- runs the Node syntax/logic tests and Python registry tests;
+- if all checks pass, publishes a GitHub release using `docs/RELEASE_NOTES.md` and uploads `fuel-price-monitor-card.js` with its exact HACS filename.
+
+GitHub's hosted runner supplies `gh` and the workflow uses its scoped `GITHUB_TOKEN` with `contents: write`. No personal token or extra repository secret is intended. GitHub Actions must be enabled and repository/organization policy must allow the job's write permissions. The first hosted run needs verification. If the workflow fails, inspect the Actions log; do not overwrite existing published tags/releases. For a transient failure, rerun the failed workflow after checking whether a release or draft already exists. For a code/version error, correct it in a new commit and use a new version/tag rather than moving a public tag. A pre-existing tag will not trigger a new push event just by re-pushing it unchanged.
+
+After success, check Releases for `v0.2.0` and the single JS asset, then update in HACS. HACS may take time to refresh repository data. The existing v0.1.7 and v0.1.8 releases stay available. The card still installs as a single JS file.
+
+## Local verification and later versions
 
 ```sh
 python tools/build.py
 node --check fuel-price-monitor-card.js
 node --test tests/core.test.cjs
+python -m unittest discover -s tests -p "test_*.py"
+python tools/check_release.py v0.2.0
 ```
 
-The checked-in JS must be identical to the output of the build. The supplied GitHub Actions workflow runs the build and Node tests on push and pull requests. The browser test is optional and requires Python Playwright and a Chromium executable (`CHROMIUM_PATH` if needed). The GitHub CI workflow does not claim a live HA test.
-
-## Create v0.1.8 on GitHub
-
-1. Open **Releases → Draft a new release**.
-2. Choose a new tag `v0.1.8` at `main` and title `Fuel Price Monitor Card v0.1.8`.
-3. Copy the text from [release notes](RELEASE_NOTES.md).
-4. Attach the root `fuel-price-monitor-card.js` **without a version suffix** as a release asset. No separate logos are needed. Do not attach the repository archive as the only installation asset.
-5. Publish the release when the remaining pre-release checks are complete.
-6. Add the GitHub repository URL as a custom Dashboard repository in HACS and test installation, reload and update. The custom HACS repository was successfully installed by the maintainer for v0.1.7. The v0.1.8 update remains to be tested on a live installation.
-
-Do not modify the existing v0.1.7 tag. Commit both the reformatted sources and rebuilt JavaScript before publishing the new maintenance release.
-
-## Subsequent versions
-
-Update the version in `package.json` and `src/core.js`, change the relevant installation examples and changelog, rebuild and test. Commit both source and built JS. Publish a new tag/release and attach the correctly named JS file.
+For UI changes, optionally run `python tests/browser_test.py` with Playwright and local Chromium (`CHROMIUM_PATH` if needed). The GitHub workflows run logic/registry tests and do not claim a live HA or Chromium test. For each later release update `package.json`, `src/core.js`, `docs/RELEASE_NOTES.md`, `CHANGELOG.md` and the relevant installation examples, then rebuild and commit. Replace `v0.2.0` in the tag commands with the matching version.
 
 ## Screenshot provenance
 
 - `screenshots/light-mode.webp`: actual v0.1.7 light dashboard with Diesel.
 - `screenshots/dark-mode.webp`: cropped, otherwise unchanged actual v0.1.7 dark live preview from the HA editor.
-- `screenshots/editor-*.webp`: actual v0.1.7 HA editor screenshots; German interface with example station data.
+- `screenshots/editor-*.webp`: actual v0.1.7 HA editor screenshots; German interface with example station data. The graph settings screenshot predates the new range selector.
 - `screenshots/dark-dashboard-early.webp`: earlier v0.1.4 dark dashboard, retained for project history only.
 
 Prices visible in the screenshots are historical captures. No live-price claim is made.

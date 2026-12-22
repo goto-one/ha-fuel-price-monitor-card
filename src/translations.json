@@ -497,11 +497,11 @@
     "it": "Confronta stazioni"
   },
   "history_days": {
-    "de": "Standardzeitraum (Tage)",
-    "en": "Default range (days)",
-    "fr": "Période par défaut (jours)",
-    "es": "Período predeterminado (días)",
-    "it": "Periodo predefinito (giorni)"
+    "de": "Standardzeitraum",
+    "en": "Default range",
+    "fr": "Période par défaut",
+    "es": "Período predeterminado",
+    "it": "Periodo predefinito"
   },
   "history_source": {
     "en": "History source",
@@ -525,11 +525,11 @@
     "it": "Statistiche Recorder (orarie)"
   },
   "history_help": {
-    "en": "Automatic: use history for up to 10 days, statistics for longer periods when available. Data availability depends on the recorder and sensors.",
-    "de": "Automatik: Historie bis 10 Tage, bei längeren Zeiträumen Statistik, sofern vorhanden. Daten hängen von Recorder und Sensoren ab.",
-    "fr": "Automatique : historique jusqu’à 10 jours, statistiques au-delà si disponibles. Dépend du Recorder et des capteurs.",
-    "es": "Automático: historial hasta 10 días; estadísticas en períodos mayores si existen. Depende de Recorder y sensores.",
-    "it": "Automatico: storico fino a 10 giorni, statistiche per periodi maggiori se disponibili. Dipende da Recorder e sensori."
+    "de": "Automatik: Historie bis 10 Tage, danach Statistik, ab 182 Tagen mit Tageswerten für ältere Daten. Max nutzt verfügbare Daten.",
+    "en": "Auto: history up to 10 days, statistics for longer ranges, daily values for older data from 182 days. Max uses available data.",
+    "fr": "Auto : historique jusqu’à 10 jours, statistiques au-delà, valeurs journalières pour les données anciennes à partir de 182 jours. Max utilise les données disponibles.",
+    "es": "Auto: historial hasta 10 días, estadísticas después, valores diarios para datos antiguos desde 182 días. Máx. usa los datos disponibles.",
+    "it": "Auto: storico fino a 10 giorni, poi statistiche; valori giornalieri per dati meno recenti da 182 giorni. Max usa i dati disponibili."
   },
   "graph_height": {
     "en": "Chart height (px)",
@@ -824,5 +824,40 @@
     "fr": "Ouvrir l’historique dans Home Assistant",
     "es": "Abrir el historial en Home Assistant",
     "it": "Apri la cronologia in Home Assistant"
+  },
+  "half_year": {
+    "de": "0,5 Jahr",
+    "en": "6 months",
+    "fr": "6 mois",
+    "es": "6 meses",
+    "it": "6 mesi"
+  },
+  "one_year": {
+    "de": "1 Jahr",
+    "en": "1 year",
+    "fr": "1 an",
+    "es": "1 año",
+    "it": "1 anno"
+  },
+  "range_max": {
+    "de": "Max",
+    "en": "Max",
+    "fr": "Max",
+    "es": "Máx.",
+    "it": "Max"
+  },
+  "daily_stats_note": {
+    "de": "Tagesmittelwerte für ältere Daten; Stundenstatistik für die letzten Tage; Min/Max aus Statistik",
+    "en": "Daily means for older data; hourly statistics for recent days; min/max from statistics",
+    "fr": "Moyennes journalières pour les données anciennes ; statistiques horaires pour les derniers jours ; min/max des statistiques",
+    "es": "Medias diarias para datos antiguos; estadísticas horarias para días recientes; mín./máx. de estadísticas",
+    "it": "Medie giornaliere per i dati meno recenti; statistiche orarie per gli ultimi giorni; min/max dalle statistiche"
+  },
+  "history_days_custom": {
+    "de": "Individueller Standard (Tage)",
+    "en": "Custom default (days)",
+    "fr": "Période personnalisée (jours)",
+    "es": "Período personalizado (días)",
+    "it": "Periodo personalizzato (giorni)"
   }
 }

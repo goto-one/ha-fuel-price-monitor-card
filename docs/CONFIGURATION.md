@@ -52,26 +52,28 @@ Advanced options include logo size (24–80 px), decimals (0–5) and a fallback
 | --- | --- |
 | Show price graph | Enable the optional chart. When disabled, the card makes no history queries. |
 | Graph mode | Show the selected station or compare stations with compatible units. |
-| Default range | 1–90 days; seven days by default. |
+| Default range | 24 hours, 7, 14, 30 days, 6 months, 1 year or Max; seven days by default. Custom numeric defaults (1–365 days) can be entered in advanced settings. |
 | Show daily minimum and maximum | Display both reference lines together. |
 | Show min/current/max | Display the three summary values under the chart. |
 | Show legend | Show the chart series legend. |
 
-Tap a tile to select its graph; a blue double check marks the selection. Change the range directly in the chart header: 24 hours, 3, 7, 14, 30 or 90 days (and any custom configured default). The temporary range persists while switching station or fuel; reloading the card restores the saved default.
+Tap a tile to select its graph; a blue double check marks the selection. Change the range directly in the chart header: 24 hours, 7, 14, 30 days, 6 months (182 days), 1 year (365 days) or Max (and any other custom configured default). Old 3- and 90-day defaults are migrated to 7 and 182 days respectively. The temporary range persists while switching station or fuel; reloading the card restores the saved default.
 
 The orange current value (or your chosen line color) opens the original Home Assistant more-info/history dialog for the selected sensor when clicked. The card does not provide a separate custom history dialog.
 
 ### History and Recorder
 
-- **Auto:** uses raw Recorder history preferentially for up to 10 days, hourly statistics for longer ranges, and the other source if the preferred one is not available. Recent raw states after the latest statistic are appended when available in automatic long-range mode.
+- **Auto:** uses raw Recorder history preferentially for up to 10 days, hourly statistics for longer ranges below 182 days, and the other source if the preferred one is unavailable. At 182 days or longer and Max, daily statistics cover older data; hourly statistics cover yesterday and today. Available raw states before the first and after the last statistic are combined without overlap for these long ranges.
 - **History:** requests recorded sensor state changes. Prices are drawn as steps rather than sloping interpolations.
-- **Statistics:** requests hourly Recorder statistics, using means for the main line and minima/maxima for daily limits. A short-lived price peak may be higher than its hourly mean. In explicit statistics mode, no raw tail is appended.
+- **Statistics:** uses the same hourly/daily resolution rules, means for the main line and minima/maxima for daily limits. A short-lived price peak may be higher than the aggregated mean. In explicit statistics mode, neither a raw prefix nor a raw tail is appended.
+
+**Max:** asks HA for all available statistics or retained raw history as appropriate, then starts the graph at the earliest returned valid observation across the displayed entities. It has no fixed 1-year plot limit. Max respects the selected history source. If no data is returned, the normal empty/error state is shown. Large retained raw histories can take longer to load. Daily aggregation reduces the data volume, but extrema at the edges of a partially included bucket have the precision of that bucket.
 
 History is restricted to what Home Assistant retains. If long-term statistics are unavailable, selecting a longer period cannot recover deleted data. For short gaps or closures, the last known price and daily reference lines are carried forward visually; before the first observation, no price is invented. Tooltips identify carried prices as last known. Summary extrema are based on available recorded observations, not the carried-forward visual reference. The live current price comes directly from the sensor.
 
 Daily limits use the configured Home Assistant time zone. During the incomplete current day the displayed upper reference is the greater of today's observed maximum and yesterday's, and the lower reference is the lesser of the observed minima, when available. Completed days use their own observed extrema. In comparison mode, the limit lines and summary refer to the selected station. The card does not modify Recorder data.
 
-Advanced options include chart height, line width and automatic/manual Y-axis. History requests are cached by selection and range; normal periodic refreshes are limited to approximately five-minute intervals. Switching to a new uncached range can initiate a request immediately.
+Advanced options include a custom numeric default range (1–365 days; 3 and 90 map to the replacement presets), chart height, line width and automatic/manual Y-axis. History requests are cached by selection and range; normal periodic refreshes are limited to approximately five-minute intervals. Switching to a new uncached range can initiate a request immediately.
 
 ## 5. Design and language
 

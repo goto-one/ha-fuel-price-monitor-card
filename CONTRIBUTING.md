@@ -20,7 +20,19 @@ Contributions for new tank station brands, better logo variants and translations
 
 The unique ID is saved in card configurations. Avoid renaming it after release. Aliases match complete normalized words or word sequences, rather than arbitrary substrings. For a manually selected alternative logo, leave `aliases` empty to avoid ambiguity. Update `LOGO-SOURCES.txt` with the original source URL, author/rightsholder, license/permission and transformations.
 
-4. Run `python tools/build.py` and `node --test tests/core.test.cjs`. If you change the number of embedded logos, update the corresponding expected asset count in the tests or use a compatible test assertion. Inspect the new logo at 24–80 px in both light and dark themes. Include changes to the generated root `fuel-price-monitor-card.js` in the pull request.
+4. Run `python tools/build.py` and `node --test tests/core.test.cjs`. The asset-count test follows the registry automatically; no manual test-count edit is needed. The build rejects unregistered images, missing files, duplicate IDs/names and ambiguous aliases across brands, and regenerates [the logo gallery](docs/LOGO_GALLERY.md). Inspect the new logo at 24–80 px in both light and dark themes. Include changes to the generated root `fuel-price-monitor-card.js` in the pull request.
+
+### Optional import tool
+
+To import an authorized local raster logo and create its registry entry and source record in one step:
+
+```sh
+python -m pip install Pillow
+python tools/add_logo.py my-logo.png --id my-brand --name "My Brand" --alias "my brand" --source "Original source URL" --rights "License/permission and attribution"
+python tools/build.py
+```
+
+The importer converts static PNG/JPEG/WebP images to lossless WebP at a maximum of 256 px while preserving aspect ratio and transparency. It rejects existing IDs and validates the registry before writing. Repeat `--alias` for additional matches; omit aliases for manually selected variants. Review the image and the source/license record. Pillow is optional for contributors only; normal builds and the card have no dependency on it. The build embeds images without re-encoding them, so results are reproducible across machines.
 
 ## Translations and code
 
@@ -34,6 +46,7 @@ Translations live in `src/translations.json`. Provide the same keys for all five
 python tools/build.py
 node --check fuel-price-monitor-card.js
 node --test tests/core.test.cjs
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
 For UI changes, optionally install Python Playwright and run `python tests/browser_test.py` with an installed Chromium browser. On systems where Chromium is not at `/usr/bin/chromium`, set the `CHROMIUM_PATH` environment variable to its executable. The smoke test uses simulated HA data and blocks external requests; it does not replace testing inside Home Assistant.

@@ -120,9 +120,18 @@ function dayBins(iStart, iEnd, sTimeZone)
 	}
 	const aBins = [];
 	let iCursorTime = iStart;
-	while (iCursorTime < iEnd && aBins.length < 100)
+	while (iCursorTime < iEnd)
 	{
 		const sKey = oFormatter.format(iCursorTime);
+		// Most consecutive local midnights are exactly one day apart.
+		// Only partial days and DST transitions need the binary search below.
+		const iCandidate = Math.min(iEnd, iCursorTime + DAY);
+		if (oFormatter.format(iCandidate - 1) === sKey && oFormatter.format(iCandidate) !== sKey)
+		{
+			aBins.push({ from: iCursorTime, to: iCandidate, min: null, max: null });
+			iCursorTime = iCandidate;
+			continue;
+		}
 		let iHigh = Math.min(iEnd, iCursorTime + 30 * HOUR);
 		if (iHigh === iEnd && oFormatter.format(Math.max(iCursorTime, iEnd - 1)) === sKey)
 		{
@@ -478,18 +487,63 @@ async function requestRaw(oHass, aIds, iStart, iEnd)
 // Function:     requestStats
 // Date:         2026-12-22
 // Return Value: Promise<object>
-// Comments:     Read hourly recorder means and observed extrema from Home Assistant.
+// Comments:     Read recorder means and observed extrema at the requested resolution.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-async function requestStats(oHass, aIds, iStart, iEnd)
+async function requestStats(oHass, aIds, iStart, iEnd, sPeriod = 'hour')
 {
 	return await oHass.callWS({
 		type: 'recorder/statistics_during_period',
 		start_time: new Date(iStart).toISOString(),
 		end_time: new Date(iEnd).toISOString(),
 		statistic_ids: aIds,
-		period: 'hour',
+		period: sPeriod,
 		types: ['mean', 'min', 'max']
 	});
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     requestLongStats
+// Date:         2026-12-22
+// Return Value: Promise<object>
+// Comments:     Use daily buckets for old data and hourly buckets for yesterday and today.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+async function requestLongStats(oHass, aIds, iStart, iEnd, iRecentStart)
+{
+	const iCutoff = Math.max(iStart, iRecentStart);
+	const aRequests = [];
+	if (iCutoff > iStart)
+	{
+		aRequests.push({ start: iStart, end: iCutoff, period: 'day' });
+	}
+	if (iEnd > iCutoff)
+	{
+		aRequests.push({ start: iCutoff, end: iEnd, period: 'hour' });
+	}
+	const aResults = await Promise.allSettled(aRequests.map(oRequest => requestStats(oHass, aIds, oRequest.start, oRequest.end, oRequest.period)));
+	const oStatistics = Object.fromEntries(aIds.map(sId => [sId, []]));
+	const oDailyIds = new Set();
+	for (let iIndex = 0; iIndex < aResults.length; iIndex++)
+	{
+		const oResult = aResults[iIndex];
+		const oRequest = aRequests[iIndex];
+		if (oResult.status !== 'fulfilled')
+		{
+			continue;
+		}
+		for (const sId of aIds)
+		{
+			const aSegments = statsSegments(oResult.value?.[sId], oRequest.start, oRequest.end);
+			if (oRequest.period === 'day' && aSegments.length)
+			{
+				oDailyIds.add(sId);
+			}
+			for (const oSegment of aSegments)
+			{
+				oStatistics[sId].push({ start: new Date(oSegment.from).toISOString(), end: new Date(oSegment.to).toISOString(), mean: oSegment.v, min: oSegment.min, max: oSegment.max });
+			}
+		}
+	}
+	return { statistics: oStatistics, dailyIds: oDailyIds, error: aResults.some(oResult => oResult.status === 'rejected') };
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -504,7 +558,10 @@ async function loadHistory(oHass, aIds, oConfig, iNow = Date.now())
 	// Local variables
 	//+++++++++++++++++++++++
 	const iEnd = iNow;
-	const iStart = iEnd - oConfig.history_days * DAY;
+	const bMax = oConfig.history_days === 'max';
+	const bLong = bMax || oConfig.history_days >= 182;
+	// HA has no earliest-state guarantee; the epoch is a query bound, never a plot bound.
+	let iStart = bMax ? 0 : iEnd - oConfig.history_days * DAY;
 	const sTimeZone = oHass?.config?.time_zone;
 	const { yesterday: oYesterday } = referenceDays(iEnd, sTimeZone);
 	const iFetchStart = Math.min(iStart, oYesterday?.from ?? iStart);
@@ -513,13 +570,24 @@ async function loadHistory(oHass, aIds, oConfig, iNow = Date.now())
 	let oStatistics = {};
 	let bRawError = false;
 	let bStatsError = false;
-	const bWantStats = oConfig.history_source === 'statistics' || (oConfig.history_source === 'auto' && oConfig.history_days > 10);
+	let oDailyIds = new Set();
+	const bWantStats = oConfig.history_source === 'statistics' || (oConfig.history_source === 'auto' && (bMax || oConfig.history_days > 10));
 
 	if (bWantStats)
 	{
 		try
 		{
-			oStatistics = await requestStats(oHass, aIds, iFetchStart, iEnd) || {};
+			if (bLong)
+			{
+				const oResult = await requestLongStats(oHass, aIds, iFetchStart, iEnd, oYesterday?.from ?? iEnd - 2 * DAY);
+				oStatistics = oResult.statistics;
+				oDailyIds = oResult.dailyIds;
+				bStatsError = oResult.error;
+			}
+			else
+			{
+				oStatistics = await requestStats(oHass, aIds, iFetchStart, iEnd) || {};
+			}
 		}
 		catch
 		{
@@ -554,6 +622,40 @@ async function loadHistory(oHass, aIds, oConfig, iNow = Date.now())
 			}
 		}
 	}
+	// Long ranges can have retained raw states before the first available statistic.
+	// Read that prefix separately, without duplicating statistics or filling absent data.
+	const oPrefixes = {};
+	if (oConfig.history_source === 'auto' && bLong)
+	{
+		const oGroups = new Map();
+		for (const sId of aIds)
+		{
+			const aStatistics = statsSegments(oStatistics[sId], iFetchStart, iEnd);
+			const iFirst = aStatistics[0]?.from;
+			if (iFirst !== undefined && iFirst > iFetchStart)
+			{
+				if (!oGroups.has(iFirst))
+				{
+					oGroups.set(iFirst, []);
+				}
+				oGroups.get(iFirst).push(sId);
+			}
+		}
+		for (const [iFirst, aGroupIds] of oGroups)
+		{
+			try
+			{
+				const oResult = await requestRaw(oHass, aGroupIds, iFetchStart, iFirst);
+				for (const sId of aGroupIds)
+				{
+					oPrefixes[sId] = rawSegments(oResult?.[sId], iFetchStart, iFirst);
+				}
+			}
+			catch
+			{ /* Keep the available statistics if the older raw history is unavailable. */
+			}
+		}
+	}
 	// In auto mode, bridge the unrecorded statistical tail with actual recorder states, if available.
 	// Explicit statistics mode stays statistics-only. Do not invent prices when the raw tail is missing.
 	let oTail = {};
@@ -579,6 +681,7 @@ async function loadHistory(oHass, aIds, oConfig, iNow = Date.now())
 			}
 		}
 	}
+	const oFullData = {};
 	for (const sId of aIds)
 	{
 		const aRawSegments = rawSegments(oRaw[sId], iFetchStart, iEnd);
@@ -586,7 +689,18 @@ async function loadHistory(oHass, aIds, oConfig, iNow = Date.now())
 		const fnVisible = aSegments => aSegments.some(oSegment => oSegment.to > iStart && oSegment.from < iEnd);
 		const bUseStats = fnVisible(aStatSegments) && (!fnVisible(aRawSegments) || bWantStats);
 		const aRecentSegments = bUseStats && oTailStarts[sId] !== undefined ? rawSegments(oTail[sId], oTailStarts[sId], iEnd) : [];
-		const aFullSegments = bUseStats ? [...aStatSegments, ...aRecentSegments] : aRawSegments;
+		const aFullSegments = bUseStats ? [...(oPrefixes[sId] || []), ...aStatSegments, ...aRecentSegments] : aRawSegments;
+		oFullData[sId] = { segments: aFullSegments, useStats: bUseStats, rawTail: aRecentSegments.length > 0 };
+	}
+	if (bMax)
+	{
+		const aStarts = Object.values(oFullData).map(oItem => oItem.segments[0]?.from).filter(Number.isFinite);
+		iStart = aStarts.length ? Math.min(...aStarts) : iEnd - 7 * DAY;
+	}
+	for (const sId of aIds)
+	{
+		const oFull = oFullData[sId];
+		const aFullSegments = oFull.segments;
 		const aVisibleSegments = aFullSegments.filter(oSegment => oSegment.to > iStart && oSegment.from < iEnd).map(oSegment => ({ ...oSegment, from: Math.max(iStart, oSegment.from), to: Math.min(iEnd, oSegment.to) }));
 		const aRanges = dailyRanges(aVisibleSegments, iStart, iEnd, sTimeZone);
 		const oPreviousRange = oYesterday ? dailyRanges(aFullSegments, oYesterday.from, oYesterday.to, sTimeZone)[0] : undefined;
@@ -594,14 +708,15 @@ async function loadHistory(oHass, aIds, oConfig, iNow = Date.now())
 		oByEntity[sId] = {
 			segments: aVisibleSegments,
 			plotSegments: carryPriceGaps(aVisibleSegments, iEnd),
-			source: bUseStats ? 'statistics' : 'history',
-			rawTail: aRecentSegments.length > 0,
+			source: oFull.useStats ? 'statistics' : 'history',
+			dailyStatistics: oFull.useStats && oDailyIds.has(sId),
+			rawTail: oFull.rawTail,
 			ranges: aRanges,
 			displayRanges: aReferenceRanges,
 			plotRanges: carryRangeGaps(aReferenceRanges),
 			...summarize(aVisibleSegments),
 			partial: aVisibleSegments.length > 0 && (aVisibleSegments[0].from > iStart + HOUR || aVisibleSegments[aVisibleSegments.length - 1].to < iEnd - HOUR),
-			error: aVisibleSegments.length === 0 && (oConfig.history_source === 'statistics' ? bStatsError : bRawError)
+			error: aVisibleSegments.length === 0 && (oConfig.history_source === 'statistics' ? bStatsError : oConfig.history_source === 'history' ? bRawError : bRawError || bStatsError)
 		};
 	}
 	return { start: iStart, end: iEnd, byEntity: oByEntity };

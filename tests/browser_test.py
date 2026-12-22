@@ -250,9 +250,9 @@ with sync_playwright() as p:
       const rh={...hass,callWS:async q=>{
         rangeCalls.push(q);const result={};const start=Date.parse(q.start_time),end=Date.parse(q.end_time);
         if(q.type==='recorder/statistics_during_period'){
-          for(const id of q.statistic_ids){result[id]=[{start,end,mean:1.829,min:1.759,max:2.049}];}return result;
+          for(const id of q.statistic_ids){result[id]=[{start:Math.max(start,end-600*86400000),end,mean:1.829,min:1.759,max:2.049}];}return result;
         }
-        for(const id of q.entity_ids||[]){result[id]=[{lu:start/1000,s:'1.759'},{lu:(end-1800000)/1000,s:'1.899'}];}return result;
+        for(const id of q.entity_ids||[]){result[id]=start===0?[]:[{lu:start/1000,s:'1.759'},{lu:(end-1800000)/1000,s:'1.899'}];}return result;
       }};
       window.rc=document.createElement('fuel-price-monitor-card');rc.addEventListener('config-changed',()=>rangeConfigEvents++);
       window.rh=rh;rc.setConfig(rangeConfig);rc.hass=rh;card.replaceWith(rc);
@@ -260,7 +260,7 @@ with sync_playwright() as p:
     rng=page.locator('fuel-price-monitor-card .range-select')
     page.wait_for_function("rc._data?.end-rc._data?.start===20*86400000")
     assert rng.input_value()=='20'
-    assert rng.locator('option').evaluate_all('(xs)=>xs.map(x=>Number(x.value))')==[1,3,7,14,20,30,90]
+    assert rng.locator('option').evaluate_all('(xs)=>xs.map(x=>x.value)')==['1','7','14','20','30','182','365','max']
     rng.select_option('1')
     page.wait_for_function("rc._data?.end-rc._data?.start===86400000")
     assert rng.input_value()=='1'
@@ -274,9 +274,18 @@ with sync_playwright() as p:
     page.wait_for_function("rc._data?.byEntity?.['sensor.hem_diesel']?.segments?.length>0")
     assert rng.input_value()=='1'
     assert_more_info('sensor.hem_diesel')
-    rng.select_option('90')
-    page.wait_for_function("rc._data?.end-rc._data?.start===90*86400000")
-    assert page.evaluate("rangeCalls.at(-1).type")=='recorder/statistics_during_period'
+    for days in (182,365):
+        rng.select_option(str(days))
+        page.wait_for_function(f"rc._data?.end-rc._data?.start==={days}*86400000")
+        assert page.evaluate("rc._data.byEntity['sensor.hem_diesel'].ranges.length")>=days
+        assert page.evaluate("rangeCalls.some(q=>q.period==='day')")
+    rng.select_option('max')
+    page.wait_for_function("rc._data?.end-rc._data?.start>365*86400000")
+    assert rng.input_value()=='max'
+    assert page.evaluate('rc._data.start>0')
+    assert page.evaluate('rc._config.history_days')==20
+    assert page.evaluate("rc._data.byEntity['sensor.hem_diesel'].ranges.length")>365
+    page.locator('fuel-price-monitor-card').screenshot(path=str(Path(tempfile.gettempdir())/'fuel-card-max-v020.png'))
     before=page.evaluate('rangeCalls.length')
     rng.select_option('1')
     page.wait_for_function("rc._data?.end-rc._data?.start===86400000")
@@ -287,13 +296,13 @@ with sync_playwright() as p:
     assert rng.input_value()=='14'
     # Two requests complete out of order: only the selected range may become visible.
     page.evaluate(r"""() => {
-      window.releases={};rh.callWS=q=>new Promise(resolve=>{rangeCalls.push(q);const end=Date.parse(q.end_time),start=Date.parse(q.start_time);const result={};for(const id of q.entity_ids||[])result[id]=[{lu:start/1000,s:'1.759'}];releases[Math.round((end-start)/86400000)]=()=>resolve(result);});
+      rc._cache.clear();window.releases={};rh.callWS=q=>new Promise(resolve=>{rangeCalls.push(q);const end=Date.parse(q.end_time),start=Date.parse(q.start_time);const result={};for(const id of q.entity_ids||[])result[id]=[{lu:start/1000,s:'1.759'}];releases[end-start<3*86400000?1:Math.round((end-start)/86400000)]=()=>resolve(result);});
     }""")
-    rng.select_option('3');page.wait_for_function('!!releases[3]')
     rng.select_option('7');page.wait_for_function('!!releases[7]')
-    page.evaluate('releases[7]()');page.wait_for_function('rc._data?.end-rc._data?.start===7*86400000')
-    page.evaluate('releases[3]()');page.wait_for_function('rc._pending.size===0')
-    assert rng.input_value()=='7' and page.evaluate('rc._data.end-rc._data.start')==7*86400000
+    rng.select_option('1');page.wait_for_function('!!releases[1]')
+    page.evaluate('releases[1]()');page.wait_for_function('rc._data?.end-rc._data?.start===86400000')
+    page.evaluate('releases[7]()');page.wait_for_function('rc._pending.size===0')
+    assert rng.input_value()=='1' and page.evaluate('rc._data.end-rc._data.start')==86400000
     assert page.evaluate('rangeConfigEvents')==0
     page.locator('fuel-price-monitor-card').screenshot(path=str(Path(tempfile.gettempdir())/'fuel-card-range.png'))
     page.evaluate('rangeConfig.show_graph=false;rc.setConfig(rangeConfig);window.before=rangeCalls.length;rc.hass=rh')

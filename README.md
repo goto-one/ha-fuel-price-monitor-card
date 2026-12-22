@@ -2,7 +2,7 @@
 
 A fast, independent dashboard card for **Home Assistant** that compares fuel prices from your existing entities. Find the cheapest station at a glance and explore its price history without leaving your dashboard.
 
-**v0.1.8** · Custom HACS repository · MIT-licensed code · English / Deutsch / Français / Español / Italiano
+**v0.2.0** · Custom HACS repository · MIT-licensed code · English / Deutsch / Français / Español / Italiano
 
 [Deutsche Anleitung](INSTALLATION_DE.md) · [Configuration guide](docs/CONFIGURATION.md) · [Changelog](CHANGELOG.md)
 
@@ -18,7 +18,7 @@ A fast, independent dashboard card for **Home Assistant** that compares fuel pri
 - **Compare at a glance.** Highlight the cheapest valid price with a colored border, without moving stations around. Equal best prices are highlighted together.
 - **Use any integration.** Tankerkönig, another fuel-price integration, or your own price sensors. Configure only the stations and fuels you actually need.
 - **Make it yours.** Optional opening status, price differences, fuel selection, columns, colors, background, border and shadow. The card adapts to light and dark themes.
-- **Explore the history.** Optional interactive step chart, daily min/max reference lines, and a 24-hour to 90-day range selector. Click the current price below the chart to open Home Assistant's own entity history dialog.
+- **Explore the history.** Optional interactive step chart, daily min/max reference lines, and a range selector from 24 hours to all available history. Click the current price below the chart to open Home Assistant's own entity history dialog.
 - **No extra dependencies.** No Mushroom, ApexCharts, card-mod, helpers, additional API keys or external runtime libraries. Thirty embedded logo files, plus a generic icon and optional local overrides.
 - **Easy setup.** A visual editor with a numbered, collapsible station list, local sensor suggestions and live preview. YAML is optional.
 
@@ -33,13 +33,13 @@ You need Home Assistant and at least one existing numeric fuel-price entity. Thi
 3. Find **Fuel Price Monitor Card**, download it, and reload your dashboard.
 4. Open a dashboard, choose **Edit dashboard → Add card**, and search for **Fuel Price Monitor Card**.
 
-This method requires a published GitHub release containing `fuel-price-monitor-card.js`. Installation from the custom repository was confirmed by the maintainer for v0.1.7; the card is not claimed to be listed in the default HACS store. Menu names may vary with your HA/HACS version.
+This method requires a published GitHub release containing `fuel-price-monitor-card.js`. Installation from the custom repository was confirmed by the maintainer for v0.1.7, with a successful HACS update to v0.1.8; the card is not claimed to be listed in the default HACS store. Menu names may vary with your HA/HACS version.
 
 ### Manual installation
 
 1. Download `fuel-price-monitor-card.js` from the GitHub release (or use the built file at the repository root).
 2. Copy it into your Home Assistant `/config/www/` folder. Create `www` if needed; a first-time folder creation may require a restart.
-3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.1.8` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
+3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.0` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
 4. Reload the browser, then add **Fuel Price Monitor Card** to your dashboard.
 
 The single JS file contains the entire card, editor, chart, translations and logos. Do not copy separate image files unless you want custom local logos.
@@ -67,7 +67,7 @@ The single JS file contains the entire card, editor, chart, translations and log
 | Blue double check | Station selected for the chart |
 | Opening-status label | Open or closed, when a status entity is configured |
 | Tap a station | Display its history, if the graph is enabled |
-| Time range in chart header | Switch between 24 hours, 3, 7, 14, 30 and 90 days |
+| Time range in chart header | 24 hours, 7, 14, 30 days, 6 months, 1 year or Max |
 | Current price below chart | Open the native Home Assistant more-info/history dialog |
 
 Only configured fuel types are displayed. With a single fuel, no fuel selector is needed. With several, choose a fuel or an all-fuels view. When the graph is disabled, the card performs no history queries.
@@ -76,10 +76,10 @@ Only configured fuel types are displayed. With a single fuel, no fuel selector i
 
 The card uses only existing Home Assistant entities, local entity registry suggestions, and HA history/recorder data. It does not contact fuel providers, external image servers, CDNs or analytics services. Your data provider integration remains responsible for refreshing prices.
 
-- Short ranges prefer actual recorded state changes; longer ranges can use hourly Recorder statistics. Availability depends on your Recorder settings and sensor capabilities.
+- Short ranges prefer actual recorded state changes; longer ranges use hourly Recorder statistics when available. Six months (182 days), one year (365 days) and Max use daily statistics for older data and hourly statistics for yesterday/today, with raw prefix/tail where available in automatic mode. Max starts at the earliest available observation across the displayed series. Availability depends on your Recorder settings and sensor capabilities.
 - Gaps after the first known price are visually bridged using the last known value, not invented linear prices. Daily reference lines can also be carried forward. The current price and real historical extrema remain separate from visual gap filling.
 - For the unfinished day, the min/max reference lines also consider the previous day's observed extrema. This avoids a misleading early-day drop in the reference lines. The displayed min/max summary still uses observed data.
-- Hourly means do not necessarily reach short-lived true peaks. The chart and summary may therefore show different extrema in aggregated history.
+- Hourly and daily means do not necessarily reach short-lived true peaks. The chart and summary may therefore show different extrema in aggregated history.
 
 [History details and troubleshooting](docs/CONFIGURATION.md#history-and-recorder)
 
@@ -87,7 +87,7 @@ The card uses only existing Home Assistant entities, local entity registry sugge
 
 The bundled images are embedded in the built JS. Recognized brands use their embedded logo even if a previously configured entity picture has been deleted. Unknown brands can use local entity images or a generic gas-station icon. A broken custom local logo falls back to the embedded brand or generic icon.
 
-New brands and translations are welcome. Add a logo and alias entry without changing the card logic; see [CONTRIBUTING.md](CONTRIBUTING.md).
+New brands and translations are welcome. Browse the [logo gallery](docs/LOGO_GALLERY.md). Add a logo and alias entry without changing the card logic; see [CONTRIBUTING.md](CONTRIBUTING.md) for the optional import/optimization tool. The offline build validates the registry and regenerates the gallery.
 
 The software is MIT-licensed. Third-party logos identify the respective stations; they are not covered by the software license and do not imply endorsement. See [LOGO-SOURCES.txt](LOGO-SOURCES.txt) and [logo notices](docs/LOGOS.md). Original redistribution permissions have not all been independently verified and must be checked before public redistribution.
 
@@ -97,10 +97,11 @@ The software is MIT-licensed. Third-party logos identify the respective stations
 python tools/build.py
 node --check fuel-price-monitor-card.js
 node --test tests/core.test.cjs
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
-The build is offline and uses only the Python standard library. The repository includes an optional offline Chromium smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [coding style](docs/CODING_STYLE.md) for development, and [release instructions](docs/RELEASING.md) for packaging.
+The build is offline and uses only the Python standard library. Tagged releases are built, checked and published with the HACS asset automatically by GitHub Actions; see the release guide. The repository includes an optional offline Chromium smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [coding style](docs/CODING_STYLE.md) for development, and [release instructions](docs/RELEASING.md) for packaging.
 
-**Validation:** v0.1.7 has been displayed on a real Home Assistant installation in both themes, and its installation through HACS as a custom repository was confirmed by the maintainer. v0.1.8 is a source-only readability and maintainability update, with automated regression tests using simulated HA states and history. The v0.1.8 live HA/HACS update and the native more-info dialog still need explicit end-to-end confirmation.
+**Validation:** the maintainer confirmed the v0.1.7 HACS installation and v0.1.8 HACS update. v0.2.0 passed 47 Node tests, 8 Python logo-registry tests and the offline Chromium regression suite with simulated HA data. A real HA test of the new ranges and the first hosted automated release are still pending.
 
 For bug reports, include the card version, Home Assistant version, browser, expected behavior, and relevant sanitized configuration. Never include API keys, access tokens or private URLs.

@@ -1,0 +1,38 @@
+name: Publish tagged HACS release
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify exact tagged contents
+        run: |
+          python tools/build.py
+          git diff --exit-code -- fuel-price-monitor-card.js docs/LOGO_GALLERY.md
+          python tools/check_release.py "$GITHUB_REF_NAME"
+          node --check fuel-price-monitor-card.js
+          node --test tests/core.test.cjs
+          python -m unittest discover -s tests -p 'test_*.py'
+      - name: Publish new release with HACS asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" fuel-price-monitor-card.js \
+            --verify-tag --title "Fuel Price Monitor Card $GITHUB_REF_NAME" \
+            --notes-file docs/RELEASE_NOTES.md --latest

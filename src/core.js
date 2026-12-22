@@ -4,7 +4,7 @@
 // Comments:     Configuration, pricing, station metadata and local logo helpers.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-const VERSION = '0.1.8';
+const VERSION = '0.2.0';
 const DEFAULTS = {
 	title: 'Fuel prices',
 	language: 'auto',
@@ -159,7 +159,23 @@ const uniq = (aValues) =>
 	return [...new Set(aValues)];
 };
 // Runtime range choices are separate from the saved editor configuration.
-const HISTORY_PRESETS = Object.freeze([1, 3, 7, 14, 30, 90]);
+const HISTORY_PRESETS = Object.freeze([1, 7, 14, 30, 182, 365, 'max']);
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     normalizeHistoryDays
+// Date:         2026-12-22
+// Return Value: number | string
+// Comments:     Normalize ranges; migrate the two retired presets without losing other custom ranges.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function normalizeHistoryDays(vDays)
+{
+	if (vDays === 'max')
+	{
+		return 'max';
+	}
+	const iDays = Math.round(clamp(vDays, 1, 365, 7));
+	return iDays === 3 ? 7 : iDays === 90 ? 182 : iDays;
+}
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Function:     historyOptions
@@ -167,9 +183,11 @@ const HISTORY_PRESETS = Object.freeze([1, 3, 7, 14, 30, 90]);
 // Return Value: array
 // Comments:     Return the preset ranges and the configured default, sorted by days.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-function historyOptions(iDefaultDays)
+function historyOptions(vDefaultDays)
 {
-	return uniq([...HISTORY_PRESETS, Math.round(clamp(iDefaultDays, 1, 90, 7))]).sort((iFirstDays, iSecondDays) => iFirstDays - iSecondDays);
+	const vDays = normalizeHistoryDays(vDefaultDays);
+	const aDays = uniq([...HISTORY_PRESETS.filter(vPreset => vPreset !== 'max'), ...(vDays === 'max' ? [] : [vDays])]);
+	return [...aDays.sort((iFirstDays, iSecondDays) => iFirstDays - iSecondDays), 'max'];
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -178,9 +196,10 @@ function historyOptions(iDefaultDays)
 // Return Value: string
 // Comments:     Format the selected history range in the interface language.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-function historyLabel(iDays, sLanguage)
+function historyLabel(vDays, sLanguage)
 {
-	return iDays === 1 ? t(sLanguage, 'last_24_hours') : `${iDays} ${t(sLanguage, 'days')}`;
+	const sKey = ({ 1: 'last_24_hours', 182: 'half_year', 365: 'one_year', max: 'range_max' })[vDays];
+	return sKey ? t(sLanguage, sKey) : `${vDays} ${t(sLanguage, 'days')}`;
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -277,7 +296,6 @@ function normalizeConfig(oRawConfig = {})
 		columns: [1, 4],
 		logo_size: [24, 80],
 		decimals: [0, 5],
-		history_days: [1, 90],
 		graph_height: [100, 420],
 		line_width: [0.5, 5],
 		highlight_width: [1, 5],
@@ -291,10 +309,11 @@ function normalizeConfig(oRawConfig = {})
 	{
 		oConfig[sKey] = clamp(oRawConfig[sKey], ...aLimits, DEFAULTS[sKey]);
 	}
-	for (const sKey of ['columns', 'logo_size', 'decimals', 'history_days', 'graph_height', 'background_opacity', 'border_opacity', 'border_radius'])
+	for (const sKey of ['columns', 'logo_size', 'decimals', 'graph_height', 'background_opacity', 'border_opacity', 'border_radius'])
 	{
 		oConfig[sKey] = Math.round(oConfig[sKey]);
 	}
+	oConfig.history_days = normalizeHistoryDays(oRawConfig.history_days);
 	for (const sKey of ['highlight_color', 'line_color', 'min_color', 'max_color', 'background_color', 'border_color'])
 	{
 		oConfig[sKey] = hex(oRawConfig[sKey], DEFAULTS[sKey]);

@@ -132,7 +132,8 @@ function chartMarkup(oData, aSeries, sSelectedId, oConfig, sLanguage, sTimeZone,
 		const dY = fnY(dValue);
 		sMarkup += `<line class="gridline" x1="${iLeft}" y1="${dY}" x2="${iSvgWidth - iRight}" y2="${dY}"/><text class="axis-label" text-anchor="end" x="${iLeft - 5}" y="${dY + 4}">${esc(numberFormat(dValue, sLanguage, iAxisDigits))}</text>`;
 	}
-	const oFormatOptions = oConfig.history_days === 1 ? { hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: '2-digit' };
+	const iSpan = oData.end - oData.start;
+	const oFormatOptions = iSpan <= DAY ? { hour: '2-digit', minute: '2-digit' } : iSpan > 90 * DAY ? { month: '2-digit', year: '2-digit' } : { day: '2-digit', month: '2-digit' };
 	let oFormatter;
 	try
 	{
@@ -178,7 +179,7 @@ function chartMarkup(oData, aSeries, sSelectedId, oConfig, sLanguage, sTimeZone,
 	const aNotes = [];
 	if (aActiveSeries.some(oSeries => oSeries.data.source === 'statistics'))
 	{
-		aNotes.push(t(sLanguage, 'stats_note'));
+		aNotes.push(t(sLanguage, aActiveSeries.some(oSeries => oSeries.data.dailyStatistics) ? 'daily_stats_note' : 'stats_note'));
 	}
 	if (aActiveSeries.some(oSeries => oSeries.data.partial))
 	{

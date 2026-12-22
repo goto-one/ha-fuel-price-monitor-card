@@ -353,13 +353,13 @@ if (typeof HTMLElement !== 'undefined')
 			//+++++++++++++++++++++++
 			// Local variables
 			//+++++++++++++++++++++++
-			const iDays = Number(vValue);
+			const vDays = vValue === 'max' ? 'max' : Number(vValue);
 
-			if (!historyOptions(this._config.history_days).includes(iDays) || iDays === this._graphConfig().history_days)
+			if (!historyOptions(this._config.history_days).includes(vDays) || vDays === this._graphConfig().history_days)
 			{
 				return;
 			}
-			this._historyDays = iDays === this._config.history_days ? null : iDays;
+			this._historyDays = vDays === this._config.history_days ? null : vDays;
 			this._data = null;
 			this._activeKey = '';
 			this._render();
@@ -410,7 +410,7 @@ if (typeof HTMLElement !== 'undefined')
 			{
 				return;
 			}
-			const oTask = loadHistory(oHass, aIds, oConfig).catch(() => ({ start: Date.now() - oConfig.history_days * DAY, end: Date.now(), byEntity: Object.fromEntries(aIds.map(sId => [sId, { segments: [], error: true }])) }));
+			const oTask = loadHistory(oHass, aIds, oConfig).catch(() => ({ start: Date.now() - (oConfig.history_days === 'max' ? 7 : oConfig.history_days) * DAY, end: Date.now(), byEntity: Object.fromEntries(aIds.map(sId => [sId, { segments: [], error: true }])) }));
 			this._pending.set(sKey, oTask);
 			oTask.then(oData =>
 			{
@@ -548,7 +548,7 @@ if (typeof HTMLElement !== 'undefined')
 				const aSeries = this._series();
 				const oSelectedSeries = aSeries.find(oSeries => oSeries.id === this._selected) || aSeries[0];
 				const oGraphStation = oConfig.stations.find(oStation => oStation.id === oSelectedSeries?.id);
-				sHtml += `<div class="graph"><div class="graph-header"><div class="graph-heading">${oGraphStation ? `<span class="logo graph-logo">${logoMarkup(oGraphStation, oHass)}</span>` : ''}<div class="graph-heading-text"><span class="graph-title">${oSelectedSeries ? esc(oSelectedSeries.name) + (oCurrentFuel ? ' · ' + esc(oCurrentFuel.label) : '') : esc(t(sLanguage, 'graph'))}</span></div></div>${bAllMode ? `<select class="graph-select" aria-label="${esc(t(sLanguage, 'fuel'))}">${aFuels.map(oFuel => `<option value="${esc(oFuel.key)}" ${oFuel.key === this._fuel ? 'selected' : ''}>${esc(oFuel.label)}</option>`).join('')}</select>` : ''}<select class="range-select" aria-label="${esc(t(sLanguage, 'history_range'))}" title="${esc(t(sLanguage, 'history_range'))}">${historyOptions(this._config.history_days).map(iDays => `<option value="${iDays}" ${iDays === oConfig.history_days ? 'selected' : ''}>${esc(historyLabel(iDays, sLanguage))}</option>`).join('')}</select></div>`;
+				sHtml += `<div class="graph"><div class="graph-header"><div class="graph-heading">${oGraphStation ? `<span class="logo graph-logo">${logoMarkup(oGraphStation, oHass)}</span>` : ''}<div class="graph-heading-text"><span class="graph-title">${oSelectedSeries ? esc(oSelectedSeries.name) + (oCurrentFuel ? ' · ' + esc(oCurrentFuel.label) : '') : esc(t(sLanguage, 'graph'))}</span></div></div>${bAllMode ? `<select class="graph-select" aria-label="${esc(t(sLanguage, 'fuel'))}">${aFuels.map(oFuel => `<option value="${esc(oFuel.key)}" ${oFuel.key === this._fuel ? 'selected' : ''}>${esc(oFuel.label)}</option>`).join('')}</select>` : ''}<select class="range-select" aria-label="${esc(t(sLanguage, 'history_range'))}" title="${esc(t(sLanguage, 'history_range'))}">${historyOptions(this._config.history_days).map(vDays => `<option value="${vDays}" ${vDays === oConfig.history_days ? 'selected' : ''}>${esc(historyLabel(vDays, sLanguage))}</option>`).join('')}</select></div>`;
 				sHtml += '<div class="chart-content">';
 				sHtml += !oSelectedSeries ? `<div class="notice">${esc(t(sLanguage, 'no_history'))}</div>` : !this._data ? `<div class="notice">${esc(t(sLanguage, 'loading'))}</div>` : chartMarkup(this._data, aSeries, this._selected, oConfig, sLanguage, oHass?.config?.time_zone, `fuel-clip-${this._seq}`, Math.max(230, (this._width || this.clientWidth || 548) - 28 - (oConfig.show_border ? oConfig.border_width * 2 : 0)));
 				sHtml += '</div>';

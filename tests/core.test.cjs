@@ -9,7 +9,7 @@ test('exclusion is optional and unknown status is distinct',()=>{let c=base(),h=
 test('status translation and custom raw state mapping',()=>{const c=base(),h=hass(),s=c.stations[1];h.states['binary_sensor.hem'].state='Geöffnet';assert.equal(F.statusValue(h,s),'open');h.states['binary_sensor.hem'].state='Geschlossen';assert.equal(F.statusValue(h,s),'closed');s.open_values='available';s.closed_values='not available';h.states['binary_sensor.hem'].state='available';assert.equal(F.statusValue(h,s),'open');h.states['binary_sensor.hem'].state='off';assert.equal(F.statusValue(h,s),'unknown');assert.equal(F.statusValue(h,c.stations[0]),'unconfigured');});
 test('best price compares compatible currency units independently',()=>{let c=base(),h=hass();h.states['sensor.jet'].attributes.unit_of_measurement='USD';let rows=F.comparePrices(c,h,'e10');assert.deepEqual(rows.map(x=>x.best),[true,false,true]);assert.equal(rows[2].unit,'€');});
 test('free configured fuel labels only',()=>{let c=base();c.stations[2].prices.push({fuel:'HVO100',entity:'sensor.hvo'});assert.deepEqual(F.allFuels(c).map(x=>x.label),['E10','Diesel','HVO100']);});
-test('all 30 brand assets are embedded; aliases match without substrings',()=>{assert.equal(F.BRANDS.length,30);assert.ok(F.BRANDS.every(b=>b.data.startsWith('data:image/webp;base64,')));assert.equal(F.detectBrand(['sensor.benzin_e10_jet']),'jet');assert.equal(F.detectBrand(['Agip/Eni Heerstraße']),'agip');assert.equal(F.detectBrand(['Bavaria Petrol']),'bavaria-petrol');assert.equal(F.detectBrand(['Jettingen']),'');assert.equal(F.detectBrand(['benin']),'');});
+test('all registered brand assets are embedded; aliases match without substrings',()=>{const aRegistry=require('../src/brands.json');assert.deepEqual(F.BRANDS.map(b=>b.id),aRegistry.map(b=>b.id));assert.ok(F.BRANDS.every(b=>/^data:image\/(?:webp|png|jpeg|svg\+xml);base64,/.test(b.data))); assert.equal(F.detectBrand(['sensor.benzin_e10_jet']),'jet');assert.equal(F.detectBrand(['Agip/Eni Heerstraße']),'agip');assert.equal(F.detectBrand(['Bavaria Petrol']),'bavaria-petrol');assert.equal(F.detectBrand(['Jettingen']),'');assert.equal(F.detectBrand(['benin']),'');});
 test('local logo policy rejects remote, data and image proxy paths',()=>{const o='https://ha.example';assert.equal(F.localLogo('/local/logo.webp',o),'/local/logo.webp');assert.equal(F.localLogo('https://ha.example/local/a.png',o),'/local/a.png');for(const p of ['https://outside.example/local/a.png','//outside.example/a.png','data:image/png;base64,abc','/api/image_proxy/camera.test','javascript:alert(1)','/\\outside.example/a.png'])assert.equal(F.localLogo(p,o),'');});
 test('related device suggestions never select another station',()=>{const c=base(),h=hass();const registry=[{entity_id:'sensor.jet',device_id:'x'},{entity_id:'sensor.jet_diesel',device_id:'x'},{entity_id:'sensor.hem',device_id:'y'},{entity_id:'binary_sensor.jet_status',device_id:'x'}];h.states['binary_sensor.jet_status']=entity('on');const res=F.suggestRelated(c.stations[0],h,registry);assert.equal(res.status,'binary_sensor.jet_status');assert.ok(res.prices.some(p=>p.entity==='sensor.jet_diesel'));assert.ok(!res.prices.some(p=>p.entity==='sensor.hem'));});
 const ts=s=>Date.parse(s),start=ts('2026-12-19T23:00:00Z'),end=ts('2026-12-21T23:00:00Z');
@@ -22,7 +22,7 @@ test('REST fallback on unsupported history WebSocket',async()=>{const h={callWS:
 test('all translations cover the same five languages',()=>{assert.ok(Object.values(F.TRANSLATIONS).every(v=>['de','en','fr','es','it'].every(l=>typeof v[l]==='string'&&v[l].length)));});
 test('chart toggles truly remove range band and min/max lines',()=>{const c=F.normalizeConfig({show_limits:false});const segments=F.rawSegments([{lu:start/1000,s:'1.75'}],start,end);const data={start,end,byEntity:{'sensor.jet':{segments,ranges:F.dailyRanges(segments,start,end,'UTC')}}};const html=F.chartMarkup(data,[{entity:'sensor.jet',name:'JET',id:'jet',unit:'€'}],'jet',c,'de','UTC','clip');assert.ok(!html.includes('stroke-dasharray="4 3"'));assert.ok(!html.includes(`stroke="${c.min_color}"`));assert.ok(!html.includes(`stroke="${c.max_color}"`));assert.ok(html.includes(`stroke="${c.line_color}"`));});
 
-test('v0.1.8 retains legacy graph migration and preserves explicit colors and layout',()=>{assert.equal(F.VERSION,'0.1.8');const c=F.normalizeConfig({show_graph_logo:false,line_color:'#123456',border_opacity:999});assert.equal(c.show_graph_logo,undefined);assert.equal(c.line_color,'#123456');assert.equal(c.border_opacity,100);assert.equal(F.DEFAULTS.highlight_color,'#00b83f');assert.equal(F.DEFAULTS.show_shadow,true);});
+test('v0.2.0 retains legacy graph migration and preserves explicit colors and layout',()=>{assert.equal(F.VERSION,'0.2.0');const c=F.normalizeConfig({show_graph_logo:false,line_color:'#123456',border_opacity:999});assert.equal(c.show_graph_logo,undefined);assert.equal(c.line_color,'#123456');assert.equal(c.border_opacity,100);assert.equal(F.DEFAULTS.highlight_color,'#00b83f');assert.equal(F.DEFAULTS.show_shadow,true);});
 test('reset appearance does not change entities, order or graph switches',()=>{const c=base();c.show_graph=false;c.show_limits=false;c.line_color='#e99553';c.sort='manual';const old=JSON.stringify(c.stations);F.resetAppearance(c);assert.equal(c.line_color,'#ff9800');assert.equal(c.highlight_color,'#00b83f');assert.equal(JSON.stringify(c.stations),old);assert.equal(c.show_graph,false);assert.equal(c.show_limits,false);assert.equal(c.sort,'manual');});
 test('automatic name uses recognized brand and keeps explicitly supplied name',()=>{const h={states:{'sensor.benzin_e10_hem':{state:'1.759',attributes:{friendly_name:'Benzin E10 Hem'}}}};const s=F.normalizeConfig({stations:[{prices:[{fuel:'E10',entity:'sensor.benzin_e10_hem'}]}]}).stations[0];assert.equal(F.stationName(s,h),'HEM');s.name='HEM Straubing Ost';assert.equal(F.stationName(s,h),'HEM Straubing Ost');});
 
@@ -103,10 +103,10 @@ test('hourly statistics gaps are held without changing the historical observatio
 
 
 test('range presets preserve arbitrary configured defaults without duplicates',()=>{
- assert.deepEqual(F.historyOptions(7),[1,3,7,14,30,90]);
- assert.deepEqual(F.historyOptions(20),[1,3,7,14,20,30,90]);
- assert.deepEqual(F.historyOptions(0),[1,3,7,14,30,90]);
- assert.deepEqual(F.historyOptions(999),[1,3,7,14,30,90]);
+ assert.deepEqual(F.historyOptions(7),[1,7,14,30,182,365,'max']);
+ assert.deepEqual(F.historyOptions(20),[1,7,14,20,30,182,365,'max']);
+ assert.deepEqual(F.historyOptions(0),[1,7,14,30,182,365,'max']);
+ assert.deepEqual(F.historyOptions(999),[1,7,14,30,182,365,'max']);
 });
 test('runtime range labels are localized in all supported languages',()=>{
  const expected={de:'24 Stunden',en:'24 hours',fr:'24 heures',es:'24 horas',it:'24 ore'};
@@ -118,3 +118,171 @@ test('runtime range labels are localized in all supported languages',()=>{
 test('automatic brand logo takes precedence over obsolete entity_picture',()=>{const c=base(),h=hass(),s=c.stations[0];h.states['sensor.jet'].attributes.entity_picture='/local/deleted-jet.webp';const embedded=F.BRANDS.find(b=>b.id==='jet').data;assert.equal(F.resolveLogo(s,h),embedded);assert.deepEqual(F.logoCandidates(s,h),[embedded]);delete h.states['sensor.jet'].attributes.entity_picture;assert.equal(F.resolveLogo(s,h),embedded);});
 test('explicit local logo has a bundled fallback for automatic or manual brand',()=>{const s=base().stations[0],h=hass();s.logo='/local/deleted.webp';assert.deepEqual(F.logoCandidates(s,h),[s.logo,F.BRANDS.find(b=>b.id==='jet').data]);s.brand='hem';assert.deepEqual(F.logoCandidates(s,h),[s.logo,F.BRANDS.find(b=>b.id==='hem').data]);s.brand='generic';assert.deepEqual(F.logoCandidates(s,h),[s.logo]);});
 test('unknown brand still supports local entity pictures and generic fallback',()=>{const h={states:{'sensor.unknown_station':entity(1.7,'EUR',{entity_picture:'/local/unknown.webp'})}};const s=F.normalizeConfig({stations:[{name:'Unknown Station',prices:[{fuel:'E10',entity:'sensor.unknown_station'}]}]}).stations[0];assert.deepEqual(F.logoCandidates(s,h),['/local/unknown.webp']);h.states['sensor.unknown_station'].attributes.entity_picture='https://outside.example/icon.png';assert.deepEqual(F.logoCandidates(s,h),[]);});
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Long-range and Max regressions (v0.2.0)
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const TEST_DAY = 86400000;
+const TEST_HOUR = 3600000;
+const TEST_END = Date.parse('2026-12-22T12:00:00Z');
+const TEST_RECENT = Date.parse('2026-12-21T00:00:00Z');
+const TEST_ID = 'sensor.jet';
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     longRangeFixture
+// Date:         2026-12-22
+// Return Value: object
+// Comments:     Model daily statistics, recent hourly observations and the raw tail.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function longRangeFixture(iOldest = TEST_END - 730 * TEST_DAY)
+{
+	const aCalls = [];
+	const oHass = {
+		config: { time_zone: 'UTC' },
+		async callWS(oRequest)
+		{
+			aCalls.push(oRequest);
+			const iStart = Date.parse(oRequest.start_time);
+			const iEnd = Date.parse(oRequest.end_time);
+			if (oRequest.period === 'day')
+			{
+				const iFirst = Math.max(iStart, iOldest);
+				const aRows = [];
+				for (let iFrom = iFirst; iFrom < iEnd; iFrom += TEST_DAY)
+				{
+					aRows.push({ start: iFrom, end: Math.min(iEnd, iFrom + TEST_DAY), mean: 1.8, min: 1.55, max: 2.19 });
+				}
+				return { [TEST_ID]: aRows };
+			}
+			if (oRequest.period === 'hour')
+			{
+				return { [TEST_ID]: [{ start: TEST_RECENT, end: TEST_END - TEST_HOUR, mean: 1.79, min: 1.7, max: 1.99 }] };
+			}
+			return { [TEST_ID]: iStart === TEST_END - TEST_HOUR ? [{ lu: iStart / 1000, s: '2.299' }] : [] };
+		}
+	};
+	return { hass: oHass, calls: aCalls };
+}
+
+test('range migration, Max configuration and all localized new labels', () =>
+{
+	assert.equal(F.normalizeConfig({ history_days: 3 }).history_days, 7);
+	assert.equal(F.normalizeConfig({ history_days: 90 }).history_days, 182);
+	assert.equal(F.normalizeConfig({ history_days: '365' }).history_days, 365);
+	assert.equal(F.normalizeConfig({ history_days: 'max' }).history_days, 'max');
+	assert.deepEqual(F.historyOptions('max'), [1, 7, 14, 30, 182, 365, 'max']);
+	assert.deepEqual(F.historyOptions(3), F.historyOptions(7));
+	assert.deepEqual(F.historyOptions(90), F.historyOptions(182));
+	for (const sLanguage of ['de', 'en', 'fr', 'es', 'it'])
+	{
+		for (const vRange of [182, 365, 'max'])
+		{
+			assert.ok(F.historyLabel(vRange, sLanguage));
+			assert.notEqual(F.historyLabel(vRange, sLanguage), String(vRange));
+		}
+	}
+});
+
+test('daily ranges cover a full year and multiple years without truncation; DST remains correct', () =>
+{
+	const iStart = Date.parse('2024-01-01T00:00:00Z');
+	const iEnd = Date.parse('2026-01-01T00:00:00Z');
+	const aBins = F.dayBins(iStart, iEnd, 'UTC');
+	assert.equal(aBins.length, 731);
+	assert.equal(aBins[0].from, iStart);
+	assert.equal(aBins.at(-1).to, iEnd);
+	assert.ok(aBins.every((oBin, iIndex) => iIndex === 0 || oBin.from === aBins[iIndex - 1].to));
+	const aBerlin = F.dayBins(iStart, iEnd, 'Europe/Berlin');
+	assert.equal(aBerlin.slice(1, -1).filter(oBin => oBin.to - oBin.from === 23 * TEST_HOUR).length, 2);
+	assert.equal(aBerlin.slice(1, -1).filter(oBin => oBin.to - oBin.from === 25 * TEST_HOUR).length, 2);
+});
+
+test('half-year and year use daily statistics plus recent hourly and raw tail; keep all limits and actual extrema', async () =>
+{
+	for (const iDays of [182, 365])
+	{
+		const { hass: oHass, calls: aCalls } = longRangeFixture();
+		const oData = await F.loadHistory(oHass, [TEST_ID], F.normalizeConfig({ history_days: iDays }), TEST_END);
+		const oSeries = oData.byEntity[TEST_ID];
+		assert.equal(oData.end - oData.start, iDays * TEST_DAY);
+		assert.deepEqual(aCalls.filter(oCall => oCall.period).map(oCall => oCall.period), ['day', 'hour']);
+		assert.equal(oSeries.dailyStatistics, true);
+		assert.equal(oSeries.rawTail, true);
+		assert.equal(oSeries.min, 1.55);
+		assert.equal(oSeries.max, 2.299);
+		assert.ok(oSeries.ranges.length >= iDays);
+		assert.equal(oSeries.ranges.at(-1).to, TEST_END);
+		assert.equal(oSeries.segments.at(-1).v, 2.299);
+		assert.ok(oSeries.segments.every((oSegment, iIndex) => !iIndex || oSegment.from >= oSeries.segments[iIndex - 1].to));
+	}
+});
+
+test('Max uses earliest real data, not the epoch, and retains over one year of daily limits', async () =>
+{
+	const iOldest = TEST_END - 730 * TEST_DAY;
+	const { hass: oHass, calls: aCalls } = longRangeFixture(iOldest);
+	const oConfig = F.normalizeConfig({ history_days: 'max' });
+	const oData = await F.loadHistory(oHass, [TEST_ID], oConfig, TEST_END);
+	assert.equal(oData.start, iOldest);
+	assert.equal(oData.end, TEST_END);
+	assert.equal(Date.parse(aCalls.find(oCall => oCall.period === 'day').start_time), 0);
+	assert.ok(oData.byEntity[TEST_ID].ranges.length > 365);
+	const sHtml = F.chartMarkup(oData, [{ entity: TEST_ID, name: 'JET', id: 'jet', unit: 'EUR' }], 'jet', oConfig, 'de', 'UTC', 'clip');
+	assert.ok(sHtml.includes('Tagesmittelwerte'));
+	assert.ok(!sHtml.includes('NaN'));
+});
+
+test('Max preserves an older raw prefix and respects statistics-only mode', async () =>
+{
+	const iOldest = TEST_END - 600 * TEST_DAY;
+	const iRawStart = TEST_END - 800 * TEST_DAY;
+	const { hass: oHass, calls: aCalls } = longRangeFixture(iOldest);
+	const fnOriginal = oHass.callWS.bind(oHass);
+	oHass.callWS = async oRequest =>
+	{
+		if (!oRequest.period && Date.parse(oRequest.end_time) === iOldest)
+		{
+			aCalls.push(oRequest);
+			return { [TEST_ID]: [{ lu: iRawStart / 1000, s: '1.399' }] };
+		}
+		return fnOriginal(oRequest);
+	};
+	const oAuto = await F.loadHistory(oHass, [TEST_ID], F.normalizeConfig({ history_days: 'max' }), TEST_END);
+	assert.equal(oAuto.start, iRawStart);
+	assert.equal(oAuto.byEntity[TEST_ID].min, 1.399);
+	aCalls.length = 0;
+	const oStats = await F.loadHistory(oHass, [TEST_ID], F.normalizeConfig({ history_days: 'max', history_source: 'statistics' }), TEST_END);
+	assert.equal(oStats.start, iOldest);
+	assert.ok(aCalls.every(oCall => oCall.period));
+	assert.equal(oStats.byEntity[TEST_ID].rawTail, false);
+});
+
+test('Max falls back to actual raw retention when statistics are unavailable, including empty and failed queries', async () =>
+{
+	const iOldest = TEST_END - 12 * TEST_DAY;
+	const oHass = { config: { time_zone: 'UTC' }, callWS: async oRequest => oRequest.period ? {} : { [TEST_ID]: [{ lu: iOldest / 1000, s: '1.689' }] } };
+	const oConfig = F.normalizeConfig({ history_days: 'max' });
+	const oData = await F.loadHistory(oHass, [TEST_ID], oConfig, TEST_END);
+	assert.equal(oData.start, iOldest);
+	assert.equal(oData.byEntity[TEST_ID].source, 'history');
+	assert.equal(oData.byEntity[TEST_ID].min, 1.689);
+	oHass.callWS = async () => ({});
+	const oEmpty = await F.loadHistory(oHass, [TEST_ID], oConfig, TEST_END);
+	assert.equal(oEmpty.end - oEmpty.start, 7 * TEST_DAY);
+	assert.equal(oEmpty.byEntity[TEST_ID].segments.length, 0);
+	assert.equal(oEmpty.byEntity[TEST_ID].error, false);
+	oHass.callWS = async () => { throw new Error('test'); };
+	const oError = await F.loadHistory(oHass, [TEST_ID], oConfig, TEST_END);
+	assert.equal(oError.byEntity[TEST_ID].error, true);
+});
+
+test('Max comparison shares oldest available axis without backfilling another station', async () =>
+{
+	const iOld = TEST_END - 400 * TEST_DAY;
+	const iNew = TEST_END - 10 * TEST_DAY;
+	const oHass = { config: { time_zone: 'UTC' }, callWS: async oRequest => oRequest.period ? {} : { [TEST_ID]: [{ lu: iOld / 1000, s: '1.8' }], 'sensor.hem': [{ lu: iNew / 1000, s: '1.7' }] } };
+	const oData = await F.loadHistory(oHass, [TEST_ID, 'sensor.hem'], F.normalizeConfig({ history_days: 'max' }), TEST_END);
+	assert.equal(oData.start, iOld);
+	assert.equal(oData.byEntity['sensor.hem'].plotSegments[0].from, iNew);
+	assert.equal(oData.byEntity['sensor.hem'].partial, true);
+});
