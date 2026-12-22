@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — HACS submission preparation
+
+- Preserve the standard MIT license text recognized by GitHub; third-party logo notices remain separate in the README and logo documentation. No change to logo assets or their rights status.
+- Prepare a new release after the successful official HACS validation on main (commit `65d766d`, all 8 checks passed); rerun validation for this release commit before publishing its tag.
+- Align release metadata and documentation. No intended change to card functionality, configuration, translations or appearance.
+
 ## 0.2.1 — European languages and HACS readiness
 
 - Added Portuguese (European wording), Turkish, Czech, Dutch and Polish to the existing five languages; localized the default title, full editor, status and chart labels. Added locale normalization, Czech short-range plural handling, additional localized opening states and diesel sensor-name aliases. Existing custom titles and station configurations are preserved.

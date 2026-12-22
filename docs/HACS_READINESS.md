@@ -10,15 +10,20 @@ The card is currently available as a **custom HACS dashboard repository**. Insta
 - [x] `hacs.json` and a self-contained JavaScript card, with a matching asset on published releases.
 - [x] Local automated tests, deterministic build, hosted validation and successful hosted release for v0.2.0.
 - [x] Ten interface languages; no external data or image requests from the card.
-- [ ] Verify the updated v0.2.1 workflows and run **HACS validation** against the published repository. This separate workflow uses `hacs/action@main` with category `plugin` (frontend custom card). Run it manually after publishing if needed; do not suppress a failing check to obtain a green badge.
+- [x] Updated hosted release workflow succeeded for v0.2.1. The separate official HACS validation (`hacs/action@main`, category `plugin`, no ignores configured) passed all eight checks on main at commit `65d766d` after restoring the standard MIT license.
+- [ ] Push v0.2.2 and verify both workflows pass on its exact main commit without errors or ignores; only then push the v0.2.2 tag and verify the full release and JS asset.
 - [ ] Test v0.2.1 on a real Home Assistant installation, including language selection. Do not claim a minimum HA version without testing it.
-- [ ] Check the current HACS publishing instructions, supported category, submission process, eligibility and any waiting period. See [HACS documentation](https://www.hacs.xyz/docs/publish/start/) and [hacs/default](https://github.com/hacs/default). Current requirements could not be verified live during preparation.
+- [x] Review the official inclusion instructions supplied by the maintainer on December 22, 2026: owner/major contributor, public custom repository, HACS action passing without errors or ignores, full release created after successful checks. No waiting period before submission is stated in the supplied instructions. Hassfest is for integrations only. See [HACS inclusion instructions](https://hacs.xyz/docs/publish/include/) and [hacs/default](https://github.com/hacs/default). Recheck the live instructions and PR template before submission.
 - [ ] Confirm third-party logo redistribution rights and required attribution. The maintainer chose to retain all 30 existing images; this does not establish permission. See [logo notices](LOGOS.md) and [source records](../LOGO-SOURCES.txt).
 - [ ] Submit to the official default catalog following its current instructions, address review feedback, and wait for approval before claiming default-catalog availability.
 
-## After publishing v0.2.1
+## Before publishing v0.2.2
 
-In GitHub, select **Actions → HACS validation → Run workflow → main**. Inspect the result. If the workflow fails, use the actual error to determine what needs to change; do not alter a published tag. A passing validation is not equivalent to catalog acceptance.
+In GitHub, select **Actions → HACS validation → Run workflow → main**. Inspect the result for the v0.2.2 commit before tagging. If the workflow fails, use the actual error to determine what needs to change; do not alter a published tag. After both checks succeed, create the full release via the tag workflow. A passing validation is not equivalent to catalog acceptance.
+
+## Submission
+
+Use the personal account `goto-one` to fork `hacs/default`, create a new branch from `master` in that fork (do not edit `master` directly), and insert `"goto-one/ha-fuel-price-monitor-card"` alphabetically into the JSON `plugin` list. Keep the change limited to this entry. The card is not restricted to specific countries or providers. Open an editable PR from the fork branch to upstream `master`, and answer the current template accurately. Do not claim unresolved requirements have been met. Review and inclusion may take months.
 
 ## Translation coverage
 

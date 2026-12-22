@@ -2,7 +2,7 @@
 
 A fast, independent dashboard card for **Home Assistant** that compares fuel prices from your existing entities. Find the cheapest station at a glance and explore its price history without leaving your dashboard.
 
-**v0.2.1** · Custom HACS repository · MIT-licensed code · 10 interface languages
+**v0.2.2** · Custom HACS repository · MIT-licensed code · 10 interface languages
 
 [Deutsche Anleitung](INSTALLATION_DE.md) · [Configuration guide](docs/CONFIGURATION.md) · [Changelog](CHANGELOG.md) · [HACS submission checklist](docs/HACS_READINESS.md)
 
@@ -47,7 +47,7 @@ This method requires a published GitHub release containing `fuel-price-monitor-c
 
 1. Download `fuel-price-monitor-card.js` from the GitHub release (or use the built file at the repository root).
 2. Copy it into your Home Assistant `/config/www/` folder. Create `www` if needed; a first-time folder creation may require a restart.
-3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.1` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
+3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.2` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
 4. Reload the browser, then add **Fuel Price Monitor Card** to your dashboard.
 
 The single JS file contains the entire card, editor, chart, translations and logos. Do not copy separate image files unless you want custom local logos.
@@ -114,6 +114,6 @@ python -m unittest discover -s tests -p "test_*.py"
 
 The build is offline and uses only the Python standard library. Tagged releases are built, checked and published with the HACS asset automatically by GitHub Actions; see the release guide. The repository includes an optional offline Chromium smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [coding style](docs/CODING_STYLE.md) for development, and [release instructions](docs/RELEASING.md) for packaging.
 
-**Validation:** the maintainer confirmed HACS installation and updates through v0.2.0, including an automated GitHub release with the JS asset and a real dashboard displaying almost two years of Max history. v0.2.1 passed 52 Node logic tests (local Node 22), 8 Python registry tests and the offline Chromium regression suite, including all ten languages. The updated Node 24 workflows, official HACS action, live HA test of v0.2.1 and native-speaker review of the new translations remain pending. A passing HACS workflow is not an approval or a default-catalog listing.
+**Validation:** the maintainer confirmed HACS installation and updates through v0.2.0, including an automated GitHub release with the JS asset and a real dashboard displaying almost two years of Max history. v0.2.1 passed 52 Node logic tests (local Node 22), 8 Python registry tests and the offline Chromium regression suite, including all ten languages. The updated hosted workflows successfully published v0.2.1. After correcting the MIT license, the official HACS action passed all 8 checks on main at commit `65d766d` on December 22, 2026. v0.2.2 retains that license correction and changes only version metadata and documentation. Live HA testing of the language expansion and native-speaker review remain pending. A passing HACS workflow is not approval or a default-catalog listing.
 
 For bug reports, include the card version, Home Assistant version, browser, expected behavior, and relevant sanitized configuration. Never include API keys, access tokens or private URLs.
