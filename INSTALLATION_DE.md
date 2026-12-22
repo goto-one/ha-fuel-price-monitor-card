@@ -20,13 +20,13 @@ Die Card fasst deine vorhandenen Kraftstoffpreissensoren in einer schnellen Dash
 3. **Fuel Price Monitor Card** suchen und herunterladen.
 4. Dashboard neu laden, bearbeiten und über **Karte hinzufügen** die Fuel Price Monitor Card auswählen.
 
-Die Installation als benutzerdefiniertes HACS-Repository wurde vom Maintainer mit v0.1.7 erfolgreich durchgeführt. Eine Aufnahme in den offiziellen HACS-Katalog wird nicht behauptet. Das Update auf v0.1.8 wurde ebenfalls erfolgreich durchgeführt. Für v0.2.0 muss der neue Release veröffentlicht werden.
+Die Installation als benutzerdefiniertes HACS-Repository wurde vom Maintainer mit v0.1.7 erfolgreich durchgeführt. Eine Aufnahme in den offiziellen HACS-Katalog wird nicht behauptet. Das Update auf v0.1.8 wurde ebenfalls erfolgreich durchgeführt. Das Update auf v0.2.0 und die automatische Release-Erstellung mit JS-Datei wurden ebenfalls erfolgreich bestätigt. Der Praxistest der v0.2.1 steht noch aus.
 
 ### Manuell
 
 1. `fuel-price-monitor-card.js` aus dem Release herunterladen und nach `/config/www/` kopieren. Beim erstmaligen Anlegen des Ordners `www` ist gegebenenfalls ein HA-Neustart nötig.
 2. Unter **Einstellungen → Dashboards → Ressourcen** eine Ressource hinzufügen. Gegebenenfalls im Benutzerprofil den erweiterten Modus aktivieren.
-3. URL `/local/fuel-price-monitor-card.js?v=0.2.0`, Typ **JavaScript-Modul** auswählen.
+3. URL `/local/fuel-price-monitor-card.js?v=0.2.1`, Typ **JavaScript-Modul** auswählen.
 4. Browser neu laden und die Karte zum Dashboard hinzufügen.
 
 Du brauchst nur diese eine JS-Datei. Die Logos und alle weiteren Bestandteile sind bereits enthalten.
@@ -69,7 +69,7 @@ Ein Preissensor pro Tankstelle reicht aus. Es müssen weder alle Kraftstoffsorte
 
 Hintergrundfarbe und Deckkraft, Rahmen, Schatten und Rundung sind individuell einstellbar. Unter **Farben und Linien** kannst du den Bestpreisrahmen und die Graphfarben ändern. **Standarddesign wiederherstellen** setzt ausschließlich das Design zurück. Die Sensoren und Graph-Einstellungen bleiben erhalten.
 
-Die Card unterstützt Deutsch, Englisch, Französisch, Spanisch und Italienisch. Die Sprache kann automatisch aus Home Assistant übernommen werden.
+Die Card unterstützt zehn Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch (europäische Variante), Türkisch, Tschechisch, Niederländisch und Polnisch. Unter **Erweiterte Einstellungen → Sprache** kannst du sie direkt auswählen oder automatisch aus Home Assistant übernehmen. Eigene Titel, Tankstellennamen, Kraftstoffbezeichnungen und Entitäten bleiben erhalten. Nicht unterstützte Sprachen verwenden Englisch. Preise und Datumsangaben werden entsprechend der Sprache formatiert; die Einheit des Sensors bleibt erhalten.
 
 ## Im Alltag bedienen
 
@@ -91,7 +91,7 @@ Bei bekannten Marken werden die eingebetteten Logos bevorzugt. Du brauchst keine
 
 ## Update von einer älteren Version
 
-Bei HACS über die normale Update-Funktion aktualisieren. Bei manueller Installation die vorhandene JS-Datei ersetzen und die bestehende Ressource auf `?v=0.2.0` ändern. Keine zweite Ressource für dieselbe Card anlegen. Browser anschließend mit `Strg+F5` neu laden. Bestehende Tankstellen und Sensorzuordnungen bleiben erhalten. Die früheren getrennten Min-/Max-/Band-Schalter werden auf den gemeinsamen Schalter migriert. Die alten Standardzeiträume 3 bzw. 90 Tage werden auf 7 bzw. 182 Tage umgestellt. Andere individuelle Standardwerte bleiben auswählbar.
+Bei HACS über die normale Update-Funktion aktualisieren. Bei manueller Installation die vorhandene JS-Datei ersetzen und die bestehende Ressource auf `?v=0.2.1` ändern. Keine zweite Ressource für dieselbe Card anlegen. Browser anschließend mit `Strg+F5` neu laden. Bestehende Tankstellen und Sensorzuordnungen bleiben erhalten. Die früheren getrennten Min-/Max-/Band-Schalter werden auf den gemeinsamen Schalter migriert. Die alten Standardzeiträume 3 bzw. 90 Tage werden auf 7 bzw. 182 Tage umgestellt. Andere individuelle Standardwerte bleiben auswählbar.
 
 ## Hilfe bei Problemen
 

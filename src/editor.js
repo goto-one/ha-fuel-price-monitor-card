@@ -70,7 +70,7 @@ if (typeof HTMLElement !== 'undefined')
 			const bFirstUpdate = !this._hass;
 
 			this._hass = oHass;
-			if (bFirstUpdate || !this._rendered)
+			if (bFirstUpdate || !this._rendered || this._renderLanguage !== lang(this._config, oHass))
 			{
 				this._render();
 			}
@@ -248,6 +248,7 @@ if (typeof HTMLElement !== 'undefined')
 			const oConfig = this._config;
 			const oHass = this._hass;
 			const sLanguage = lang(oConfig, oHass);
+			this._renderLanguage = sLanguage;
 			const fnTranslate = sKey => esc(t(sLanguage, sKey));
 			const oRoot = this.shadowRoot;
 			const oActiveElement = oRoot.activeElement;
@@ -370,7 +371,7 @@ if (typeof HTMLElement !== 'undefined')
 			sDesignMarkup += fnDetails('colors-advanced', 'colors', (oConfig.highlight ? fnRow(fnGlobalField('highlight_color', 'color'), fnGlobalField('highlight_width', 'number', { min: 1, max: 5 })) : '') + (oConfig.show_graph ? fnGlobalField('line_color', 'color') + (oConfig.show_limits ? fnRow(fnGlobalField('min_color', 'color'), fnGlobalField('max_color', 'color')) : '') : '') || `<div class="hint">${fnTranslate('nothing_to_configure')}</div>`);
 			sDesignMarkup += `<button class="reset-button" data-action="reset-appearance">${fnTranslate('reset_appearance')}</button><div class="hint">${fnTranslate('reset_appearance_help')}</div>`;
 			sHtml += fnDetails('design', 'design', sDesignMarkup, 'design_description');
-			sHtml += fnDetails('general-advanced', 'advanced', fnGlobalField('language', 'select', { options: [['auto', t(sLanguage, 'auto')], ['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français'], ['es', 'Español'], ['it', 'Italiano']] }));
+			sHtml += fnDetails('general-advanced', 'advanced', fnGlobalField('language', 'select', { options: [['auto', t(sLanguage, 'auto')], ...Object.entries(LANGUAGES)] }));
 			sHtml += `<div class="version">${fnTranslate('local_only_short')}</div></div>`;
 			if (!customElements.get('ha-entity-picker'))
 			{

@@ -38,7 +38,7 @@ The importer converts static PNG/JPEG/WebP images to lossless WebP at a maximum 
 
 For JavaScript changes, follow the [project coding style](docs/CODING_STYLE.md). Keep type-oriented local names, tab indentation and the documented function headers.
 
-Translations live in `src/translations.json`. Provide the same keys for all five languages. Maintain the local-only architecture: the card consumes Home Assistant data and must not make its own external requests. Do not add a runtime dependency on another custom card or a third-party CDN. The browser test is optional for local contributors but recommended for UI changes.
+Translations live in `src/translations.json`; the supported codes and native display names live in `src/languages.json`. To add a language, register its two-letter code and native name, then provide a non-empty translation for every key (including short chart labels, status, and accessibility text). The offline build rejects missing or extra locale entries. The editor and automatic language selection use the same registry. Test native number/date formatting, narrow layouts, opening-state aliases and plurals. Native-speaker corrections are welcome. Maintain the local-only architecture: the card consumes Home Assistant data and must not make its own external requests. Do not add a runtime dependency on another custom card or a third-party CDN. The browser test is optional for local contributors but recommended for UI changes.
 
 ## Local checks and pull requests
 

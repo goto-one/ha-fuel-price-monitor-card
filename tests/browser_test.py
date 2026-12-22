@@ -2,7 +2,7 @@
 Requires Python playwright and a local Chromium browser. Never connects to a real HA server.
 """
 from pathlib import Path
-import os, tempfile, time
+import os, tempfile, time, json
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 fixture=r'''
@@ -310,6 +310,39 @@ with sync_playwright() as p:
     assert page.locator('fuel-price-monitor-card [data-more-info]').count()==0
     assert not errors,errors
     assert not external,external
+    # Verify all languages in the real web components using mocked HA state.
+    mp=browser.new_page(viewport={'width':1020,'height':980})
+    locale_errors=[]; locale_requests=[]
+    mp.on('pageerror',lambda error: locale_errors.append(str(error)))
+    mp.route('http://**/*',lambda route:(locale_requests.append(route.request.url),route.abort()))
+    mp.route('https://**/*',lambda route:(locale_requests.append(route.request.url),route.abort()))
+    mp.set_content('<style>body{font-family:Arial;background:#202020;color:#eee;--primary-text-color:#eee;--secondary-text-color:#aaa;--card-background-color:#202020}main{display:flex;gap:15px}#card,#editor{width:470px}</style><main><div id="card"></div><div id="editor"></div></main>')
+    mp.add_script_tag(path=str(root/'fuel-price-monitor-card.js'));mp.evaluate(fixture)
+    mp.evaluate("""() => {
+      config.show_graph=true;config.language='auto';card.setConfig(config);
+      window.ed=document.createElement('fuel-price-monitor-card-editor');ed.setConfig(config);ed.hass=hass;
+      ed.addEventListener('config-changed',e=>{window.changedConfig=e.detail.config;card.setConfig(changedConfig)});document.querySelector('#editor').append(ed);
+    }""")
+    mp.locator('fuel-price-monitor-card .price-chart').wait_for()
+    translations=json.loads((root/'src/translations.json').read_text(encoding='utf-8'))
+    languages=json.loads((root/'src/languages.json').read_text(encoding='utf-8'))
+    for language in languages:
+        mp.evaluate("l=>{hass.locale.language=l+'-XX';card.hass=hass;ed.hass=hass}",language)
+        assert mp.locator('fuel-price-monitor-card [data-station="hem"] .status').inner_text().strip()==translations['open'][language]
+        assert mp.locator('fuel-price-monitor-card .range-select option[value="182"]').text_content()==translations['half_year'][language]
+        assert mp.locator('fuel-price-monitor-card-editor details[data-section="stations"] summary').inner_text().strip()==translations['stations'][language]
+        assert mp.evaluate("l=>customElements.get('fuel-price-monitor-card').getStubConfig({locale:{language:l}}).title",language)==translations['default_title'][language]
+    mp.locator('fuel-price-monitor-card-editor details[data-section="general-advanced"] summary').click()
+    selector=mp.locator('fuel-price-monitor-card-editor details[data-section="general-advanced"] select')
+    assert selector.locator('option').evaluate_all('(xs)=>xs.map(x=>x.value)')==['auto',*languages]
+    selector.select_option('cs')
+    assert mp.evaluate('changedConfig.language')=='cs'
+    assert mp.locator('fuel-price-monitor-card [data-station="hem"] .status').inner_text().strip()=='Otevřeno'
+    assert mp.locator('fuel-price-monitor-card-editor details[data-section="stations"] summary').inner_text().strip()=='Čerpací stanice'
+    assert not locale_errors,locale_errors
+    assert not locale_requests,locale_requests
+    mp.close()
+    print('Locale regression passed: 10 automatic locales, manual editor selection, localized card, editor, ranges and stub titles; no external requests.')
     # Offline browser harness: inject only the HA origin into the bundle's lexical
     # scope, since the CI browser blocks even loopback navigation. Relative image
     # paths on about:blank are deliberately unresolvable and trigger image errors.

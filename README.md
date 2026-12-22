@@ -2,9 +2,11 @@
 
 A fast, independent dashboard card for **Home Assistant** that compares fuel prices from your existing entities. Find the cheapest station at a glance and explore its price history without leaving your dashboard.
 
-**v0.2.0** · Custom HACS repository · MIT-licensed code · English / Deutsch / Français / Español / Italiano
+**v0.2.1** · Custom HACS repository · MIT-licensed code · 10 interface languages
 
-[Deutsche Anleitung](INSTALLATION_DE.md) · [Configuration guide](docs/CONFIGURATION.md) · [Changelog](CHANGELOG.md)
+[Deutsche Anleitung](INSTALLATION_DE.md) · [Configuration guide](docs/CONFIGURATION.md) · [Changelog](CHANGELOG.md) · [HACS submission checklist](docs/HACS_READINESS.md)
+
+[![Validate card](https://github.com/goto-one/ha-fuel-price-monitor-card/actions/workflows/validate.yml/badge.svg)](https://github.com/goto-one/ha-fuel-price-monitor-card/actions/workflows/validate.yml) [![HACS validation](https://github.com/goto-one/ha-fuel-price-monitor-card/actions/workflows/hacs.yml/badge.svg)](https://github.com/goto-one/ha-fuel-price-monitor-card/actions/workflows/hacs.yml)
 
 <p align="center">
   <img src="docs/screenshots/dark-mode.webp" alt="Dark theme: four E10 stations, opening status and seven-day price chart" width="46%" valign="top" />
@@ -22,6 +24,12 @@ A fast, independent dashboard card for **Home Assistant** that compares fuel pri
 - **No extra dependencies.** No Mushroom, ApexCharts, card-mod, helpers, additional API keys or external runtime libraries. Thirty embedded logo files, plus a generic icon and optional local overrides.
 - **Easy setup.** A visual editor with a numbered, collapsible station list, local sensor suggestions and live preview. YAML is optional.
 
+## Languages
+
+The card and its configuration editor support **Čeština (cs), Deutsch (de), English (en), Español (es), Français (fr), Italiano (it), Nederlands (nl), Polski (pl), Português (pt-PT wording), and Türkçe (tr)**. Choose a language under Advanced settings or let the card follow Home Assistant automatically. Regional language tags fall back to their base language; unsupported languages use English. Existing station names, custom card titles, entity IDs and fuel labels are not translated. Prices and dates use locale-aware formatting; the configured sensor unit is retained without currency conversion.
+
+New translations are welcome. The central language registry and build checks make it straightforward to add more European languages. The interface translations do not imply that a fuel-price integration is available in every country.
+
 ## Installation
 
 You need Home Assistant and at least one existing numeric fuel-price entity. This card displays data; it does not fetch fuel prices from providers itself.
@@ -33,13 +41,13 @@ You need Home Assistant and at least one existing numeric fuel-price entity. Thi
 3. Find **Fuel Price Monitor Card**, download it, and reload your dashboard.
 4. Open a dashboard, choose **Edit dashboard → Add card**, and search for **Fuel Price Monitor Card**.
 
-This method requires a published GitHub release containing `fuel-price-monitor-card.js`. Installation from the custom repository was confirmed by the maintainer for v0.1.7, with a successful HACS update to v0.1.8; the card is not claimed to be listed in the default HACS store. Menu names may vary with your HA/HACS version.
+This method requires a published GitHub release containing `fuel-price-monitor-card.js`. Installation from the custom repository was confirmed by the maintainer for v0.1.7, with successful HACS updates to v0.1.8 and v0.2.0; the card is not claimed to be listed in the default HACS store. Menu names may vary with your HA/HACS version.
 
 ### Manual installation
 
 1. Download `fuel-price-monitor-card.js` from the GitHub release (or use the built file at the repository root).
 2. Copy it into your Home Assistant `/config/www/` folder. Create `www` if needed; a first-time folder creation may require a restart.
-3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.0` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
+3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.1` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
 4. Reload the browser, then add **Fuel Price Monitor Card** to your dashboard.
 
 The single JS file contains the entire card, editor, chart, translations and logos. Do not copy separate image files unless you want custom local logos.
@@ -81,6 +89,10 @@ The card uses only existing Home Assistant entities, local entity registry sugge
 - For the unfinished day, the min/max reference lines also consider the previous day's observed extrema. This avoids a misleading early-day drop in the reference lines. The displayed min/max summary still uses observed data.
 - Hourly and daily means do not necessarily reach short-lived true peaks. The chart and summary may therefore show different extrema in aggregated history.
 
+<p align="center"><img src="docs/screenshots/max-history.webp" alt="Max price history covering nearly two years in Home Assistant" width="420" /></p>
+
+*Real v0.2.0 dashboard with Max selected, captured in December 2026. Historical screenshot, not live prices.*
+
 [History details and troubleshooting](docs/CONFIGURATION.md#history-and-recorder)
 
 ## Logos and contributions
@@ -102,6 +114,6 @@ python -m unittest discover -s tests -p "test_*.py"
 
 The build is offline and uses only the Python standard library. Tagged releases are built, checked and published with the HACS asset automatically by GitHub Actions; see the release guide. The repository includes an optional offline Chromium smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [coding style](docs/CODING_STYLE.md) for development, and [release instructions](docs/RELEASING.md) for packaging.
 
-**Validation:** the maintainer confirmed the v0.1.7 HACS installation and v0.1.8 HACS update. v0.2.0 passed 47 Node tests, 8 Python logo-registry tests and the offline Chromium regression suite with simulated HA data. A real HA test of the new ranges and the first hosted automated release are still pending.
+**Validation:** the maintainer confirmed HACS installation and updates through v0.2.0, including an automated GitHub release with the JS asset and a real dashboard displaying almost two years of Max history. v0.2.1 passed 52 Node logic tests (local Node 22), 8 Python registry tests and the offline Chromium regression suite, including all ten languages. The updated Node 24 workflows, official HACS action, live HA test of v0.2.1 and native-speaker review of the new translations remain pending. A passing HACS workflow is not an approval or a default-catalog listing.
 
 For bug reports, include the card version, Home Assistant version, browser, expected behavior, and relevant sanitized configuration. Never include API keys, access tokens or private URLs.

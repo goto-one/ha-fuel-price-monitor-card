@@ -1,24 +1,19 @@
-# Fuel Price Monitor Card v0.2.0
+# Fuel Price Monitor Card v0.2.1
 
-Longer price history and a more maintainable release process.
+European language expansion and preparation for the HACS default catalog.
 
-## Dashboard and configuration
+## What's new
 
-- New chart ranges: **24 hours, 7 days, 14 days, 30 days, 6 months, 1 year and Max**. Six months and one year represent rolling 182- and 365-day ranges. Removed the 3- and 90-day presets.
-- Max starts at the earliest available observation for the selected entity (earliest of the displayed entities in comparison mode), rather than reserving years of empty chart space.
-- Long ranges use daily statistics for older data and hourly statistics for yesterday/today, with available raw observations before/after statistics in automatic mode. Daily extrema and live sensor prices remain separate from averaged lines and visual gap filling.
-- Fixed the former 100-day limit on daily min/max reference lines. Date labels include the year on longer charts.
-- Select the default range in the visual editor. Other custom numeric defaults remain available under advanced settings. Legacy 3- and 90-day defaults migrate to 7 and 182 days respectively.
-
-## Maintenance
-
-- Automatic tagged GitHub releases: build, verify version consistency, run tests and attach the correctly named JS for HACS. No manual asset upload is needed after a successful tag workflow.
-- Build-time logo registry checks, generated logo gallery, optional local logo import and size optimization tool. Existing 30 embedded logos are unchanged.
-- Consistent LF line endings, deterministic offline build and retained readable JavaScript coding style.
-- No new runtime dependencies or external data requests by the card.
+- Five additional interface languages: Portuguese (European wording), Turkish, Czech, Dutch and Polish. The card now supports ten languages, with automatic Home Assistant language detection and manual selection in the editor.
+- Localized default card titles, opening status, history range labels and complete configuration editor. Added recognition of more localized raw opening states and diesel names. Existing user-defined labels and sensor assignments are preserved.
+- Central language registry and build-time checks for complete translations. Native-speaker corrections are welcome.
+- Modernized GitHub Actions for Node.js 24 and added a separate HACS repository validation workflow. The existing automated release process and all 30 bundled logos remain intact.
+- Updated documentation and a real Max-history screenshot.
 
 ## Installation and validation
 
-Update through HACS as usual. Your station assignments and design settings are retained. Max only shows data available from Home Assistant's Recorder; it cannot recover deleted data. Older daily aggregates may not reproduce individual intraday price changes.
+Update through HACS using the existing custom repository. No migration or additional dependencies are required. The v0.2.0 long-range history behavior is unchanged.
 
-Local validation: 47 Node logic tests, 8 Python logo registry tests and the offline Chromium regression suite. Live Home Assistant testing of the new ranges and the first hosted GitHub release workflow remain to be confirmed.
+Local validation: 52 Node tests on Node 22, 8 Python registry tests and the full offline Chromium regression suite including ten locale selections. Live HA testing, hosted validation of the updated workflows and native-speaker review of the new translations remain pending. This release prepares for a potential HACS default-catalog submission; it does not claim that the card has been accepted or listed.
+
+Third-party logo provenance and the outstanding rights checks remain documented in `LOGO-SOURCES.txt` and `docs/LOGOS.md`.

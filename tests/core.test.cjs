@@ -19,10 +19,10 @@ test('day bins handle 23-hour DST day',()=>{const a=ts('2026-03-28T23:00:00Z'),b
 test('statistics min/max are real extrema and missing fields remain null',()=>{const s=F.statsSegments([{start,end:start+3600000,mean:1.75,min:1.69,max:1.81},{start:start+7200000,end:start+10800000,mean:1.72}],start,end);assert.deepEqual(F.summarize(s),{min:1.69,max:1.81});assert.equal(s[1].min,null);assert.equal(s[1].max,null);});
 test('history request only uses HA WebSocket and supports stats fallback',async()=>{const calls=[];const h={config:{time_zone:'UTC'},callWS:async x=>{calls.push(x.type);if(x.type==='history/history_during_period')return {'sensor.jet':[]};return {'sensor.jet':[{start:end-3600000,end,mean:1.7,min:1.6,max:1.8}]};}};const res=await F.loadHistory(h,['sensor.jet'],F.normalizeConfig({history_days:2}),end);assert.deepEqual(calls,['history/history_during_period','recorder/statistics_during_period']);assert.equal(res.byEntity['sensor.jet'].source,'statistics');assert.equal(res.byEntity['sensor.jet'].min,1.6);});
 test('REST fallback on unsupported history WebSocket',async()=>{const h={callWS:async()=>{throw Error('not supported')},callApi:async(method,url)=>{assert.equal(method,'GET');assert.ok(url.startsWith('history/period/'));return [[{entity_id:'sensor.jet',state:'1.7',last_changed:new Date(start).toISOString()}]];}};const result=await F.requestRaw(h,['sensor.jet'],start,end);assert.equal(result['sensor.jet'][0].state,'1.7');});
-test('all translations cover the same five languages',()=>{assert.ok(Object.values(F.TRANSLATIONS).every(v=>['de','en','fr','es','it'].every(l=>typeof v[l]==='string'&&v[l].length)));});
+test('all translations cover the ten registered languages',()=>{const languages=Object.keys(F.LANGUAGES);assert.equal(languages.length,10);assert.ok(Object.values(F.TRANSLATIONS).every(v=>Object.keys(v).sort().join()===languages.slice().sort().join()&&languages.every(l=>typeof v[l]==='string'&&v[l].trim().length)));});
 test('chart toggles truly remove range band and min/max lines',()=>{const c=F.normalizeConfig({show_limits:false});const segments=F.rawSegments([{lu:start/1000,s:'1.75'}],start,end);const data={start,end,byEntity:{'sensor.jet':{segments,ranges:F.dailyRanges(segments,start,end,'UTC')}}};const html=F.chartMarkup(data,[{entity:'sensor.jet',name:'JET',id:'jet',unit:'€'}],'jet',c,'de','UTC','clip');assert.ok(!html.includes('stroke-dasharray="4 3"'));assert.ok(!html.includes(`stroke="${c.min_color}"`));assert.ok(!html.includes(`stroke="${c.max_color}"`));assert.ok(html.includes(`stroke="${c.line_color}"`));});
 
-test('v0.2.0 retains legacy graph migration and preserves explicit colors and layout',()=>{assert.equal(F.VERSION,'0.2.0');const c=F.normalizeConfig({show_graph_logo:false,line_color:'#123456',border_opacity:999});assert.equal(c.show_graph_logo,undefined);assert.equal(c.line_color,'#123456');assert.equal(c.border_opacity,100);assert.equal(F.DEFAULTS.highlight_color,'#00b83f');assert.equal(F.DEFAULTS.show_shadow,true);});
+test('v0.2.1 retains legacy graph migration and preserves explicit colors and layout',()=>{assert.equal(F.VERSION,'0.2.1');const c=F.normalizeConfig({show_graph_logo:false,line_color:'#123456',border_opacity:999});assert.equal(c.show_graph_logo,undefined);assert.equal(c.line_color,'#123456');assert.equal(c.border_opacity,100);assert.equal(F.DEFAULTS.highlight_color,'#00b83f');assert.equal(F.DEFAULTS.show_shadow,true);});
 test('reset appearance does not change entities, order or graph switches',()=>{const c=base();c.show_graph=false;c.show_limits=false;c.line_color='#e99553';c.sort='manual';const old=JSON.stringify(c.stations);F.resetAppearance(c);assert.equal(c.line_color,'#ff9800');assert.equal(c.highlight_color,'#00b83f');assert.equal(JSON.stringify(c.stations),old);assert.equal(c.show_graph,false);assert.equal(c.show_limits,false);assert.equal(c.sort,'manual');});
 test('automatic name uses recognized brand and keeps explicitly supplied name',()=>{const h={states:{'sensor.benzin_e10_hem':{state:'1.759',attributes:{friendly_name:'Benzin E10 Hem'}}}};const s=F.normalizeConfig({stations:[{prices:[{fuel:'E10',entity:'sensor.benzin_e10_hem'}]}]}).stations[0];assert.equal(F.stationName(s,h),'HEM');s.name='HEM Straubing Ost';assert.equal(F.stationName(s,h),'HEM Straubing Ost');});
 
@@ -109,7 +109,7 @@ test('range presets preserve arbitrary configured defaults without duplicates',(
  assert.deepEqual(F.historyOptions(999),[1,7,14,30,182,365,'max']);
 });
 test('runtime range labels are localized in all supported languages',()=>{
- const expected={de:'24 Stunden',en:'24 hours',fr:'24 heures',es:'24 horas',it:'24 ore'};
+ const expected={de:'24 Stunden',en:'24 hours',fr:'24 heures',es:'24 horas',it:'24 ore',pt:'24 horas',tr:'24 saat',cs:'24 hodin',nl:'24 uur',pl:'24 godziny'};
  for(const [language,label] of Object.entries(expected))assert.equal(F.historyLabel(1,language),label);
  assert.equal(F.historyLabel(7,'de'),'7 Tage');assert.equal(F.historyLabel(90,'en'),'90 days');
 });
@@ -285,4 +285,38 @@ test('Max comparison shares oldest available axis without backfilling another st
 	assert.equal(oData.start, iOld);
 	assert.equal(oData.byEntity['sensor.hem'].plotSegments[0].from, iNew);
 	assert.equal(oData.byEntity['sensor.hem'].partial, true);
+});
+
+// European locale regressions (v0.2.1).
+test('all registered locales can be selected explicitly and automatically',()=>{
+ for(const language of Object.keys(F.LANGUAGES)){
+  assert.equal(F.normalizeConfig({language}).language,language);
+  assert.equal(F.lang(F.normalizeConfig({language}),{language:'en'}),language);
+  assert.equal(F.lang({language:'auto'},{locale:{language:language+'-XX'}}),language);
+ }
+ assert.equal(F.lang({language:'auto'},{locale:{language:'pt-PT'}}),'pt');
+ assert.equal(F.lang({language:'auto'},{locale:{language:'pt_BR'}}),'pt');
+ assert.equal(F.lang({language:'auto'},{language:'tr-TR'}),'tr');
+ assert.equal(F.lang({language:'auto'},{language:'CS-CZ'}),'cs');
+ assert.equal(F.lang({language:'auto'},{language:'ja-JP'}),'en');
+ assert.equal(F.lang({language:'auto'},{}),'en');
+});
+test('new locale prices use native number formatting and preserve entity units',()=>{
+ for(const language of ['pt','tr','cs','nl','pl'])assert.equal(F.numberFormat(1.759,language),'1,759');
+ const c=base(),h=hass();h.states['sensor.jet'].attributes.unit_of_measurement='CZK';
+ assert.equal(F.comparePrices(c,h,'e10')[0].unit,'CZK');
+});
+test('Czech custom short range uses correct plural form',()=>{
+ assert.equal(F.historyLabel(2,'cs'),'2 dny');assert.equal(F.historyLabel(7,'cs'),'7 dní');
+});
+test('new localized opening states and explicit overrides',()=>{
+ const s=base().stations[1],h=hass();
+ for(const language of ['pt','tr','cs','nl','pl'])for(const state of ['open','closed']){
+  h.states[s.status_entity].state=F.TRANSLATIONS[state][language];assert.equal(F.statusValue(h,s),state);
+ }
+ s.open_values='custom';s.closed_values='other';h.states[s.status_entity].state='Açık';assert.equal(F.statusValue(h,s),'unknown');
+});
+test('European diesel aliases are recognized without guessing generic petrol grades',()=>{
+ for(const text of ['Gasóleo','Motorin','Motorová nafta','Olej napędowy'])assert.equal(F.inferFuel(text),'Diesel');
+ assert.equal(F.inferFuel('Benzín'),'');
 });

@@ -4,7 +4,7 @@
 // Comments:     Configuration, pricing, station metadata and local logo helpers.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const DEFAULTS = {
 	title: 'Fuel prices',
 	language: 'auto',
@@ -199,7 +199,12 @@ function historyOptions(vDefaultDays)
 function historyLabel(vDays, sLanguage)
 {
 	const sKey = ({ 1: 'last_24_hours', 182: 'half_year', 365: 'one_year', max: 'range_max' })[vDays];
-	return sKey ? t(sLanguage, sKey) : `${vDays} ${t(sLanguage, 'days')}`;
+	if (sKey)
+	{
+		return t(sLanguage, sKey);
+	}
+	const sDays = sLanguage === 'cs' && vDays >= 2 && vDays <= 4 ? t(sLanguage, 'days_few') : t(sLanguage, 'days');
+	return `${vDays} ${sDays}`;
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -213,9 +218,10 @@ const lang = (oConfig, oHass) =>
 	//+++++++++++++++++++++++
 	// Local variables
 	//+++++++++++++++++++++++
-	let sLanguage = oConfig.language === 'auto' ? (oHass?.locale?.language || oHass?.language || 'en') : oConfig.language;
+	const sLocale = oConfig.language === 'auto' ? (oHass?.locale?.language || oHass?.language || 'en') : oConfig.language;
+	const sLanguage = asText(sLocale, 'en').toLowerCase().split(/[-_]/)[0];
 
-	return ['de', 'en', 'fr', 'es', 'it'].includes(sLanguage.split('-')[0]) ? sLanguage.split('-')[0] : 'en';
+	return Object.hasOwn(LANGUAGES, sLanguage) ? sLanguage : 'en';
 };
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -282,7 +288,7 @@ function normalizeConfig(oRawConfig = {})
 		oConfig[sKey] = asText(oRawConfig[sKey], DEFAULTS[sKey]);
 	}
 	for (const [sKey, aAllowed] of Object.entries({
-		language: ['auto', 'en', 'de', 'fr', 'es', 'it'],
+		language: ['auto', ...Object.keys(LANGUAGES)],
 		sort: ['manual', 'price', 'name'],
 		fuel_display: ['single', 'all'],
 		graph_mode: ['selected', 'compare'],
@@ -433,11 +439,11 @@ function statusValue(oHass, oStation)
 	{
 		return 'unknown';
 	}
-	if (['on', 'open', 'opened', 'geoffnet', 'offen', 'true', '1', 'ouvert', 'ouverte', 'abierto', 'abierta', 'aperto', 'aperta'].includes(sStatus))
+	if (['on', 'open', 'opened', 'geoffnet', 'offen', 'true', '1', 'ouvert', 'ouverte', 'abierto', 'abierta', 'aperto', 'aperta', 'aberto', 'aberta', 'acik', 'acık', 'otevreno', 'otevreny', 'otwarte', 'otwarty', ...Object.values(TRANSLATIONS.open).map(norm)].includes(sStatus))
 	{
 		return 'open';
 	}
-	if (['off', 'closed', 'geschlossen', 'false', '0', 'ferme', 'fermee', 'cerrado', 'cerrada', 'chiuso', 'chiusa'].includes(sStatus))
+	if (['off', 'closed', 'geschlossen', 'false', '0', 'ferme', 'fermee', 'cerrado', 'cerrada', 'chiuso', 'chiusa', 'fechado', 'fechada', 'kapalı', 'kapali', 'zavreno', 'zavreny', 'zamkniete', 'zamkniety', ...Object.values(TRANSLATIONS.closed).map(norm)].includes(sStatus))
 	{
 		return 'closed';
 	}
@@ -754,7 +760,7 @@ function inferFuel(sText)
 	{
 		return 'E5';
 	}
-	if (/\b(diesel|gasoil|gazole)\b/.test(sNormalized))
+	if (/\b(diesel|gasoil|gazole|gasoleo|motorin|nafta|olej napedowy)\b/.test(sNormalized))
 	{
 		return 'Diesel';
 	}

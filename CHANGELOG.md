@@ -1,12 +1,19 @@
 # Changelog
 
+## 0.2.1 — European languages and HACS readiness
+
+- Added Portuguese (European wording), Turkish, Czech, Dutch and Polish to the existing five languages; localized the default title, full editor, status and chart labels. Added locale normalization, Czech short-range plural handling, additional localized opening states and diesel sensor-name aliases. Existing custom titles and station configurations are preserved.
+- Centralized locale metadata in `src/languages.json` and validate all 125 keys across all ten languages during the offline build. Refresh the editor if its automatic language changes.
+- Updated both GitHub workflows to Node 24-based action versions and Node.js 24 for CI; added the separate HACS repository validation workflow and submission checklist. Retained all 30 logo files and their notices.
+- Local validation: 52 Node tests (Node 22), 8 Python registry tests and the full offline Chromium regression suite, including all 10 locales. Hosted workflow runs, native-speaker review and live HA verification of v0.2.1 remain pending.
+
 ## 0.2.0 — Extended history and automated releases
 
 - Replaced the 3- and 90-day graph presets with 182 days (6 months), 365 days (1 year) and Max; retained 24 hours, 7, 14 and 30 days. Max starts at the oldest available data point across the displayed series. Saved 3-/90-day defaults migrate to 7/182 days; custom numeric defaults are still editable.
 - Daily statistics for older portions of long ranges, hourly statistics for yesterday/today, and available raw prefixes/tails in automatic mode. No arbitrary plot limit for Max, no fabricated leading data. Fixed the 100-day daily-extrema truncation and optimized calendar-day binning, including DST. Longer chart axes include years.
 - Added tag-triggered release automation with deterministic build, matching version/tag/release notes, syntax and logic checks, and automatic HACS JS asset upload. Existing releases remain intact.
 - Added deterministic logo registry validation, automatic logo gallery, and optional offline raster importer with aspect-ratio-preserving 256-pixel WebP conversion. Retained all 30 existing images. Added LF line-ending policy and translation checks.
-- Local validation: 47 Node logic tests, 8 Python registry tests and the offline Chromium regression suite. Live HA v0.2.0 and first hosted release-workflow validation are pending.
+- Local validation: 47 Node logic tests, 8 Python registry tests and the offline Chromium regression suite. The maintainer subsequently confirmed a successful hosted automated release with the JS asset, a HACS update and Max history covering nearly two years on the real dashboard.
 
 ## 0.1.8 — Source readability and coding style
 

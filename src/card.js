@@ -18,6 +18,10 @@ if (typeof module !== 'undefined' && module.exports)
 		VERSION,
 		BRANDS,
 		TRANSLATIONS,
+		LANGUAGES,
+		lang,
+		t,
+		numberFormat,
 		DEFAULTS,
 		normalizeConfig,
 		resetAppearance,
@@ -103,7 +107,7 @@ if (typeof HTMLElement !== 'undefined')
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		static getStubConfig(oHass)
 		{
-			return { title: (oHass?.language || '').startsWith('de') ? 'Kraftstoffpreise' : 'Fuel prices', stations: [] };
+			return { title: t(lang({ language: 'auto' }, oHass), 'default_title'), stations: [] };
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

@@ -4,860 +4,1499 @@
     "de": "Tankstelle und Preisentität im Karteneditor hinzufügen.",
     "fr": "Ajoutez une station et une entité de prix dans l’éditeur.",
     "es": "Añade una estación y una entidad de precio en el editor.",
-    "it": "Aggiungi una stazione e un’entità di prezzo nell’editor."
+    "it": "Aggiungi una stazione e un’entità di prezzo nell’editor.",
+    "pt": "Adicione um posto e uma entidade de preço no editor do cartão.",
+    "tr": "Kart düzenleyicisinden bir istasyon ve fiyat varlığı ekleyin.",
+    "cs": "Přidejte čerpací stanici a entitu ceny v editoru karty.",
+    "nl": "Voeg een tankstation en een prijsentiteit toe in de kaarteditor.",
+    "pl": "Dodaj stację i encję ceny w edytorze karty."
   },
   "open": {
     "en": "Open",
     "de": "Geöffnet",
     "fr": "Ouvert",
     "es": "Abierta",
-    "it": "Aperto"
+    "it": "Aperto",
+    "pt": "Aberto",
+    "tr": "Açık",
+    "cs": "Otevřeno",
+    "nl": "Open",
+    "pl": "Otwarte"
   },
   "closed": {
     "en": "Closed",
     "de": "Geschlossen",
     "fr": "Fermé",
     "es": "Cerrada",
-    "it": "Chiuso"
+    "it": "Chiuso",
+    "pt": "Fechado",
+    "tr": "Kapalı",
+    "cs": "Zavřeno",
+    "nl": "Gesloten",
+    "pl": "Zamknięte"
   },
   "status_unknown": {
     "en": "Status unknown",
     "de": "Status unbekannt",
     "fr": "État inconnu",
     "es": "Estado desconocido",
-    "it": "Stato sconosciuto"
+    "it": "Stato sconosciuto",
+    "pt": "Estado desconhecido",
+    "tr": "Durum bilinmiyor",
+    "cs": "Neznámý stav",
+    "nl": "Status onbekend",
+    "pl": "Nieznany stan"
   },
   "fuel": {
     "en": "Fuel type",
     "de": "Kraftstoffsorte",
     "fr": "Carburant",
     "es": "Combustible",
-    "it": "Carburante"
+    "it": "Carburante",
+    "pt": "Tipo de combustível",
+    "tr": "Yakıt türü",
+    "cs": "Druh paliva",
+    "nl": "Brandstofsoort",
+    "pl": "Rodzaj paliwa"
   },
   "graph": {
     "en": "Price history",
     "de": "Preisverlauf",
     "fr": "Historique des prix",
     "es": "Historial de precios",
-    "it": "Storico prezzi"
+    "it": "Storico prezzi",
+    "pt": "Histórico de preços",
+    "tr": "Fiyat geçmişi",
+    "cs": "Historie cen",
+    "nl": "Prijsgeschiedenis",
+    "pl": "Historia cen"
   },
   "minimum": {
     "en": "Minimum",
     "de": "Minimum",
     "fr": "Minimum",
     "es": "Mínimo",
-    "it": "Minimo"
+    "it": "Minimo",
+    "pt": "Mínimo",
+    "tr": "Minimum",
+    "cs": "Minimum",
+    "nl": "Minimum",
+    "pl": "Minimum"
   },
   "maximum": {
     "en": "Maximum",
     "de": "Maximum",
     "fr": "Maximum",
     "es": "Máximo",
-    "it": "Massimo"
+    "it": "Massimo",
+    "pt": "Máximo",
+    "tr": "Maksimum",
+    "cs": "Maximum",
+    "nl": "Maximum",
+    "pl": "Maksimum"
   },
   "current": {
     "en": "Current",
     "de": "Aktuell",
     "fr": "Actuel",
     "es": "Actual",
-    "it": "Attuale"
+    "it": "Attuale",
+    "pt": "Atual",
+    "tr": "Güncel",
+    "cs": "Aktuální",
+    "nl": "Actueel",
+    "pl": "Aktualna"
   },
   "day": {
     "en": "day",
     "de": "Tag",
     "fr": "jour",
     "es": "día",
-    "it": "giorno"
+    "it": "giorno",
+    "pt": "dia",
+    "tr": "gün",
+    "cs": "den",
+    "nl": "dag",
+    "pl": "dzień"
   },
   "days": {
     "en": "days",
     "de": "Tage",
     "fr": "jours",
     "es": "días",
-    "it": "giorni"
+    "it": "giorni",
+    "pt": "dias",
+    "tr": "gün",
+    "cs": "dní",
+    "nl": "dagen",
+    "pl": "dni"
   },
   "loading": {
     "en": "Loading price history…",
     "de": "Preisverlauf wird geladen…",
     "fr": "Chargement de l’historique…",
     "es": "Cargando historial…",
-    "it": "Caricamento dello storico…"
+    "it": "Caricamento dello storico…",
+    "pt": "A carregar o histórico de preços…",
+    "tr": "Fiyat geçmişi yükleniyor…",
+    "cs": "Načítání historie cen…",
+    "nl": "Prijsgeschiedenis laden…",
+    "pl": "Wczytywanie historii cen…"
   },
   "no_history": {
     "en": "No recorded price history available.",
     "de": "Keine aufgezeichneten Preisdaten verfügbar.",
     "fr": "Aucun historique de prix enregistré.",
     "es": "No hay historial de precios registrado.",
-    "it": "Nessuno storico prezzi registrato."
+    "it": "Nessuno storico prezzi registrato.",
+    "pt": "Não há histórico de preços registado.",
+    "tr": "Kayıtlı fiyat geçmişi bulunamadı.",
+    "cs": "Není k dispozici žádná zaznamenaná historie cen.",
+    "nl": "Geen geregistreerde prijsgeschiedenis beschikbaar.",
+    "pl": "Brak zapisanej historii cen."
   },
   "history_error": {
     "en": "Unable to load Home Assistant history.",
     "de": "Home-Assistant-Historie konnte nicht geladen werden.",
     "fr": "Impossible de charger l’historique Home Assistant.",
     "es": "No se pudo cargar el historial de Home Assistant.",
-    "it": "Impossibile caricare lo storico di Home Assistant."
+    "it": "Impossibile caricare lo storico di Home Assistant.",
+    "pt": "Não foi possível carregar o histórico do Home Assistant.",
+    "tr": "Home Assistant geçmişi yüklenemedi.",
+    "cs": "Historii Home Assistant se nepodařilo načíst.",
+    "nl": "De geschiedenis van Home Assistant kon niet worden geladen.",
+    "pl": "Nie udało się wczytać historii Home Assistant."
   },
   "stats_note": {
     "en": "Hourly recorder averages; min/max from recorder statistics",
     "de": "Stündliche Recorder-Mittelwerte; Min/Max aus Statistik",
     "fr": "Moyennes horaires du Recorder ; min/max des statistiques",
     "es": "Medias horarias de Recorder; mín./máx. de estadísticas",
-    "it": "Medie orarie del Recorder; min/max dalle statistiche"
+    "it": "Medie orarie del Recorder; min/max dalle statistiche",
+    "pt": "Médias horárias do Recorder; mínimos/máximos das estatísticas",
+    "tr": "Recorder saatlik ortalamaları; min./maks. istatistiklerden",
+    "cs": "Hodinové průměry Recorderu; minima/maxima ze statistik",
+    "nl": "Uurgemiddelden van Recorder; min/max uit statistieken",
+    "pl": "Średnie godzinowe Recorder; min./maks. ze statystyk"
   },
   "partial_note": {
     "en": "History covers only part of the selected period",
     "de": "Historie deckt nur einen Teil des Zeitraums ab",
     "fr": "Historique partiel sur la période choisie",
     "es": "Historial parcial del período elegido",
-    "it": "Storico parziale nel periodo selezionato"
+    "it": "Storico parziale nel periodo selezionato",
+    "pt": "O histórico cobre apenas parte do período selecionado",
+    "tr": "Geçmiş, seçilen dönemin yalnızca bir bölümünü kapsıyor",
+    "cs": "Historie pokrývá jen část vybraného období",
+    "nl": "De geschiedenis beslaat slechts een deel van de gekozen periode",
+    "pl": "Historia obejmuje tylko część wybranego okresu"
   },
   "some_missing": {
     "en": "Some stations have no history",
     "de": "Für einige Tankstellen fehlt die Historie",
     "fr": "Historique absent pour certaines stations",
     "es": "Algunas estaciones no tienen historial",
-    "it": "Storico assente per alcune stazioni"
+    "it": "Storico assente per alcune stazioni",
+    "pt": "Alguns postos não têm histórico",
+    "tr": "Bazı istasyonların geçmişi yok",
+    "cs": "U některých stanic chybí historie",
+    "nl": "Van sommige stations ontbreekt de geschiedenis",
+    "pl": "Brak historii niektórych stacji"
   },
   "editor_intro": {
     "en": "Select existing Home Assistant entities. No external service or additional custom card is needed.",
     "de": "Vorhandene Home-Assistant-Entitäten auswählen. Keine externen Dienste oder zusätzlichen Custom Cards nötig.",
     "fr": "Sélectionnez des entités Home Assistant existantes. Aucun service externe ni carte supplémentaire.",
     "es": "Selecciona entidades existentes de Home Assistant. Sin servicios externos ni otras tarjetas.",
-    "it": "Seleziona entità Home Assistant esistenti. Nessun servizio esterno o scheda aggiuntiva."
+    "it": "Seleziona entità Home Assistant esistenti. Nessun servizio esterno o scheda aggiuntiva.",
+    "pt": "Selecione entidades existentes do Home Assistant. Não são necessários serviços externos nem cartões adicionais.",
+    "tr": "Mevcut Home Assistant varlıklarını seçin. Harici hizmet veya ek özel kart gerekmez.",
+    "cs": "Vyberte existující entity Home Assistant. Externí služby ani další vlastní karty nejsou potřeba.",
+    "nl": "Selecteer bestaande Home Assistant-entiteiten. Geen externe dienst of extra aangepaste kaart nodig.",
+    "pl": "Wybierz istniejące encje Home Assistant. Nie potrzeba zewnętrznych usług ani dodatkowych kart."
   },
   "title": {
     "en": "Card title",
     "de": "Kartentitel",
     "fr": "Titre de la carte",
     "es": "Título de la tarjeta",
-    "it": "Titolo scheda"
+    "it": "Titolo scheda",
+    "pt": "Título do cartão",
+    "tr": "Kart başlığı",
+    "cs": "Název karty",
+    "nl": "Kaarttitel",
+    "pl": "Tytuł karty"
   },
   "language": {
     "en": "Language",
     "de": "Sprache",
     "fr": "Langue",
     "es": "Idioma",
-    "it": "Lingua"
+    "it": "Lingua",
+    "pt": "Idioma",
+    "tr": "Dil",
+    "cs": "Jazyk",
+    "nl": "Taal",
+    "pl": "Język"
   },
   "auto": {
     "en": "Automatic",
     "de": "Automatisch",
     "fr": "Automatique",
     "es": "Automático",
-    "it": "Automatico"
+    "it": "Automatico",
+    "pt": "Automático",
+    "tr": "Otomatik",
+    "cs": "Automaticky",
+    "nl": "Automatisch",
+    "pl": "Automatycznie"
   },
   "stations": {
     "en": "Stations",
     "de": "Tankstellen",
     "fr": "Stations",
     "es": "Estaciones",
-    "it": "Stazioni"
+    "it": "Stazioni",
+    "pt": "Postos de abastecimento",
+    "tr": "İstasyonlar",
+    "cs": "Čerpací stanice",
+    "nl": "Tankstations",
+    "pl": "Stacje paliw"
   },
   "station_help": {
     "en": "Add stations in the desired order. Assign any existing price entities and optionally a status entity.",
     "de": "Tankstellen in gewünschter Reihenfolge hinzufügen. Beliebige Preissensoren und optional einen Status zuordnen.",
     "fr": "Ajoutez les stations dans l’ordre souhaité et associez les entités de prix et éventuellement d’état.",
     "es": "Añade estaciones en el orden deseado y asigna entidades de precio y estado opcional.",
-    "it": "Aggiungi stazioni nell’ordine desiderato e assegna entità prezzo e stato facoltativo."
+    "it": "Aggiungi stazioni nell’ordine desiderato e assegna entità prezzo e stato facoltativo.",
+    "pt": "Adicione postos na ordem pretendida. Associe entidades de preço e, opcionalmente, de estado.",
+    "tr": "İstasyonları istediğiniz sırayla ekleyin. Fiyat varlıklarını ve isteğe bağlı durum varlığını atayın.",
+    "cs": "Přidejte stanice v požadovaném pořadí. Přiřaďte entity cen a volitelně entitu stavu.",
+    "nl": "Voeg stations toe in de gewenste volgorde. Koppel prijsentiteiten en eventueel een statusentiteit.",
+    "pl": "Dodaj stacje w wybranej kolejności. Przypisz encje cen i opcjonalnie encję stanu."
   },
   "name": {
     "en": "Station name",
     "de": "Tankstellenname",
     "fr": "Nom de la station",
     "es": "Nombre de estación",
-    "it": "Nome stazione"
+    "it": "Nome stazione",
+    "pt": "Nome do posto",
+    "tr": "İstasyon adı",
+    "cs": "Název stanice",
+    "nl": "Naam tankstation",
+    "pl": "Nazwa stacji"
   },
   "brand": {
     "en": "Brand logo",
     "de": "Markenlogo",
     "fr": "Logo de marque",
     "es": "Logotipo de marca",
-    "it": "Logo del marchio"
+    "it": "Logo del marchio",
+    "pt": "Logótipo da marca",
+    "tr": "Marka logosu",
+    "cs": "Logo značky",
+    "nl": "Merklogo",
+    "pl": "Logo marki"
   },
   "generic": {
     "en": "Generic fuel icon",
     "de": "Generisches Tankstellensymbol",
     "fr": "Icône de carburant générique",
     "es": "Icono de combustible genérico",
-    "it": "Icona carburante generica"
+    "it": "Icona carburante generica",
+    "pt": "Ícone genérico de combustível",
+    "tr": "Genel yakıt simgesi",
+    "cs": "Obecná ikona paliva",
+    "nl": "Algemeen brandstofpictogram",
+    "pl": "Ogólna ikona paliwa"
   },
   "logo": {
     "en": "Custom local logo (optional)",
     "de": "Eigenes lokales Logo (optional)",
     "fr": "Logo local personnalisé (facultatif)",
     "es": "Logotipo local personalizado (opcional)",
-    "it": "Logo locale personalizzato (facoltativo)"
+    "it": "Logo locale personalizzato (facoltativo)",
+    "pt": "Logótipo local personalizado (opcional)",
+    "tr": "Özel yerel logo (isteğe bağlı)",
+    "cs": "Vlastní místní logo (volitelné)",
+    "nl": "Eigen lokaal logo (optioneel)",
+    "pl": "Własne lokalne logo (opcjonalnie)"
   },
   "local_only": {
     "en": "Only local image paths, e.g. /local/logos/station.webp. External URLs are ignored.",
     "de": "Nur lokale Bildpfade, z. B. /local/logos/station.webp. Externe URLs werden ignoriert.",
     "fr": "Chemins d’images locaux uniquement. Les URL externes sont ignorées.",
     "es": "Solo rutas de imágenes locales. Las URL externas se ignoran.",
-    "it": "Solo percorsi di immagini locali. Gli URL esterni vengono ignorati."
+    "it": "Solo percorsi di immagini locali. Gli URL esterni vengono ignorati.",
+    "pt": "Apenas caminhos de imagens locais, por exemplo /local/logos/station.webp. Os URLs externos são ignorados.",
+    "tr": "Yalnızca yerel görsel yolları, ör. /local/logos/station.webp. Harici URL'ler yok sayılır.",
+    "cs": "Pouze místní cesty k obrázkům, např. /local/logos/station.webp. Externí URL jsou ignorovány.",
+    "nl": "Alleen lokale afbeeldingspaden, bijv. /local/logos/station.webp. Externe URL's worden genegeerd.",
+    "pl": "Tylko lokalne ścieżki obrazów, np. /local/logos/station.webp. Zewnętrzne adresy URL są ignorowane."
   },
   "local_only_short": {
     "en": "Local data only",
     "de": "Nur lokale Daten",
     "fr": "Données locales uniquement",
     "es": "Solo datos locales",
-    "it": "Solo dati locali"
+    "it": "Solo dati locali",
+    "pt": "Apenas dados locais",
+    "tr": "Yalnızca yerel veriler",
+    "cs": "Pouze místní data",
+    "nl": "Alleen lokale gegevens",
+    "pl": "Tylko dane lokalne"
   },
   "prices": {
     "en": "Fuel price entities",
     "de": "Kraftstoffpreisentitäten",
     "fr": "Entités de prix",
     "es": "Entidades de precios",
-    "it": "Entità prezzi"
+    "it": "Entità prezzi",
+    "pt": "Entidades de preços de combustível",
+    "tr": "Yakıt fiyatı varlıkları",
+    "cs": "Entity cen paliv",
+    "nl": "Brandstofprijsentiteiten",
+    "pl": "Encje cen paliw"
   },
   "price_entity": {
     "en": "Price entity",
     "de": "Preisentität",
     "fr": "Entité de prix",
     "es": "Entidad de precio",
-    "it": "Entità prezzo"
+    "it": "Entità prezzo",
+    "pt": "Entidade de preço",
+    "tr": "Fiyat varlığı",
+    "cs": "Entita ceny",
+    "nl": "Prijsentiteit",
+    "pl": "Encja ceny"
   },
   "entity_placeholder": {
     "en": "Select entity ID",
     "de": "Entität auswählen",
     "fr": "Sélectionner une entité",
     "es": "Seleccionar entidad",
-    "it": "Seleziona entità"
+    "it": "Seleziona entità",
+    "pt": "Selecione o ID da entidade",
+    "tr": "Varlık kimliğini seçin",
+    "cs": "Vyberte ID entity",
+    "nl": "Selecteer entiteits-ID",
+    "pl": "Wybierz identyfikator encji"
   },
   "add_fuel": {
     "en": "Add fuel type",
     "de": "Kraftstoffsorte hinzufügen",
     "fr": "Ajouter un carburant",
     "es": "Añadir combustible",
-    "it": "Aggiungi carburante"
+    "it": "Aggiungi carburante",
+    "pt": "Adicionar tipo de combustível",
+    "tr": "Yakıt türü ekle",
+    "cs": "Přidat druh paliva",
+    "nl": "Brandstofsoort toevoegen",
+    "pl": "Dodaj rodzaj paliwa"
   },
   "status_entity": {
     "en": "Status entity (optional)",
     "de": "Statusentität (optional)",
     "fr": "Entité d’état (facultatif)",
     "es": "Entidad de estado (opcional)",
-    "it": "Entità stato (facoltativo)"
+    "it": "Entità stato (facoltativo)",
+    "pt": "Entidade de estado (opcional)",
+    "tr": "Durum varlığı (isteğe bağlı)",
+    "cs": "Entita stavu (volitelná)",
+    "nl": "Statusentiteit (optioneel)",
+    "pl": "Encja stanu (opcjonalnie)"
   },
   "open_values": {
     "en": "Custom open states",
     "de": "Eigene Zustände für geöffnet",
     "fr": "États ouverts personnalisés",
     "es": "Estados de apertura propios",
-    "it": "Stati aperti personalizzati"
+    "it": "Stati aperti personalizzati",
+    "pt": "Estados personalizados de aberto",
+    "tr": "Özel açık durumları",
+    "cs": "Vlastní stavy otevřeno",
+    "nl": "Aangepaste waarden voor open",
+    "pl": "Własne wartości stanu otwarcia"
   },
   "closed_values": {
     "en": "Custom closed states",
     "de": "Eigene Zustände für geschlossen",
     "fr": "États fermés personnalisés",
     "es": "Estados de cierre propios",
-    "it": "Stati chiusi personalizzati"
+    "it": "Stati chiusi personalizzati",
+    "pt": "Estados personalizados de fechado",
+    "tr": "Özel kapalı durumları",
+    "cs": "Vlastní stavy zavřeno",
+    "nl": "Aangepaste waarden voor gesloten",
+    "pl": "Własne wartości stanu zamknięcia"
   },
   "status_help": {
     "en": "Leave both state lists empty for automatic recognition, or enter comma-separated raw HA state values for both.",
     "de": "Beide Felder leer lassen für automatische Erkennung, sonst rohe HA-Zustände für beide Fälle kommagetrennt eintragen.",
     "fr": "Laissez les deux listes vides pour la détection automatique ou saisissez les états HA bruts séparés par des virgules.",
     "es": "Deja ambas listas vacías para detección automática o introduce estados HA separados por comas.",
-    "it": "Lascia vuoti entrambi i campi per il rilevamento automatico o inserisci gli stati HA separati da virgole."
+    "it": "Lascia vuoti entrambi i campi per il rilevamento automatico o inserisci gli stati HA separati da virgole.",
+    "pt": "Deixe ambas as listas vazias para deteção automática ou introduza os estados brutos do HA separados por vírgulas.",
+    "tr": "Otomatik algılama için iki listeyi de boş bırakın veya her ikisine virgülle ayrılmış ham HA durum değerlerini girin.",
+    "cs": "Pro automatické rozpoznání ponechte oba seznamy prázdné nebo zadejte skutečné hodnoty stavů HA oddělené čárkami.",
+    "nl": "Laat beide lijsten leeg voor automatische herkenning of voer voor beide de ruwe HA-statuswaarden in, gescheiden door komma's.",
+    "pl": "Pozostaw obie listy puste, aby rozpoznawać stany automatycznie, lub wpisz surowe wartości stanów HA oddzielone przecinkami."
   },
   "detect": {
     "en": "Find related entities on the same device",
     "de": "Zugehörige Entitäten am selben Gerät suchen",
     "fr": "Rechercher les entités du même appareil",
     "es": "Buscar entidades del mismo dispositivo",
-    "it": "Cerca entità dello stesso dispositivo"
+    "it": "Cerca entità dello stesso dispositivo",
+    "pt": "Encontrar entidades relacionadas no mesmo dispositivo",
+    "tr": "Aynı cihazdaki ilgili varlıkları bul",
+    "cs": "Najít související entity stejného zařízení",
+    "nl": "Gerelateerde entiteiten op hetzelfde apparaat zoeken",
+    "pl": "Znajdź powiązane encje tego samego urządzenia"
   },
   "select_first": {
     "en": "Select a price entity first.",
     "de": "Zuerst eine Preisentität auswählen.",
     "fr": "Sélectionnez d’abord une entité de prix.",
     "es": "Selecciona primero una entidad de precio.",
-    "it": "Seleziona prima un’entità prezzo."
+    "it": "Seleziona prima un’entità prezzo.",
+    "pt": "Selecione primeiro uma entidade de preço.",
+    "tr": "Önce bir fiyat varlığı seçin.",
+    "cs": "Nejprve vyberte entitu ceny.",
+    "nl": "Selecteer eerst een prijsentiteit.",
+    "pl": "Najpierw wybierz encję ceny."
   },
   "detecting": {
     "en": "Finding related entities…",
     "de": "Suche zugehörige Entitäten…",
     "fr": "Recherche des entités associées…",
     "es": "Buscando entidades relacionadas…",
-    "it": "Ricerca delle entità associate…"
+    "it": "Ricerca delle entità associate…",
+    "pt": "A procurar entidades relacionadas…",
+    "tr": "İlgili varlıklar aranıyor…",
+    "cs": "Hledání souvisejících entit…",
+    "nl": "Gerelateerde entiteiten zoeken…",
+    "pl": "Wyszukiwanie powiązanych encji…"
   },
   "detected": {
     "en": "Suggestions added where possible. Please check the assignments.",
     "de": "Vorschläge soweit möglich ergänzt. Bitte Zuordnung prüfen.",
     "fr": "Suggestions ajoutées si possible. Vérifiez les associations.",
     "es": "Sugerencias añadidas si fue posible. Comprueba las asignaciones.",
-    "it": "Suggerimenti aggiunti se possibile. Controlla le associazioni."
+    "it": "Suggerimenti aggiunti se possibile. Controlla le associazioni.",
+    "pt": "Foram adicionadas sugestões quando possível. Verifique as associações.",
+    "tr": "Mümkün olan öneriler eklendi. Lütfen atamaları kontrol edin.",
+    "cs": "Dostupné návrhy byly přidány. Zkontrolujte přiřazení.",
+    "nl": "Waar mogelijk zijn suggesties toegevoegd. Controleer de koppelingen.",
+    "pl": "Dodano dostępne sugestie. Sprawdź przypisania."
   },
   "nothing_detected": {
     "en": "No additional matching sensors found. You can select them manually.",
     "de": "Keine weiteren passenden Sensoren gefunden. Du kannst sie manuell auswählen.",
     "fr": "Aucun autre capteur correspondant trouvé. Vous pouvez les sélectionner manuellement.",
     "es": "No se encontraron más sensores coincidentes. Puedes seleccionarlos manualmente.",
-    "it": "Nessun altro sensore corrispondente trovato. Puoi selezionarli manualmente."
+    "it": "Nessun altro sensore corrispondente trovato. Puoi selezionarli manualmente.",
+    "pt": "Não foram encontrados outros sensores correspondentes. Pode selecioná-los manualmente.",
+    "tr": "Eşleşen ek sensör bulunamadı. Bunları elle seçebilirsiniz.",
+    "cs": "Nebyly nalezeny další odpovídající senzory. Můžete je vybrat ručně.",
+    "nl": "Geen aanvullende passende sensoren gevonden. Je kunt ze handmatig selecteren.",
+    "pl": "Nie znaleziono dodatkowych pasujących czujników. Możesz wybrać je ręcznie."
   },
   "add_station": {
     "en": "Add station",
     "de": "Tankstelle hinzufügen",
     "fr": "Ajouter une station",
     "es": "Añadir estación",
-    "it": "Aggiungi stazione"
+    "it": "Aggiungi stazione",
+    "pt": "Adicionar posto",
+    "tr": "İstasyon ekle",
+    "cs": "Přidat stanici",
+    "nl": "Tankstation toevoegen",
+    "pl": "Dodaj stację"
   },
   "remove": {
     "en": "Remove",
     "de": "Entfernen",
     "fr": "Supprimer",
     "es": "Eliminar",
-    "it": "Rimuovi"
+    "it": "Rimuovi",
+    "pt": "Remover",
+    "tr": "Kaldır",
+    "cs": "Odebrat",
+    "nl": "Verwijderen",
+    "pl": "Usuń"
   },
   "up": {
     "en": "Move up",
     "de": "Nach oben verschieben",
     "fr": "Monter",
     "es": "Subir",
-    "it": "Sposta su"
+    "it": "Sposta su",
+    "pt": "Mover para cima",
+    "tr": "Yukarı taşı",
+    "cs": "Posunout nahoru",
+    "nl": "Omhoog verplaatsen",
+    "pl": "Przenieś w górę"
   },
   "down": {
     "en": "Move down",
     "de": "Nach unten verschieben",
     "fr": "Descendre",
     "es": "Bajar",
-    "it": "Sposta giù"
+    "it": "Sposta giù",
+    "pt": "Mover para baixo",
+    "tr": "Aşağı taşı",
+    "cs": "Posunout dolů",
+    "nl": "Omlaag verplaatsen",
+    "pl": "Przenieś w dół"
   },
   "display": {
     "en": "Price display",
     "de": "Preisanzeige",
     "fr": "Affichage des prix",
     "es": "Visualización de precios",
-    "it": "Visualizzazione prezzi"
+    "it": "Visualizzazione prezzi",
+    "pt": "Apresentação dos preços",
+    "tr": "Fiyat gösterimi",
+    "cs": "Zobrazení cen",
+    "nl": "Prijsweergave",
+    "pl": "Wyświetlanie cen"
   },
   "columns": {
     "en": "Columns",
     "de": "Spalten",
     "fr": "Colonnes",
     "es": "Columnas",
-    "it": "Colonne"
+    "it": "Colonne",
+    "pt": "Colunas",
+    "tr": "Sütunlar",
+    "cs": "Sloupce",
+    "nl": "Kolommen",
+    "pl": "Kolumny"
   },
   "sort": {
     "en": "Station order",
     "de": "Tankstellenreihenfolge",
     "fr": "Ordre des stations",
     "es": "Orden de estaciones",
-    "it": "Ordine stazioni"
+    "it": "Ordine stazioni",
+    "pt": "Ordem dos postos",
+    "tr": "İstasyon sırası",
+    "cs": "Pořadí stanic",
+    "nl": "Volgorde tankstations",
+    "pl": "Kolejność stacji"
   },
   "manual": {
     "en": "Manual",
     "de": "Manuell",
     "fr": "Manuel",
     "es": "Manual",
-    "it": "Manuale"
+    "it": "Manuale",
+    "pt": "Manual",
+    "tr": "Elle",
+    "cs": "Ručně",
+    "nl": "Handmatig",
+    "pl": "Ręcznie"
   },
   "price": {
     "en": "By price",
     "de": "Nach Preis",
     "fr": "Par prix",
     "es": "Por precio",
-    "it": "Per prezzo"
+    "it": "Per prezzo",
+    "pt": "Por preço",
+    "tr": "Fiyata göre",
+    "cs": "Podle ceny",
+    "nl": "Op prijs",
+    "pl": "Według ceny"
   },
   "name_sort": {
     "en": "Alphabetical",
     "de": "Alphabetisch",
     "fr": "Alphabétique",
     "es": "Alfabético",
-    "it": "Alfabetico"
+    "it": "Alfabetico",
+    "pt": "Alfabética",
+    "tr": "Alfabetik",
+    "cs": "Abecedně",
+    "nl": "Alfabetisch",
+    "pl": "Alfabetycznie"
   },
   "fuel_display": {
     "en": "Fuel display mode",
     "de": "Kraftstoff-Darstellung",
     "fr": "Affichage des carburants",
     "es": "Modo de combustible",
-    "it": "Visualizzazione carburante"
+    "it": "Visualizzazione carburante",
+    "pt": "Modo de apresentação de combustíveis",
+    "tr": "Yakıt gösterim modu",
+    "cs": "Režim zobrazení paliv",
+    "nl": "Brandstofweergave",
+    "pl": "Tryb wyświetlania paliw"
   },
   "single": {
     "en": "One fuel at a time",
     "de": "Eine Sorte mit Auswahl",
     "fr": "Un carburant à la fois",
     "es": "Un combustible a la vez",
-    "it": "Un carburante alla volta"
+    "it": "Un carburante alla volta",
+    "pt": "Um combustível de cada vez",
+    "tr": "Tek seferde bir yakıt",
+    "cs": "Vždy jeden druh paliva",
+    "nl": "Eén brandstof tegelijk",
+    "pl": "Jeden rodzaj paliwa naraz"
   },
   "all": {
     "en": "All configured fuel types",
     "de": "Alle konfigurierten Sorten",
     "fr": "Tous les carburants configurés",
     "es": "Todos los combustibles configurados",
-    "it": "Tutti i carburanti configurati"
+    "it": "Tutti i carburanti configurati",
+    "pt": "Todos os tipos configurados",
+    "tr": "Yapılandırılan tüm yakıt türleri",
+    "cs": "Všechny nastavené druhy paliv",
+    "nl": "Alle ingestelde brandstofsoorten",
+    "pl": "Wszystkie skonfigurowane rodzaje paliwa"
   },
   "default_fuel": {
     "en": "Initial fuel type",
     "de": "Kraftstoff beim Start",
     "fr": "Carburant initial",
     "es": "Combustible inicial",
-    "it": "Carburante iniziale"
+    "it": "Carburante iniziale",
+    "pt": "Combustível inicial",
+    "tr": "Başlangıç yakıt türü",
+    "cs": "Výchozí druh paliva",
+    "nl": "Standaardbrandstof",
+    "pl": "Początkowy rodzaj paliwa"
   },
   "decimals": {
     "en": "Decimal places",
     "de": "Nachkommastellen",
     "fr": "Décimales",
     "es": "Decimales",
-    "it": "Decimali"
+    "it": "Decimali",
+    "pt": "Casas decimais",
+    "tr": "Ondalık basamaklar",
+    "cs": "Desetinná místa",
+    "nl": "Decimalen",
+    "pl": "Miejsca dziesiętne"
   },
   "default_unit": {
     "en": "Fallback price unit",
     "de": "Ersatz-Preiseinheit",
     "fr": "Unité de prix par défaut",
     "es": "Unidad de precio predeterminada",
-    "it": "Unità di prezzo predefinita"
+    "it": "Unità di prezzo predefinita",
+    "pt": "Unidade de preço alternativa",
+    "tr": "Yedek fiyat birimi",
+    "cs": "Náhradní jednotka ceny",
+    "nl": "Reserve-prijseenheid",
+    "pl": "Zapasowa jednostka ceny"
   },
   "show_logos": {
     "en": "Show logos",
     "de": "Logos anzeigen",
     "fr": "Afficher les logos",
     "es": "Mostrar logotipos",
-    "it": "Mostra loghi"
+    "it": "Mostra loghi",
+    "pt": "Mostrar logótipos",
+    "tr": "Logoları göster",
+    "cs": "Zobrazit loga",
+    "nl": "Logo's tonen",
+    "pl": "Pokaż logo"
   },
   "logo_size": {
     "en": "Logo size (px)",
     "de": "Logogröße (px)",
     "fr": "Taille des logos (px)",
     "es": "Tamaño del logotipo (px)",
-    "it": "Dimensione logo (px)"
+    "it": "Dimensione logo (px)",
+    "pt": "Tamanho do logótipo (px)",
+    "tr": "Logo boyutu (px)",
+    "cs": "Velikost loga (px)",
+    "nl": "Logogrootte (px)",
+    "pl": "Rozmiar logo (px)"
   },
   "show_status": {
     "en": "Show opening status",
     "de": "Öffnungsstatus anzeigen",
     "fr": "Afficher l’état d’ouverture",
     "es": "Mostrar estado de apertura",
-    "it": "Mostra stato di apertura"
+    "it": "Mostra stato di apertura",
+    "pt": "Mostrar estado de abertura",
+    "tr": "Açılış durumunu göster",
+    "cs": "Zobrazit stav otevření",
+    "nl": "Openingsstatus tonen",
+    "pl": "Pokaż stan otwarcia"
   },
   "dim_closed": {
     "en": "Dim closed stations",
     "de": "Geschlossene Tankstellen ausgrauen",
     "fr": "Atténuer les stations fermées",
     "es": "Atenuar estaciones cerradas",
-    "it": "Attenua stazioni chiuse"
+    "it": "Attenua stazioni chiuse",
+    "pt": "Atenuar postos fechados",
+    "tr": "Kapalı istasyonları soluk göster",
+    "cs": "Ztlumit zavřené stanice",
+    "nl": "Gesloten stations dimmen",
+    "pl": "Przygaś zamknięte stacje"
   },
   "exclude_closed": {
     "en": "Exclude closed stations from best price",
     "de": "Geschlossene vom Bestpreis ausschließen",
     "fr": "Exclure les stations fermées du meilleur prix",
     "es": "Excluir estaciones cerradas del mejor precio",
-    "it": "Escludi stazioni chiuse dal miglior prezzo"
+    "it": "Escludi stazioni chiuse dal miglior prezzo",
+    "pt": "Excluir postos fechados do melhor preço",
+    "tr": "Kapalı istasyonları en iyi fiyat karşılaştırmasına alma",
+    "cs": "Vyloučit zavřené stanice z porovnání nejnižší ceny",
+    "nl": "Gesloten stations uitsluiten van laagste prijs",
+    "pl": "Wyklucz zamknięte stacje z porównania najniższej ceny"
   },
   "show_difference": {
     "en": "Show price difference",
     "de": "Preisdifferenz anzeigen",
     "fr": "Afficher l’écart de prix",
     "es": "Mostrar diferencia de precio",
-    "it": "Mostra differenza prezzo"
+    "it": "Mostra differenza prezzo",
+    "pt": "Mostrar diferença de preço",
+    "tr": "Fiyat farkını göster",
+    "cs": "Zobrazit cenový rozdíl",
+    "nl": "Prijsverschil tonen",
+    "pl": "Pokaż różnicę cen"
   },
   "highlight": {
     "en": "Highlight cheapest price",
     "de": "Günstigsten Preis umrahmen",
     "fr": "Mettre en évidence le meilleur prix",
     "es": "Resaltar el precio más bajo",
-    "it": "Evidenzia il prezzo più basso"
+    "it": "Evidenzia il prezzo più basso",
+    "pt": "Destacar o preço mais baixo",
+    "tr": "En düşük fiyatı vurgula",
+    "cs": "Zvýraznit nejnižší cenu",
+    "nl": "Laagste prijs markeren",
+    "pl": "Wyróżnij najniższą cenę"
   },
   "highlight_color": {
     "en": "Best price border color",
     "de": "Bestpreis-Rahmenfarbe",
     "fr": "Couleur du cadre meilleur prix",
     "es": "Color del borde del mejor precio",
-    "it": "Colore bordo miglior prezzo"
+    "it": "Colore bordo miglior prezzo",
+    "pt": "Cor do contorno do melhor preço",
+    "tr": "En iyi fiyat çerçeve rengi",
+    "cs": "Barva rámečku nejnižší ceny",
+    "nl": "Randkleur laagste prijs",
+    "pl": "Kolor obramowania najniższej ceny"
   },
   "highlight_width": {
     "en": "Best price border width (px)",
     "de": "Bestpreis-Rahmenstärke (px)",
     "fr": "Épaisseur du cadre (px)",
     "es": "Grosor del borde (px)",
-    "it": "Spessore bordo (px)"
+    "it": "Spessore bordo (px)",
+    "pt": "Espessura do contorno do melhor preço (px)",
+    "tr": "En iyi fiyat çerçeve kalınlığı (px)",
+    "cs": "Tloušťka rámečku nejnižší ceny (px)",
+    "nl": "Randdikte laagste prijs (px)",
+    "pl": "Grubość obramowania najniższej ceny (px)"
   },
   "show_graph": {
     "en": "Show price chart",
     "de": "Preisgraph anzeigen",
     "fr": "Afficher le graphique",
     "es": "Mostrar gráfico",
-    "it": "Mostra grafico"
+    "it": "Mostra grafico",
+    "pt": "Mostrar gráfico de preços",
+    "tr": "Fiyat grafiğini göster",
+    "cs": "Zobrazit graf cen",
+    "nl": "Prijsgrafiek tonen",
+    "pl": "Pokaż wykres cen"
   },
   "graph_mode": {
     "en": "Chart mode",
     "de": "Graph-Modus",
     "fr": "Mode du graphique",
     "es": "Modo del gráfico",
-    "it": "Modalità grafico"
+    "it": "Modalità grafico",
+    "pt": "Modo do gráfico",
+    "tr": "Grafik modu",
+    "cs": "Režim grafu",
+    "nl": "Grafiekmodus",
+    "pl": "Tryb wykresu"
   },
   "selected": {
     "en": "Selected station",
     "de": "Ausgewählte Tankstelle",
     "fr": "Station sélectionnée",
     "es": "Estación seleccionada",
-    "it": "Stazione selezionata"
+    "it": "Stazione selezionata",
+    "pt": "Posto selecionado",
+    "tr": "Seçilen istasyon",
+    "cs": "Vybraná stanice",
+    "nl": "Geselecteerd station",
+    "pl": "Wybrana stacja"
   },
   "compare": {
     "en": "Compare stations",
     "de": "Tankstellen vergleichen",
     "fr": "Comparer les stations",
     "es": "Comparar estaciones",
-    "it": "Confronta stazioni"
+    "it": "Confronta stazioni",
+    "pt": "Comparar postos",
+    "tr": "İstasyonları karşılaştır",
+    "cs": "Porovnat stanice",
+    "nl": "Stations vergelijken",
+    "pl": "Porównaj stacje"
   },
   "history_days": {
     "de": "Standardzeitraum",
     "en": "Default range",
     "fr": "Période par défaut",
     "es": "Período predeterminado",
-    "it": "Periodo predefinito"
+    "it": "Periodo predefinito",
+    "pt": "Período predefinido",
+    "tr": "Varsayılan dönem",
+    "cs": "Výchozí období",
+    "nl": "Standaardperiode",
+    "pl": "Domyślny okres"
   },
   "history_source": {
     "en": "History source",
     "de": "Historienquelle",
     "fr": "Source de l’historique",
     "es": "Fuente del historial",
-    "it": "Fonte storico"
+    "it": "Fonte storico",
+    "pt": "Fonte do histórico",
+    "tr": "Geçmiş kaynağı",
+    "cs": "Zdroj historie",
+    "nl": "Geschiedenisbron",
+    "pl": "Źródło historii"
   },
   "history": {
     "en": "Recorder history (state changes)",
     "de": "Recorder-Historie (Zustandswechsel)",
     "fr": "Historique Recorder (changements d’état)",
     "es": "Historial Recorder (cambios de estado)",
-    "it": "Storico Recorder (cambi di stato)"
+    "it": "Storico Recorder (cambi di stato)",
+    "pt": "Histórico do Recorder (alterações de estado)",
+    "tr": "Recorder geçmişi (durum değişiklikleri)",
+    "cs": "Historie Recorderu (změny stavu)",
+    "nl": "Recorder-geschiedenis (statuswijzigingen)",
+    "pl": "Historia Recorder (zmiany stanu)"
   },
   "statistics": {
     "en": "Recorder statistics (hourly)",
     "de": "Recorder-Statistik (stündlich)",
     "fr": "Statistiques Recorder (horaires)",
     "es": "Estadísticas Recorder (horarias)",
-    "it": "Statistiche Recorder (orarie)"
+    "it": "Statistiche Recorder (orarie)",
+    "pt": "Estatísticas do Recorder (horárias)",
+    "tr": "Recorder istatistikleri (saatlik)",
+    "cs": "Statistiky Recorderu (hodinové)",
+    "nl": "Recorder-statistieken (per uur)",
+    "pl": "Statystyki Recorder (godzinowe)"
   },
   "history_help": {
     "de": "Automatik: Historie bis 10 Tage, danach Statistik, ab 182 Tagen mit Tageswerten für ältere Daten. Max nutzt verfügbare Daten.",
     "en": "Auto: history up to 10 days, statistics for longer ranges, daily values for older data from 182 days. Max uses available data.",
     "fr": "Auto : historique jusqu’à 10 jours, statistiques au-delà, valeurs journalières pour les données anciennes à partir de 182 jours. Max utilise les données disponibles.",
     "es": "Auto: historial hasta 10 días, estadísticas después, valores diarios para datos antiguos desde 182 días. Máx. usa los datos disponibles.",
-    "it": "Auto: storico fino a 10 giorni, poi statistiche; valori giornalieri per dati meno recenti da 182 giorni. Max usa i dati disponibili."
+    "it": "Auto: storico fino a 10 giorni, poi statistiche; valori giornalieri per dati meno recenti da 182 giorni. Max usa i dati disponibili.",
+    "pt": "Auto: histórico até 10 dias, estatísticas para períodos mais longos e valores diários para dados antigos a partir de 182 dias. Max usa os dados disponíveis.",
+    "tr": "Otomatik: 10 güne kadar geçmiş, daha uzun dönemlerde istatistikler, 182 günden itibaren eski veriler için günlük değerler. Maks. mevcut verileri kullanır.",
+    "cs": "Automaticky: historie do 10 dnů, pro delší období statistiky, od 182 dnů denní hodnoty starších dat. Max využívá dostupná data.",
+    "nl": "Auto: geschiedenis tot 10 dagen, statistieken voor langere perioden en vanaf 182 dagen dagwaarden voor oudere gegevens. Max gebruikt beschikbare gegevens.",
+    "pl": "Auto: historia do 10 dni, statystyki dla dłuższych okresów, od 182 dni wartości dobowe dla starszych danych. Maks. korzysta z dostępnych danych."
   },
   "graph_height": {
     "en": "Chart height (px)",
     "de": "Graphenhöhe (px)",
     "fr": "Hauteur du graphique (px)",
     "es": "Altura del gráfico (px)",
-    "it": "Altezza grafico (px)"
+    "it": "Altezza grafico (px)",
+    "pt": "Altura do gráfico (px)",
+    "tr": "Grafik yüksekliği (px)",
+    "cs": "Výška grafu (px)",
+    "nl": "Grafiekhoogte (px)",
+    "pl": "Wysokość wykresu (px)"
   },
   "line_width": {
     "en": "Price line width (px)",
     "de": "Preis-Linienstärke (px)",
     "fr": "Épaisseur de la courbe (px)",
     "es": "Grosor de línea (px)",
-    "it": "Spessore linea (px)"
+    "it": "Spessore linea (px)",
+    "pt": "Espessura da linha de preço (px)",
+    "tr": "Fiyat çizgisi kalınlığı (px)",
+    "cs": "Tloušťka čáry ceny (px)",
+    "nl": "Lijndikte prijs (px)",
+    "pl": "Grubość linii ceny (px)"
   },
   "line_color": {
     "en": "Price line color",
     "de": "Preis-Linienfarbe",
     "fr": "Couleur de la courbe",
     "es": "Color de línea",
-    "it": "Colore linea prezzo"
+    "it": "Colore linea prezzo",
+    "pt": "Cor da linha de preço",
+    "tr": "Fiyat çizgisi rengi",
+    "cs": "Barva čáry ceny",
+    "nl": "Lijnkleur prijs",
+    "pl": "Kolor linii ceny"
   },
   "min_color": {
     "en": "Minimum color",
     "de": "Minimum-Farbe",
     "fr": "Couleur du minimum",
     "es": "Color del mínimo",
-    "it": "Colore minimo"
+    "it": "Colore minimo",
+    "pt": "Cor do mínimo",
+    "tr": "Minimum rengi",
+    "cs": "Barva minima",
+    "nl": "Kleur minimum",
+    "pl": "Kolor minimum"
   },
   "max_color": {
     "en": "Maximum color",
     "de": "Maximum-Farbe",
     "fr": "Couleur du maximum",
     "es": "Color del máximo",
-    "it": "Colore massimo"
+    "it": "Colore massimo",
+    "pt": "Cor do máximo",
+    "tr": "Maksimum rengi",
+    "cs": "Barva maxima",
+    "nl": "Kleur maximum",
+    "pl": "Kolor maksimum"
   },
   "show_summary": {
     "en": "Show min/current/max values",
     "de": "Min/Aktuell/Max anzeigen",
     "fr": "Afficher min/actuel/max",
     "es": "Mostrar mín./actual/máx.",
-    "it": "Mostra min/attuale/max"
+    "it": "Mostra min/attuale/max",
+    "pt": "Mostrar mínimo/atual/máximo",
+    "tr": "Min./güncel/maks. değerleri göster",
+    "cs": "Zobrazit minimum/aktuální/maximum",
+    "nl": "Min/actueel/max tonen",
+    "pl": "Pokaż minimum/aktualną/maksimum"
   },
   "show_legend": {
     "en": "Show legend",
     "de": "Legende anzeigen",
     "fr": "Afficher la légende",
     "es": "Mostrar leyenda",
-    "it": "Mostra legenda"
+    "it": "Mostra legenda",
+    "pt": "Mostrar legenda",
+    "tr": "Göstergeyi göster",
+    "cs": "Zobrazit legendu",
+    "nl": "Legenda tonen",
+    "pl": "Pokaż legendę"
   },
   "axis_mode": {
     "en": "Y-axis scale",
     "de": "Y-Achsen-Skalierung",
     "fr": "Échelle de l’axe Y",
     "es": "Escala del eje Y",
-    "it": "Scala asse Y"
+    "it": "Scala asse Y",
+    "pt": "Escala do eixo Y",
+    "tr": "Y ekseni ölçeği",
+    "cs": "Měřítko osy Y",
+    "nl": "Schaal Y-as",
+    "pl": "Skala osi Y"
   },
   "axis_min": {
     "en": "Y-axis minimum",
     "de": "Y-Achse Minimum",
     "fr": "Minimum axe Y",
     "es": "Mínimo eje Y",
-    "it": "Minimo asse Y"
+    "it": "Minimo asse Y",
+    "pt": "Mínimo do eixo Y",
+    "tr": "Y ekseni minimumu",
+    "cs": "Minimum osy Y",
+    "nl": "Minimum Y-as",
+    "pl": "Minimum osi Y"
   },
   "axis_max": {
     "en": "Y-axis maximum",
     "de": "Y-Achse Maximum",
     "fr": "Maximum axe Y",
     "es": "Máximo eje Y",
-    "it": "Massimo asse Y"
+    "it": "Massimo asse Y",
+    "pt": "Máximo do eixo Y",
+    "tr": "Y ekseni maksimumu",
+    "cs": "Maximum osy Y",
+    "nl": "Maximum Y-as",
+    "pl": "Maksimum osi Y"
   },
   "design": {
     "en": "Appearance",
     "de": "Design",
     "fr": "Apparence",
     "es": "Apariencia",
-    "it": "Aspetto"
+    "it": "Aspetto",
+    "pt": "Aspeto",
+    "tr": "Görünüm",
+    "cs": "Vzhled",
+    "nl": "Vormgeving",
+    "pl": "Wygląd"
   },
   "background_color": {
     "en": "Background color",
     "de": "Hintergrundfarbe",
     "fr": "Couleur de fond",
     "es": "Color de fondo",
-    "it": "Colore sfondo"
+    "it": "Colore sfondo",
+    "pt": "Cor de fundo",
+    "tr": "Arka plan rengi",
+    "cs": "Barva pozadí",
+    "nl": "Achtergrondkleur",
+    "pl": "Kolor tła"
   },
   "background_opacity": {
     "en": "Background opacity (%)",
     "de": "Hintergrund-Deckkraft (%)",
     "fr": "Opacité du fond (%)",
     "es": "Opacidad del fondo (%)",
-    "it": "Opacità sfondo (%)"
+    "it": "Opacità sfondo (%)",
+    "pt": "Opacidade do fundo (%)",
+    "tr": "Arka plan opaklığı (%)",
+    "cs": "Krytí pozadí (%)",
+    "nl": "Dekking achtergrond (%)",
+    "pl": "Krycie tła (%)"
   },
   "show_border": {
     "en": "Show card border",
     "de": "Kartenrahmen anzeigen",
     "fr": "Afficher le cadre",
     "es": "Mostrar borde",
-    "it": "Mostra bordo"
+    "it": "Mostra bordo",
+    "pt": "Mostrar contorno do cartão",
+    "tr": "Kart çerçevesini göster",
+    "cs": "Zobrazit rámeček karty",
+    "nl": "Kaartrand tonen",
+    "pl": "Pokaż obramowanie karty"
   },
   "border_color": {
     "en": "Card border color",
     "de": "Kartenrahmenfarbe",
     "fr": "Couleur du cadre",
     "es": "Color del borde",
-    "it": "Colore bordo"
+    "it": "Colore bordo",
+    "pt": "Cor do contorno do cartão",
+    "tr": "Kart çerçeve rengi",
+    "cs": "Barva rámečku karty",
+    "nl": "Kleur kaartrand",
+    "pl": "Kolor obramowania karty"
   },
   "border_width": {
     "en": "Card border width (px)",
     "de": "Kartenrahmenstärke (px)",
     "fr": "Épaisseur du cadre (px)",
     "es": "Grosor del borde (px)",
-    "it": "Spessore bordo (px)"
+    "it": "Spessore bordo (px)",
+    "pt": "Espessura do contorno do cartão (px)",
+    "tr": "Kart çerçeve kalınlığı (px)",
+    "cs": "Tloušťka rámečku karty (px)",
+    "nl": "Dikte kaartrand (px)",
+    "pl": "Grubość obramowania karty (px)"
   },
   "border_radius": {
     "en": "Card corner radius (px)",
     "de": "Karten-Eckenradius (px)",
     "fr": "Arrondi du cadre (px)",
     "es": "Radio de esquina (px)",
-    "it": "Raggio angoli (px)"
+    "it": "Raggio angoli (px)",
+    "pt": "Raio dos cantos do cartão (px)",
+    "tr": "Kart köşe yarıçapı (px)",
+    "cs": "Poloměr rohů karty (px)",
+    "nl": "Hoekradius kaart (px)",
+    "pl": "Promień narożników karty (px)"
   },
   "advanced": {
     "en": "Advanced settings",
     "de": "Erweiterte Einstellungen",
     "fr": "Paramètres avancés",
     "es": "Ajustes avanzados",
-    "it": "Impostazioni avanzate"
+    "it": "Impostazioni avanzate",
+    "pt": "Definições avançadas",
+    "tr": "Gelişmiş ayarlar",
+    "cs": "Pokročilá nastavení",
+    "nl": "Geavanceerde instellingen",
+    "pl": "Ustawienia zaawansowane"
   },
   "station_help_short": {
     "en": "Add stations in the desired order. Select a price sensor; other settings are optional.",
     "de": "Tankstellen in gewünschter Reihenfolge hinzufügen. Preissensor auswählen, alles Weitere ist optional.",
     "fr": "Ajoutez les stations dans l’ordre souhaité. Sélectionnez un capteur de prix ; le reste est facultatif.",
     "es": "Añade las estaciones en el orden deseado. Selecciona un sensor de precio; el resto es opcional.",
-    "it": "Aggiungi le stazioni nell’ordine desiderato. Seleziona un sensore prezzo; il resto è facoltativo."
+    "it": "Aggiungi le stazioni nell’ordine desiderato. Seleziona un sensore prezzo; il resto è facoltativo.",
+    "pt": "Adicione postos na ordem pretendida. Selecione um sensor de preço; as restantes opções são facultativas.",
+    "tr": "İstasyonları istediğiniz sırayla ekleyin. Bir fiyat sensörü seçin; diğer ayarlar isteğe bağlıdır.",
+    "cs": "Přidejte stanice v požadovaném pořadí. Vyberte cenový senzor; ostatní nastavení jsou volitelná.",
+    "nl": "Voeg stations toe in de gewenste volgorde. Kies een prijssensor; overige instellingen zijn optioneel.",
+    "pl": "Dodaj stacje w wybranej kolejności. Wybierz czujnik ceny; pozostałe ustawienia są opcjonalne."
   },
   "new_station": {
     "en": "New station",
     "de": "Neue Tankstelle",
     "fr": "Nouvelle station",
     "es": "Nueva estación",
-    "it": "Nuova stazione"
+    "it": "Nuova stazione",
+    "pt": "Novo posto",
+    "tr": "Yeni istasyon",
+    "cs": "Nová stanice",
+    "nl": "Nieuw tankstation",
+    "pl": "Nowa stacja"
   },
   "status_configured": {
     "en": "Opening status",
     "de": "Öffnungsstatus",
     "fr": "État d’ouverture",
     "es": "Estado de apertura",
-    "it": "Stato di apertura"
+    "it": "Stato di apertura",
+    "pt": "Estado de abertura",
+    "tr": "Açılış durumu",
+    "cs": "Stav otevření",
+    "nl": "Openingsstatus",
+    "pl": "Stan otwarcia"
   },
   "border_opacity": {
     "en": "Border opacity (%)",
     "de": "Rahmen-Deckkraft (%)",
     "fr": "Opacité de la bordure (%)",
     "es": "Opacidad del borde (%)",
-    "it": "Opacità del bordo (%)"
+    "it": "Opacità del bordo (%)",
+    "pt": "Opacidade do contorno (%)",
+    "tr": "Çerçeve opaklığı (%)",
+    "cs": "Krytí rámečku (%)",
+    "nl": "Dekking rand (%)",
+    "pl": "Krycie obramowania (%)"
   },
   "show_shadow": {
     "en": "Card shadow",
     "de": "Kartenschatten anzeigen",
     "fr": "Ombre de la carte",
     "es": "Sombra de la tarjeta",
-    "it": "Ombra della scheda"
+    "it": "Ombra della scheda",
+    "pt": "Sombra do cartão",
+    "tr": "Kart gölgesi",
+    "cs": "Stín karty",
+    "nl": "Kaartschaduw",
+    "pl": "Cień karty"
   },
   "colors": {
     "en": "Colors and line styles",
     "de": "Farben und Linien",
     "fr": "Couleurs et styles de lignes",
     "es": "Colores y estilos de línea",
-    "it": "Colori e stili delle linee"
+    "it": "Colori e stili delle linee",
+    "pt": "Cores e estilos das linhas",
+    "tr": "Renkler ve çizgi stilleri",
+    "cs": "Barvy a styly čar",
+    "nl": "Kleuren en lijnstijlen",
+    "pl": "Kolory i style linii"
   },
   "reset_appearance": {
     "en": "Restore default design",
     "de": "Standarddesign wiederherstellen",
     "fr": "Rétablir le design par défaut",
     "es": "Restaurar diseño predeterminado",
-    "it": "Ripristina design predefinito"
+    "it": "Ripristina design predefinito",
+    "pt": "Restaurar aspeto predefinido",
+    "tr": "Varsayılan görünümü geri yükle",
+    "cs": "Obnovit výchozí vzhled",
+    "nl": "Standaardvormgeving herstellen",
+    "pl": "Przywróć domyślny wygląd"
   },
   "reset_appearance_help": {
     "en": "Resets colors, borders and background only. Stations and chart settings are retained.",
     "de": "Setzt nur Farben, Rahmen, Linien und Hintergrund zurück. Tankstellen und Graph-Optionen bleiben erhalten.",
     "fr": "Réinitialise uniquement couleurs, bordures et fond. Les stations et options du graphique sont conservées.",
     "es": "Restablece solo colores, bordes y fondo. Conserva estaciones y opciones del gráfico.",
-    "it": "Ripristina solo colori, bordi e sfondo. Stazioni e opzioni del grafico restano invariati."
+    "it": "Ripristina solo colori, bordi e sfondo. Stazioni e opzioni del grafico restano invariati.",
+    "pt": "Repõe apenas cores, contornos e fundo. Os postos e as definições do gráfico são mantidos.",
+    "tr": "Yalnızca renkleri, çerçeveleri ve arka planı sıfırlar. İstasyonlar ve grafik ayarları korunur.",
+    "cs": "Obnoví pouze barvy, rámečky a pozadí. Stanice a nastavení grafu zůstanou zachovány.",
+    "nl": "Herstelt alleen kleuren, randen en achtergrond. Stations en grafiekinstellingen blijven behouden.",
+    "pl": "Przywraca tylko kolory, obramowania i tło. Stacje oraz ustawienia wykresu pozostają bez zmian."
   },
   "display_description": {
     "en": "Columns, logos and best price",
     "de": "Spalten, Logos und Bestpreis",
     "fr": "Colonnes, logos et meilleur prix",
     "es": "Columnas, logos y mejor precio",
-    "it": "Colonne, loghi e miglior prezzo"
+    "it": "Colonne, loghi e miglior prezzo",
+    "pt": "Colunas, logótipos e melhor preço",
+    "tr": "Sütunlar, logolar ve en iyi fiyat",
+    "cs": "Sloupce, loga a nejnižší cena",
+    "nl": "Kolommen, logo's en laagste prijs",
+    "pl": "Kolumny, logo i najniższa cena"
   },
   "graph_description": {
     "en": "Time range, daily limits and history",
     "de": "Zeitraum, Tagesgrenzen und Historie",
     "fr": "Période, limites quotidiennes et historique",
     "es": "Período, límites diarios e historial",
-    "it": "Periodo, limiti giornalieri e cronologia"
+    "it": "Periodo, limiti giornalieri e cronologia",
+    "pt": "Período, limites diários e histórico",
+    "tr": "Dönem, günlük sınırlar ve geçmiş",
+    "cs": "Období, denní meze a historie",
+    "nl": "Periode, daggrenzen en geschiedenis",
+    "pl": "Okres, granice dobowe i historia"
   },
   "design_description": {
     "en": "Background, frame and colors",
     "de": "Hintergrund, Rahmen und Farben",
     "fr": "Fond, bordure et couleurs",
     "es": "Fondo, borde y colores",
-    "it": "Sfondo, bordo e colori"
+    "it": "Sfondo, bordo e colori",
+    "pt": "Fundo, contorno e cores",
+    "tr": "Arka plan, çerçeve ve renkler",
+    "cs": "Pozadí, rámeček a barvy",
+    "nl": "Achtergrond, rand en kleuren",
+    "pl": "Tło, obramowanie i kolory"
   },
   "detect_short": {
     "en": "Find related sensors",
     "de": "Weitere Sensoren finden",
     "fr": "Rechercher des capteurs associés",
     "es": "Buscar sensores relacionados",
-    "it": "Trova sensori associati"
+    "it": "Trova sensori associati",
+    "pt": "Encontrar sensores relacionados",
+    "tr": "İlgili sensörleri bul",
+    "cs": "Najít související senzory",
+    "nl": "Gerelateerde sensoren zoeken",
+    "pl": "Znajdź powiązane czujniki"
   },
   "suggestions_hint": {
     "en": "Select the additional sensors you want to use.",
     "de": "Wähle die zusätzlichen Sensoren aus, die du verwenden möchtest.",
     "fr": "Sélectionnez les capteurs supplémentaires à utiliser.",
     "es": "Selecciona los sensores adicionales que quieras usar.",
-    "it": "Seleziona i sensori aggiuntivi da utilizzare."
+    "it": "Seleziona i sensori aggiuntivi da utilizzare.",
+    "pt": "Selecione os sensores adicionais que pretende utilizar.",
+    "tr": "Kullanmak istediğiniz ek sensörleri seçin.",
+    "cs": "Vyberte další senzory, které chcete použít.",
+    "nl": "Kies de aanvullende sensoren die je wilt gebruiken.",
+    "pl": "Wybierz dodatkowe czujniki, których chcesz użyć."
   },
   "use_sensor": {
     "en": "Use",
     "de": "Übernehmen",
     "fr": "Utiliser",
     "es": "Usar",
-    "it": "Usa"
+    "it": "Usa",
+    "pt": "Utilizar",
+    "tr": "Kullan",
+    "cs": "Použít",
+    "nl": "Gebruiken",
+    "pl": "Użyj"
   },
   "nothing_to_configure": {
     "en": "No additional options are active.",
     "de": "Keine weiteren Optionen aktiv.",
     "fr": "Aucune option supplémentaire active.",
     "es": "No hay más opciones activas.",
-    "it": "Nessuna altra opzione attiva."
+    "it": "Nessuna altra opzione attiva.",
+    "pt": "Não há outras opções ativas.",
+    "tr": "Etkin ek seçenek yok.",
+    "cs": "Nejsou aktivní žádné další možnosti.",
+    "nl": "Geen extra opties actief.",
+    "pl": "Brak aktywnych dodatkowych opcji."
   },
   "show_limits": {
     "en": "Show daily minimum and maximum",
     "de": "Tagesminimum und -maximum anzeigen",
     "fr": "Afficher le minimum et le maximum quotidiens",
     "es": "Mostrar mínimo y máximo diarios",
-    "it": "Mostra minimo e massimo giornalieri"
+    "it": "Mostra minimo e massimo giornalieri",
+    "pt": "Mostrar mínimo e máximo diários",
+    "tr": "Günlük minimum ve maksimumu göster",
+    "cs": "Zobrazit denní minimum a maximum",
+    "nl": "Dagminimum en dagmaximum tonen",
+    "pl": "Pokaż dobowe minimum i maksimum"
   },
   "provisional_note": {
     "en": "Today’s limits include yesterday as a temporary reference",
     "de": "Heutige Grenzen berücksichtigen den Vortag vorläufig",
     "fr": "Les limites du jour incluent provisoirement celles de la veille",
     "es": "Los límites de hoy incluyen provisionalmente los de ayer",
-    "it": "I limiti di oggi includono provvisoriamente quelli di ieri"
+    "it": "I limiti di oggi includono provvisoriamente quelli di ieri",
+    "pt": "Os limites de hoje incluem os de ontem como referência temporária",
+    "tr": "Bugünkü sınırlar geçici referans olarak dünkü değerleri de içerir",
+    "cs": "Dnešní meze zahrnují včerejší hodnoty jako dočasnou referenci",
+    "nl": "De grenzen van vandaag gebruiken gisteren als tijdelijke referentie",
+    "pl": "Dzisiejsze granice uwzględniają wczorajsze wartości jako tymczasowy punkt odniesienia"
   },
   "limits_note": {
     "en": "Daily limits for",
     "de": "Tagesgrenzen für",
     "fr": "Limites quotidiennes pour",
     "es": "Límites diarios de",
-    "it": "Limiti giornalieri per"
+    "it": "Limiti giornalieri per",
+    "pt": "Limites diários de",
+    "tr": "Günlük sınırlar:",
+    "cs": "Denní meze pro",
+    "nl": "Daggrenzen voor",
+    "pl": "Granice dobowe dla"
   },
   "raw_tail_note": {
     "en": "Latest values from history",
     "de": "Neueste Werte aus dem Verlauf",
     "fr": "Dernières valeurs de l’historique",
     "es": "Últimos valores del historial",
-    "it": "Ultimi valori dalla cronologia"
+    "it": "Ultimi valori dalla cronologia",
+    "pt": "Valores mais recentes do histórico",
+    "tr": "Geçmişteki en son değerler",
+    "cs": "Nejnovější hodnoty z historie",
+    "nl": "Nieuwste waarden uit geschiedenis",
+    "pl": "Najnowsze wartości z historii"
   },
   "held_note": {
     "en": "Missing observations are shown using the last known value, for display only",
     "de": "Datenlücken werden nur grafisch mit dem letzten bekannten Wert überbrückt",
     "fr": "Les données manquantes sont représentées par la dernière valeur connue, uniquement pour l’affichage",
     "es": "Los datos ausentes se muestran con el último valor conocido, solo a efectos de visualización",
-    "it": "I dati mancanti sono visualizzati usando l’ultimo valore noto, solo a scopo grafico"
+    "it": "I dati mancanti sono visualizzati usando l’ultimo valore noto, solo a scopo grafico",
+    "pt": "As observações em falta são apresentadas com o último valor conhecido, apenas para visualização",
+    "tr": "Eksik gözlemler yalnızca görüntüleme için son bilinen değerle gösterilir",
+    "cs": "Chybějící pozorování se pouze pro zobrazení nahrazují poslední známou hodnotou",
+    "nl": "Ontbrekende metingen worden alleen voor de weergave ingevuld met de laatst bekende waarde",
+    "pl": "Brakujące obserwacje są wyświetlane z ostatnią znaną wartością, tylko na potrzeby wizualizacji"
   },
   "held_value": {
     "en": "last known",
     "de": "zuletzt bekannt",
     "fr": "dernière valeur connue",
     "es": "último valor conocido",
-    "it": "ultimo valore noto"
+    "it": "ultimo valore noto",
+    "pt": "último conhecido",
+    "tr": "son bilinen",
+    "cs": "poslední známá",
+    "nl": "laatst bekend",
+    "pl": "ostatnia znana"
   },
   "last_24_hours": {
     "de": "24 Stunden",
     "en": "24 hours",
     "fr": "24 heures",
     "es": "24 horas",
-    "it": "24 ore"
+    "it": "24 ore",
+    "pt": "24 horas",
+    "tr": "24 saat",
+    "cs": "24 hodin",
+    "nl": "24 uur",
+    "pl": "24 godziny"
   },
   "history_range": {
     "de": "Zeitraum auswählen",
     "en": "Select history range",
     "fr": "Choisir la période",
     "es": "Seleccionar período",
-    "it": "Seleziona periodo"
+    "it": "Seleziona periodo",
+    "pt": "Selecionar período do histórico",
+    "tr": "Geçmiş dönemini seç",
+    "cs": "Vybrat období historie",
+    "nl": "Geschiedenisperiode kiezen",
+    "pl": "Wybierz okres historii"
   },
   "open_entity_history": {
     "en": "Open history in Home Assistant",
     "de": "Verlauf in Home Assistant öffnen",
     "fr": "Ouvrir l’historique dans Home Assistant",
     "es": "Abrir el historial en Home Assistant",
-    "it": "Apri la cronologia in Home Assistant"
+    "it": "Apri la cronologia in Home Assistant",
+    "pt": "Abrir histórico no Home Assistant",
+    "tr": "Home Assistant'ta geçmişi aç",
+    "cs": "Otevřít historii v Home Assistant",
+    "nl": "Geschiedenis openen in Home Assistant",
+    "pl": "Otwórz historię w Home Assistant"
   },
   "half_year": {
     "de": "0,5 Jahr",
     "en": "6 months",
     "fr": "6 mois",
     "es": "6 meses",
-    "it": "6 mesi"
+    "it": "6 mesi",
+    "pt": "6 meses",
+    "tr": "6 ay",
+    "cs": "6 měsíců",
+    "nl": "6 maanden",
+    "pl": "6 miesięcy"
   },
   "one_year": {
     "de": "1 Jahr",
     "en": "1 year",
     "fr": "1 an",
     "es": "1 año",
-    "it": "1 anno"
+    "it": "1 anno",
+    "pt": "1 ano",
+    "tr": "1 yıl",
+    "cs": "1 rok",
+    "nl": "1 jaar",
+    "pl": "1 rok"
   },
   "range_max": {
     "de": "Max",
     "en": "Max",
     "fr": "Max",
     "es": "Máx.",
-    "it": "Max"
+    "it": "Max",
+    "pt": "Máx.",
+    "tr": "Maks.",
+    "cs": "Max",
+    "nl": "Max",
+    "pl": "Maks."
   },
   "daily_stats_note": {
     "de": "Tagesmittelwerte für ältere Daten; Stundenstatistik für die letzten Tage; Min/Max aus Statistik",
     "en": "Daily means for older data; hourly statistics for recent days; min/max from statistics",
     "fr": "Moyennes journalières pour les données anciennes ; statistiques horaires pour les derniers jours ; min/max des statistiques",
     "es": "Medias diarias para datos antiguos; estadísticas horarias para días recientes; mín./máx. de estadísticas",
-    "it": "Medie giornaliere per i dati meno recenti; statistiche orarie per gli ultimi giorni; min/max dalle statistiche"
+    "it": "Medie giornaliere per i dati meno recenti; statistiche orarie per gli ultimi giorni; min/max dalle statistiche",
+    "pt": "Médias diárias de dados antigos; estatísticas horárias dos dias recentes; mín./máx. das estatísticas",
+    "tr": "Eski veriler için günlük ortalamalar; son günler için saatlik istatistikler; min./maks. istatistiklerden",
+    "cs": "Denní průměry starších dat; hodinové statistiky posledních dnů; minima/maxima ze statistik",
+    "nl": "Daggemiddelden voor oudere gegevens; uurstatistieken voor recente dagen; min/max uit statistieken",
+    "pl": "Średnie dobowe starszych danych; statystyki godzinowe ostatnich dni; min./maks. ze statystyk"
   },
   "history_days_custom": {
     "de": "Individueller Standard (Tage)",
     "en": "Custom default (days)",
     "fr": "Période personnalisée (jours)",
     "es": "Período personalizado (días)",
-    "it": "Periodo personalizzato (giorni)"
+    "it": "Periodo personalizzato (giorni)",
+    "pt": "Período predefinido personalizado (dias)",
+    "tr": "Özel varsayılan dönem (gün)",
+    "cs": "Vlastní výchozí období (dny)",
+    "nl": "Aangepaste standaardperiode (dagen)",
+    "pl": "Własny domyślny okres (dni)"
+  },
+  "default_title": {
+    "en": "Fuel prices",
+    "de": "Kraftstoffpreise",
+    "fr": "Prix des carburants",
+    "es": "Precios de combustible",
+    "it": "Prezzi dei carburanti",
+    "pt": "Preços dos combustíveis",
+    "tr": "Yakıt fiyatları",
+    "cs": "Ceny paliv",
+    "nl": "Brandstofprijzen",
+    "pl": "Ceny paliw"
+  },
+  "days_few": {
+    "en": "days",
+    "de": "Tage",
+    "fr": "jours",
+    "es": "días",
+    "it": "giorni",
+    "pt": "dias",
+    "tr": "gün",
+    "cs": "dny",
+    "nl": "dagen",
+    "pl": "dni"
   }
 }
