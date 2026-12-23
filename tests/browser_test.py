@@ -7,6 +7,16 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 fixture=r'''
 window.wsCalls=[];
+window.closedCalls=[];
+window.isClosingQuery=q=>(q.entity_ids||[]).some(id=>id.startsWith('binary_sensor.'));
+window.closingFixture=q=>{
+  closedCalls.push(q);
+  const end=Date.parse(q.end_time),start=Date.parse(q.start_time),out={};
+  for(const id of q.entity_ids||[]){
+    out[id]=id.startsWith('binary_sensor.')?[{lu:start/1000,s:'on'},{lu:(end-3600000)/1000,s:'off'}]:[{lu:(end-7200000)/1000,s:'1.719'}];
+  }
+  return out;
+};
 const state=(s,attrs={})=>({state:String(s),attributes:attrs});
 window.hass={language:'de',locale:{language:'de'},config:{time_zone:'Europe/Berlin'},states:{
  'sensor.benzin_e10_jet':state(1.759,{unit_of_measurement:'EUR',friendly_name:'JET Super E10',entity_picture:'https://example.invalid/jet.png'}),
@@ -17,7 +27,7 @@ window.hass={language:'de',locale:{language:'de'},config:{time_zone:'Europe/Berl
  'sensor.hem_super':state(1.799,{unit_of_measurement:'€',friendly_name:'HEM Super E5'}),
  'sensor.hem_diesel':state(2.079,{unit_of_measurement:'€',friendly_name:'HEM Diesel'}),
  'sensor.jet_diesel':state(2.069,{unit_of_measurement:'€',friendly_name:'JET Diesel'})
-},callWS:async q=>{window.wsCalls.push(q);if(q.type==='config/entity_registry/list')return [{entity_id:'sensor.benzin_e10_hem',device_id:'hem'},{entity_id:'sensor.hem_diesel',device_id:'hem'},{entity_id:'sensor.hem_super',device_id:'hem'},{entity_id:'binary_sensor.hem_status',device_id:'hem'}];const out={};const start=Date.parse(q.start_time),end=Date.parse(q.end_time);for(const id of q.entity_ids||[]){const points=[];for(let i=0;i<Math.floor((end-start)/3600000);i++){const offset=(id.includes('hem')?.02:0);points.push({lu:(start+i*3600000)/1000,s:String((1.69+offset+[.03,.01,.00,.09,.16,.13,.05,.01][i%8]).toFixed(3))});}out[id]=points;}return out;}};
+},callWS:async q=>{if(isClosingQuery(q))return closingFixture(q);window.wsCalls.push(q);if(q.type==='config/entity_registry/list')return [{entity_id:'sensor.benzin_e10_hem',device_id:'hem'},{entity_id:'sensor.hem_diesel',device_id:'hem'},{entity_id:'sensor.hem_super',device_id:'hem'},{entity_id:'binary_sensor.hem_status',device_id:'hem'}];const out={};const start=Date.parse(q.start_time),end=Date.parse(q.end_time);for(const id of q.entity_ids||[]){const points=[];for(let i=0;i<Math.floor((end-start)/3600000);i++){const offset=(id.includes('hem')?.02:0);points.push({lu:(start+i*3600000)/1000,s:String((1.69+offset+[.03,.01,.00,.09,.16,.13,.05,.01][i%8]).toFixed(3))});}out[id]=points;}return out;}};
 window.config={type:'custom:fuel-price-monitor-card',title:'⛽ Benzinpreise Straubing',stations:[
 {id:'jet',name:'JET',prices:[{fuel:'E10',entity:'sensor.benzin_e10_jet'},{fuel:'Diesel',entity:'sensor.jet_diesel'}]},
 {id:'hem',name:'HEM',status_entity:'binary_sensor.hem_status',prices:[{fuel:'E10',entity:'sensor.benzin_e10_hem'},{fuel:'Diesel',entity:'sensor.hem_diesel'}]},
@@ -47,7 +57,8 @@ with sync_playwright() as p:
         assert page.evaluate('moreInfoEvents.at(-1)')=={'entityId':entity,'bubbles':True,'composed':True}
         assert page.evaluate('wsCalls.length')==requests
     page.wait_for_timeout(100)
-    assert page.evaluate('wsCalls.length')==0,'graph disabled issued history request'
+    assert page.evaluate('wsCalls.length')==0,'graph disabled issued chart history request'
+    assert page.evaluate('closedCalls.length')==1,'closed tile should request a separate bounded history batch'
     assert page.locator('fuel-price-monitor-card .station').count()==4
     assert page.locator('fuel-price-monitor-card .station.is-best').get_attribute('data-station')=='hem'
     assert page.locator('fuel-price-monitor-card .station.dim').get_attribute('data-station')=='schwaiger'
@@ -193,7 +204,7 @@ with sync_playwright() as p:
     page.evaluate(r"""() => {
       Date.now=()=>Date.parse('2026-12-21T11:30:00Z');
       hass.callWS=async q=>{
-        wsCalls.push(q); const result={};const end=Date.parse(q.end_time);
+        if(isClosingQuery(q))return closingFixture(q); wsCalls.push(q); const result={};const end=Date.parse(q.end_time);
         if(q.type==='recorder/statistics_during_period'){
           for(const id of q.statistic_ids){const data=[];const first=Date.parse(q.start_time);const last=Math.floor(end/3600000)*3600000;
             for(let a=Math.floor(first/3600000)*3600000;a<last;a+=3600000){const date=new Date(a+3600000),day=date.getUTCDate(),hr=date.getUTCHours();const high=day===21?1.879:2.049+(day%4)*.01;
@@ -220,7 +231,7 @@ with sync_playwright() as p:
     page.evaluate(r"""() => {
       Date.now=()=>Date.parse('2026-12-21T11:30:00Z');
       hass.callWS=async q=>{
-        wsCalls.push(q); const result={};const start=Date.parse(q.start_time),end=Date.parse(q.end_time);
+        if(isClosingQuery(q))return closingFixture(q); wsCalls.push(q); const result={};const start=Date.parse(q.start_time),end=Date.parse(q.end_time);
         for(const id of q.entity_ids||[]){
           result[id]=[{lu:start/1000,s:'1.759'},{lu:(start+3600000)/1000,s:'1.959'},
            {lu:Date.parse('2026-12-19T23:00:00Z')/1000,s:'unavailable'},
@@ -248,7 +259,7 @@ with sync_playwright() as p:
       window.rangeCalls=[];window.rangeConfigEvents=0;
       window.rangeConfig={...config,history_days:20,show_graph:true,fuel_display:'single'};
       const rh={...hass,callWS:async q=>{
-        rangeCalls.push(q);const result={};const start=Date.parse(q.start_time),end=Date.parse(q.end_time);
+        if(isClosingQuery(q))return closingFixture(q);rangeCalls.push(q);const result={};const start=Date.parse(q.start_time),end=Date.parse(q.end_time);
         if(q.type==='recorder/statistics_during_period'){
           for(const id of q.statistic_ids){result[id]=[{start:Math.max(start,end-600*86400000),end,mean:1.829,min:1.759,max:2.049}];}return result;
         }
@@ -296,7 +307,7 @@ with sync_playwright() as p:
     assert rng.input_value()=='14'
     # Two requests complete out of order: only the selected range may become visible.
     page.evaluate(r"""() => {
-      rc._cache.clear();window.releases={};rh.callWS=q=>new Promise(resolve=>{rangeCalls.push(q);const end=Date.parse(q.end_time),start=Date.parse(q.start_time);const result={};for(const id of q.entity_ids||[])result[id]=[{lu:start/1000,s:'1.759'}];releases[end-start<3*86400000?1:Math.round((end-start)/86400000)]=()=>resolve(result);});
+      rc._cache.clear();window.releases={};rh.callWS=q=>isClosingQuery(q)?Promise.resolve(closingFixture(q)):new Promise(resolve=>{rangeCalls.push(q);const end=Date.parse(q.end_time),start=Date.parse(q.start_time);const result={};for(const id of q.entity_ids||[])result[id]=[{lu:start/1000,s:'1.759'}];releases[end-start<3*86400000?1:Math.round((end-start)/86400000)]=()=>resolve(result);});
     }""")
     rng.select_option('7');page.wait_for_function('!!releases[7]')
     rng.select_option('1');page.wait_for_function('!!releases[1]')
@@ -369,5 +380,115 @@ with sync_playwright() as p:
     assert not logo_errors,logo_errors
     lp.close()
     print('Logo regression passed: obsolete pictures, broken local custom overrides, embedded fallbacks in tile/graph/editor, unknown-brand icon, no external requests.')
+    # Closed tile fallback must work after cold start, even without the optional graph.
+    cp=browser.new_page(viewport={'width':760,'height':920})
+    closing_errors=[];closing_external=[]
+    cp.on('pageerror',lambda error: closing_errors.append(str(error)))
+    cp.route('http://**/*',lambda route:(closing_external.append(route.request.url),route.abort()))
+    cp.route('https://**/*',lambda route:(closing_external.append(route.request.url),route.abort()))
+    cp.set_content('<style>body{width:480px;background:#121212;color:#eee;font-family:Arial;--primary-text-color:#eee;--secondary-text-color:#aaa;--divider-color:#ffffff20;--card-background-color:#202020}</style><main></main>')
+    cp.add_script_tag(path=str(root/'fuel-price-monitor-card.js'))
+    cp.evaluate(r'''() => {
+      window.now=Date.parse('2026-12-22T21:40:00Z');Date.now=()=>now;
+      window.closeAt=Date.parse('2026-12-22T20:00:00Z');
+      const state=(value,at=closeAt)=>({state:String(value),last_changed:new Date(at).toISOString(),attributes:{unit_of_measurement:'EUR'}});
+      window.closeCalls=[];window.graphCalls=[];
+      window.closeHass={locale:{language:'de'},config:{time_zone:'Europe/Berlin'},states:{
+        'sensor.jet':state(1.739),'binary_sensor.jet':state('on'),
+        'sensor.hem':state('unavailable'),'sensor.hem_diesel':state('unknown'),'binary_sensor.hem':state('off'),
+        'sensor.vmarkt':state(1.779),'binary_sensor.vmarkt':state('off',closeAt-3600000),
+        'sensor.esso':state('unavailable'),'binary_sensor.esso':state('off'),
+        'sensor.unknown':state('unavailable'),'binary_sensor.unknown':state('unknown')
+      }};
+      window.closeConfig={language:'de',title:'Benzinpreise',show_graph:false,stations:[
+        {id:'jet',name:'JET',status_entity:'binary_sensor.jet',prices:[{fuel:'E10',entity:'sensor.jet'}]},
+        {id:'hem',name:'HEM',status_entity:'binary_sensor.hem',prices:[{fuel:'E10',entity:'sensor.hem'},{fuel:'Diesel',entity:'sensor.hem_diesel'}]},
+        {id:'vmarkt',name:'V-Markt',status_entity:'binary_sensor.vmarkt',prices:[{fuel:'E10',entity:'sensor.vmarkt'}]},
+        {id:'esso',name:'Esso',status_entity:'binary_sensor.esso',prices:[{fuel:'E10',entity:'sensor.esso'}]},
+        {id:'unknown',name:'Independent',status_entity:'binary_sensor.unknown',prices:[{fuel:'E10',entity:'sensor.unknown'}]}
+      ]};
+      const event=(at,s)=>({lu:at/1000,s:String(s)});
+      window.closeRecorder=q=>{
+        const result={},start=Date.parse(q.start_time);
+        const closing=(q.entity_ids||[]).some(id=>id.startsWith('binary_sensor.'));
+        (closing?closeCalls:graphCalls).push(q);
+        for(const id of q.entity_ids||[]){
+          const records={
+            'binary_sensor.hem':[event(start,'on'),event(closeAt,'off')],
+            'binary_sensor.vmarkt':[event(start,'on'),event(closeAt-3600000,'off')],
+            'binary_sensor.esso':[event(start,'off')],
+            'sensor.hem':[event(closeAt-7200000,1.899),event(closeAt-60000,1.699),event(closeAt,'unavailable'),...(closing?[event(closeAt+60000,1.299)]:[])],
+            'sensor.hem_diesel':[event(closeAt-60000,1.799),event(closeAt,'unknown')],
+            'sensor.vmarkt':[event(closeAt-7200000,1.779)],
+            'sensor.jet':[event(closeAt-7200000,1.739)]
+          };
+          result[id]=records[id]||[];
+        }
+        return result;
+      };
+      closeHass.callWS=async q=>closeRecorder(q);
+      window.cc=document.createElement('fuel-price-monitor-card');cc.setConfig(closeConfig);cc.hass=closeHass;document.querySelector('main').append(cc);
+    }''')
+    hem=cp.locator('fuel-price-monitor-card [data-station="hem"]')
+    hem.locator('.price').filter(has_text='1,699').wait_for()
+    assert hem.locator('.status').inner_text()=='Geschlossen seit 21:00 Uhr'
+    assert 'dim' in hem.get_attribute('class') and 'historical' in hem.locator('.price').get_attribute('class')
+    assert cp.locator('fuel-price-monitor-card [data-station="vmarkt"] .price').inner_text()=='1,779 €'
+    assert cp.locator('fuel-price-monitor-card [data-station="vmarkt"] .status').inner_text()=='Geschlossen seit 20:00 Uhr'
+    assert cp.locator('fuel-price-monitor-card [data-station="esso"] .price').inner_text()=='—'
+    assert cp.locator('fuel-price-monitor-card [data-station="esso"] .status').inner_text()=='Geschlossen'
+    assert cp.locator('fuel-price-monitor-card [data-station="unknown"] .price').inner_text()=='—'
+    assert cp.locator('fuel-price-monitor-card .station.is-best').get_attribute('data-station')=='jet'
+    assert cp.evaluate('closeCalls.length===1 && graphCalls.length===0')
+    assert cp.evaluate('!closeCalls[0].entity_ids.includes("sensor.unknown") && !closeCalls[0].entity_ids.includes("sensor.jet")')
+    cp.evaluate('closeConfig.exclude_closed=false;closeConfig.dim_closed=false;cc.setConfig(closeConfig)')
+    assert cp.locator('fuel-price-monitor-card .station.is-best').get_attribute('data-station')=='jet'
+    assert hem.locator('.price').evaluate('(x)=>getComputedStyle(x).opacity')=='0.48'
+    cp.evaluate('closeConfig.exclude_closed=true;closeConfig.dim_closed=true;closeConfig.fuel_display="all";cc.setConfig(closeConfig)')
+    assert hem.locator('.price').all_inner_texts()==['1,699 €','1,799 €']
+    assert cp.evaluate('closeCalls.length')==1
+    cp.evaluate('closeConfig.fuel_display="single";closeConfig.show_graph=true;cc.setConfig(closeConfig)')
+    hem.click()
+    cp.locator('fuel-price-monitor-card .price-chart').wait_for()
+    assert cp.locator('fuel-price-monitor-card [data-metric="current"] .summary-value').inner_text()=='1,699 €'
+    assert cp.locator('fuel-price-monitor-card [data-metric="current"]').get_attribute('class')=='dim'
+    assert cp.evaluate("cc._data.byEntity['sensor.hem'].min===1.699 && cc._data.byEntity['sensor.hem'].max===1.899")
+    assert cp.evaluate('closeCalls.length')==1
+    cp.screenshot(path=str(Path(tempfile.gettempdir())/'fuel-card-v023-closed.png'))
+    cp.evaluate('now=Date.parse("2026-12-22T23:10:00Z");cc._ensureClosedHistory()')
+    hem.locator('.status').filter(has_text='Geschlossen seit gestern, 21:00 Uhr').wait_for()
+    # Reopening must immediately remove stale prices and then accept the new live price.
+    cp.evaluate('closeHass.states["binary_sensor.hem"]={...closeHass.states["binary_sensor.hem"],state:"on",last_changed:new Date(now).toISOString()};cc.hass=closeHass')
+    assert hem.locator('.price').inner_text()=='—' and hem.locator('.status').inner_text()=='Geöffnet'
+    assert cp.locator('fuel-price-monitor-card [data-metric="current"] .summary-value').inner_text()=='—'
+    cp.evaluate('closeHass.states["sensor.hem"]={...closeHass.states["sensor.hem"],state:"1.689",last_changed:new Date(now).toISOString()};cc.hass=closeHass')
+    assert hem.locator('.price').inner_text()=='1,689 €'
+    assert cp.locator('fuel-price-monitor-card .station.is-best').get_attribute('data-station')=='hem'
+    # A late response from a previous closure must not revive old data after reopening.
+    cp.evaluate(r'''() => {
+      closeHass.callWS=q=>q.entity_ids?.includes('binary_sensor.hem')?new Promise(resolve=>{window.finishClosing=()=>resolve(closeRecorder(q));}):Promise.resolve(closeRecorder(q));
+      closeHass.states['binary_sensor.hem']={...closeHass.states['binary_sensor.hem'],state:'off',last_changed:new Date(now+1000).toISOString()};
+      closeHass.states['sensor.hem']={...closeHass.states['sensor.hem'],state:'unavailable'};cc.hass=closeHass;
+    }''')
+    cp.wait_for_function('!!window.finishClosing')
+    cp.evaluate(r'''() => {
+      closeHass.states['binary_sensor.hem']={...closeHass.states['binary_sensor.hem'],state:'on',last_changed:new Date(now+2000).toISOString()};
+      closeHass.states['sensor.hem']={...closeHass.states['sensor.hem'],state:'1.679'};cc.hass=closeHass;finishClosing();
+    }''')
+    cp.wait_for_function('cc._closedPending===null')
+    assert hem.locator('.price').inner_text()=='1,679 €' and hem.locator('.status').inner_text()=='Geöffnet'
+    # If raw history is unavailable, show the live numeric price or dash, never an invented timestamp.
+    cp.evaluate(r'''() => {
+      closeConfig.show_graph=false;closeHass.callWS=async()=>{throw Error('recorder unavailable');};
+      cc.remove();window.cc=document.createElement('fuel-price-monitor-card');cc.setConfig(closeConfig);cc.hass=closeHass;document.querySelector('main').append(cc);
+    }''')
+    cp.wait_for_function('cc._closedPending===null')
+    assert cp.locator('fuel-price-monitor-card [data-station="vmarkt"] .price').inner_text()=='1,779 €'
+    assert cp.locator('fuel-price-monitor-card [data-station="vmarkt"] .status').inner_text()=='Geschlossen'
+    assert cp.locator('fuel-price-monitor-card [data-station="esso"] .price').inner_text()=='—'
+    assert not closing_errors,closing_errors
+    assert not closing_external,closing_external
+    cp.close()
+    print('Closed-station regression passed: cold start, all fuels, bounded batch without chart, known and unknown closing time, previous day, dimmed history and summary, unaffected extrema and best-price comparison, reopening, stale response, recorder failure, no external requests.')
     browser.close()
-    print('Browser smoke test passed: local logos, closed status, stable ordering, best price, graph disabled/no queries, history switching/cache, editor accordion/add/reorder/detect/optional suggestions/native picker/reset, combined limit switch, permanent graph logo, blue double check, all-fuel view, compact chart heading, aligned summary below graph, custom current-price line color, no visible technical notes, held price and daily limits across missing days, held-value tooltip, centered inset summary, runtime range switching, custom default, range-specific cache, stale response rejection, native more-info event routing and keyboard activation, zero external HTTP requests.')
+    print('Browser smoke test passed: local logos, closed status, stable ordering, best price, graph disabled/no chart queries, history switching/cache, editor accordion/add/reorder/detect/optional suggestions/native picker/reset, combined limit switch, permanent graph logo, blue double check, all-fuel view, compact chart heading, aligned summary below graph, custom current-price line color, no visible technical notes, held price and daily limits across missing days, held-value tooltip, centered inset summary, runtime range switching, custom default, range-specific cache, stale response rejection, native more-info event routing and keyboard activation, zero external HTTP requests.')

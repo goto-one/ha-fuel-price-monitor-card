@@ -7,7 +7,7 @@
 const CARD_CSS = `
 :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,inherit)}
 *{box-sizing:border-box}ha-card{display:block;overflow:hidden;padding:14px;position:relative;container-type:inline-size;border-style:solid;box-shadow:var(--card-shadow);background:var(--card-bg);border-radius:var(--radius);border-color:var(--border-color);border-width:var(--border-width)}
-.header{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.header ha-icon{color:var(--primary-color);flex:none}.header span{flex:1}.fuel-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}.fuel-tabs button{font-size:12px;padding:6px 12px;border:1px solid var(--divider-color,#8886);background:none;border-radius:20px}.fuel-tabs button[aria-pressed=true]{color:var(--primary-color);border-color:var(--primary-color);font-weight:600}.stations{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:8px}.station{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;padding:9px;border:var(--highlight-width) solid transparent;background:transparent;border-radius:var(--tile-radius);position:relative;width:100%;margin:0}.station{box-shadow:inset 0 0 0 1px var(--divider-color,#8883)}.station.is-best{border-color:var(--highlight-color);box-shadow:none}.station:disabled{cursor:default;opacity:1}.station.dim .logo,.station.dim .station-info{opacity:.48}.selection-check{position:absolute;top:3px;right:4px;width:18px;height:18px;color:#34b7f1;pointer-events:none}.station:not(:disabled) .station-name{padding-right:17px}.logo{width:var(--logo-size);height:var(--logo-size);flex:0 0 var(--logo-size);display:flex;align-items:center;justify-content:center;overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain;display:block}.logo ha-icon{--mdc-icon-size:30px;color:var(--secondary-text-color)}.station-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.station-name{font-size:13px;font-weight:500;overflow-wrap:anywhere;line-height:1.2}.price{font-size:clamp(15px,4.2cqi,23px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;letter-spacing:-.3px}.unit{font-size:.64em;font-weight:500;letter-spacing:0}.status,.delta,.small{font-size:11px;color:var(--secondary-text-color);line-height:1.35}.status.open{color:var(--success-color,#00b83f)}.status.closed{color:var(--secondary-text-color)}.status-dot{display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:5px;vertical-align:1px}.price-row{border:var(--highlight-width) solid transparent;border-radius:5px;display:flex;align-items:center;justify-content:space-between;padding:1px 3px;gap:3px;min-width:0}.price-row.best{border-color:var(--highlight-color)}.price-row .price{font-size:14px;letter-spacing:0}.fuel-label{font-size:11px;color:var(--secondary-text-color);overflow-wrap:anywhere}.station.all .station-info{gap:2px}.graph{border-top:1px solid var(--divider-color,#8884);margin-top:12px;padding-top:12px;position:relative}.graph-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.graph-heading{display:flex;align-items:center;gap:9px;min-width:0;flex:1}.graph-logo{width:34px;height:34px;flex:0 0 34px}.graph-heading-text{min-width:0;display:flex;align-items:center}.graph-title{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}.graph-logo ha-icon{--mdc-icon-size:26px}.graph-header .small{flex:none}.graph-select{font:inherit;font-size:12px;max-width:45%;color:var(--primary-text-color);background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--divider-color,#8885);border-radius:6px;padding:4px}.range-select{font:inherit;font-size:12px;color:var(--secondary-text-color);background:transparent;border:0;border-radius:4px;padding:4px 2px 4px 5px;max-width:45%;flex:none;cursor:pointer;text-align:right}.range-select:hover{color:var(--primary-text-color);background:var(--divider-color,#8883)}.range-select option{background:var(--card-background-color,#262626);color:var(--primary-text-color)}.chart-content{position:relative}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:86%;margin:10px auto 0;align-items:start}.summary>div{min-width:0}.summary>div:nth-child(1){text-align:left}.summary>div:nth-child(2){text-align:center}.summary>div:nth-child(3){text-align:right}.summary-value{font-size:clamp(12px,3.8cqi,16px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.summary-current{display:block;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:center;border-radius:4px;line-height:inherit}.summary-current:hover .summary-value{text-decoration:underline;text-underline-offset:3px}.summary-current:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}.price-chart{display:block;width:100%;overflow:visible;touch-action:pan-y}.gridline{stroke:var(--divider-color,#8885);stroke-dasharray:3 3;stroke-width:1;vector-effect:non-scaling-stroke}.axis-label{fill:var(--secondary-text-color);font-size:10px}.cursor{stroke:var(--primary-text-color);stroke-dasharray:3 3;opacity:.65;pointer-events:none;vector-effect:non-scaling-stroke}.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:3px 0 0;font-size:11px;color:var(--secondary-text-color)}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:10px;height:2px;display:inline-block}.chart-tooltip{position:absolute;top:auto;bottom:30px;left:54px;padding:7px 10px;background:var(--ha-card-background,var(--card-background-color,#262626));border:1px solid var(--divider-color,#8885);border-radius:6px;box-shadow:0 2px 6px #0003;font-size:11px;z-index:2;pointer-events:none;max-width:80%;color:var(--primary-text-color)}.notice{padding:14px 4px;color:var(--secondary-text-color);font-size:13px;text-align:center}.graph .notice{min-height:60px}.error{color:var(--error-color,#e55)}
+.header{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.header ha-icon{color:var(--primary-color);flex:none}.header span{flex:1}.fuel-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}.fuel-tabs button{font-size:12px;padding:6px 12px;border:1px solid var(--divider-color,#8886);background:none;border-radius:20px}.fuel-tabs button[aria-pressed=true]{color:var(--primary-color);border-color:var(--primary-color);font-weight:600}.stations{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:8px}.station{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;padding:9px;border:var(--highlight-width) solid transparent;background:transparent;border-radius:var(--tile-radius);position:relative;width:100%;margin:0}.station{box-shadow:inset 0 0 0 1px var(--divider-color,#8883)}.station.is-best{border-color:var(--highlight-color);box-shadow:none}.station:disabled{cursor:default;opacity:1}.station.dim .logo,.station.dim .station-info{opacity:.48}.station:not(.dim) .price.historical{opacity:.48}.selection-check{position:absolute;top:3px;right:4px;width:18px;height:18px;color:#34b7f1;pointer-events:none}.station:not(:disabled) .station-name{padding-right:17px}.logo{width:var(--logo-size);height:var(--logo-size);flex:0 0 var(--logo-size);display:flex;align-items:center;justify-content:center;overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain;display:block}.logo ha-icon{--mdc-icon-size:30px;color:var(--secondary-text-color)}.station-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.station-name{font-size:13px;font-weight:500;overflow-wrap:anywhere;line-height:1.2}.price{font-size:clamp(15px,4.2cqi,23px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;letter-spacing:-.3px}.unit{font-size:.64em;font-weight:500;letter-spacing:0}.status,.delta,.small{font-size:11px;color:var(--secondary-text-color);line-height:1.35}.status.open{color:var(--success-color,#00b83f)}.status.closed{color:var(--secondary-text-color)}.status-dot{display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:5px;vertical-align:1px}.price-row{border:var(--highlight-width) solid transparent;border-radius:5px;display:flex;align-items:center;justify-content:space-between;padding:1px 3px;gap:3px;min-width:0}.price-row.best{border-color:var(--highlight-color)}.price-row .price{font-size:14px;letter-spacing:0}.fuel-label{font-size:11px;color:var(--secondary-text-color);overflow-wrap:anywhere}.station.all .station-info{gap:2px}.graph{border-top:1px solid var(--divider-color,#8884);margin-top:12px;padding-top:12px;position:relative}.graph-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.graph-heading{display:flex;align-items:center;gap:9px;min-width:0;flex:1}.graph-logo{width:34px;height:34px;flex:0 0 34px}.graph-heading-text{min-width:0;display:flex;align-items:center}.graph-title{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}.graph-logo ha-icon{--mdc-icon-size:26px}.graph-header .small{flex:none}.graph-select{font:inherit;font-size:12px;max-width:45%;color:var(--primary-text-color);background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--divider-color,#8885);border-radius:6px;padding:4px}.range-select{font:inherit;font-size:12px;color:var(--secondary-text-color);background:transparent;border:0;border-radius:4px;padding:4px 2px 4px 5px;max-width:45%;flex:none;cursor:pointer;text-align:right}.range-select:hover{color:var(--primary-text-color);background:var(--divider-color,#8883)}.range-select option{background:var(--card-background-color,#262626);color:var(--primary-text-color)}.chart-content{position:relative}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:86%;margin:10px auto 0;align-items:start}.summary>div{min-width:0}.summary>div:nth-child(1){text-align:left}.summary>div:nth-child(2){text-align:center}.summary>div:nth-child(3){text-align:right}.summary .dim{opacity:.65}.summary .dim .summary-value{color:var(--secondary-text-color)!important}.summary-value{font-size:clamp(12px,3.8cqi,16px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.summary-current{display:block;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:center;border-radius:4px;line-height:inherit}.summary-current:hover .summary-value{text-decoration:underline;text-underline-offset:3px}.summary-current:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}.price-chart{display:block;width:100%;overflow:visible;touch-action:pan-y}.gridline{stroke:var(--divider-color,#8885);stroke-dasharray:3 3;stroke-width:1;vector-effect:non-scaling-stroke}.axis-label{fill:var(--secondary-text-color);font-size:10px}.cursor{stroke:var(--primary-text-color);stroke-dasharray:3 3;opacity:.65;pointer-events:none;vector-effect:non-scaling-stroke}.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:3px 0 0;font-size:11px;color:var(--secondary-text-color)}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:10px;height:2px;display:inline-block}.chart-tooltip{position:absolute;top:auto;bottom:30px;left:54px;padding:7px 10px;background:var(--ha-card-background,var(--card-background-color,#262626));border:1px solid var(--divider-color,#8885);border-radius:6px;box-shadow:0 2px 6px #0003;font-size:11px;z-index:2;pointer-events:none;max-width:80%;color:var(--primary-text-color)}.notice{padding:14px 4px;color:var(--secondary-text-color);font-size:13px;text-align:center}.graph .notice{min-height:60px}.error{color:var(--error-color,#e55)}
 @container (max-width:350px){.graph-header:has(.graph-select){flex-wrap:wrap}.graph-header:has(.graph-select) .graph-heading{flex-basis:100%}.graph-header:has(.graph-select) .range-select{margin-left:auto}.stations.all-mode{grid-template-columns:1fr}.station.all .fuel-label{white-space:nowrap}.station.all .price-row{gap:10px}}
 .summary-value{overflow-wrap:normal}@container (max-width:340px){.summary{width:96%}}@container (max-width:290px){.station{gap:4px;padding:5px}.logo{width:28px;height:28px;flex-basis:28px}.price{font-size:15px}.station-name{font-size:12px}.summary-value{font-size:13px}}`;
 let iInstanceSeq = 0;
@@ -54,7 +54,13 @@ if (typeof module !== 'undefined' && module.exports)
 		carryPriceGaps,
 		carryRangeGaps,
 		historyOptions,
-		historyLabel
+		historyLabel,
+		closedStationRequests,
+		closingTime,
+		lastRecordedPrice,
+		loadClosedStations,
+		displayPrice,
+		closedStatusLabel
 	};
 }
 if (typeof HTMLElement !== 'undefined')
@@ -86,6 +92,10 @@ if (typeof HTMLElement !== 'undefined')
 			this._width = 0;
 			this._observer = null;
 			this._seq = ++iInstanceSeq;
+			this._closedCache = new Map();
+			this._closedKeys = '';
+			this._closedPending = null;
+			this._closedGeneration = 0;
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -166,6 +176,7 @@ if (typeof HTMLElement !== 'undefined')
 			this._render();
 			this._schedule();
 			this._ensureHistory();
+			this._ensureClosedHistory();
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -189,6 +200,7 @@ if (typeof HTMLElement !== 'undefined')
 				this._render();
 			}
 			this._ensureHistory();
+			this._ensureClosedHistory();
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -203,6 +215,7 @@ if (typeof HTMLElement !== 'undefined')
 			this._render();
 			this._schedule();
 			this._ensureHistory();
+			this._ensureClosedHistory();
 			if (typeof ResizeObserver !== 'undefined')
 			{
 				this._observer = new ResizeObserver(aEntries =>
@@ -234,6 +247,9 @@ if (typeof HTMLElement !== 'undefined')
 			}
 			this._timer = null;
 			this._activeKey = '';
+			this._closedGeneration++;
+			this._closedKeys = '';
+			this._closedCache.clear();
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -249,9 +265,13 @@ if (typeof HTMLElement !== 'undefined')
 				clearInterval(this._timer);
 			}
 			this._timer = null;
-			if (this.isConnected && this._config.show_graph)
+			if (this.isConnected && (this._config.show_graph || this._config.stations.some(oStation => oStation.status_entity)))
 			{
-				this._timer = setInterval(() => this._ensureHistory(true), 5 * 60 * 1000);
+				this._timer = setInterval(() =>
+				{
+					this._ensureHistory(true);
+					this._ensureClosedHistory();
+				}, CLOSED_REFRESH);
 			}
 		}
 
@@ -290,10 +310,10 @@ if (typeof HTMLElement !== 'undefined')
 			//+++++++++++++++++++++++
 			// Local variables
 			//+++++++++++++++++++++++
-			const aStateValues = this._config.stations.flatMap(oStation => [stationName(oStation, this._hass), statusValue(this._hass, oStation), ...oStation.prices.map(oPrice =>
+			const aStateValues = this._config.stations.flatMap(oStation => [stationName(oStation, this._hass), statusValue(this._hass, oStation), this._hass?.states?.[oStation.status_entity]?.last_changed, ...oStation.prices.map(oPrice =>
 			{
 				const oState = this._hass?.states?.[oPrice.entity];
-				return [oState?.state, oState?.attributes?.unit_of_measurement, oState?.attributes?.friendly_name, oState?.attributes?.brand, oState?.attributes?.entity_picture];
+				return [oState?.state, oState?.last_changed, oState?.attributes?.unit_of_measurement, oState?.attributes?.friendly_name, oState?.attributes?.brand, oState?.attributes?.entity_picture];
 			})]);
 
 			return JSON.stringify([lang(this._config, this._hass), this._hass?.config?.time_zone, aStateValues, this._fuel, this._selected]);
@@ -433,6 +453,65 @@ if (typeof HTMLElement !== 'undefined')
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		// Function:     _ensureClosedHistory
+		// Date:         2026-12-23
+		// Return Value: none
+		// Comments:     Cache one bounded batch; discard results for obsolete closures.
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+		_ensureClosedHistory()
+		{
+			if (!this.isConnected || !this._hass)
+			{
+				return;
+			}
+			const aRequests = closedStationRequests(this._config, this._hass);
+			const sKeys = JSON.stringify(aRequests.map(oRequest => oRequest.key));
+			if (sKeys !== this._closedKeys)
+			{
+				this._closedKeys = sKeys;
+				this._closedGeneration++;
+				const oKeys = new Set(aRequests.map(oRequest => oRequest.key));
+				for (const sKey of this._closedCache.keys())
+				{
+					if (!oKeys.has(sKey))
+					{
+						this._closedCache.delete(sKey);
+					}
+				}
+			}
+			if (this._closedPending)
+			{
+				return;
+			}
+			const aMissing = aRequests.filter(oRequest => !this._closedCache.has(oRequest.key) || Date.now() - this._closedCache.get(oRequest.key).at >= CLOSED_REFRESH);
+			if (!aMissing.length)
+			{
+				return;
+			}
+			const iGeneration = this._closedGeneration;
+			const oTask = loadClosedStations(this._hass, aMissing);
+			this._closedPending = oTask;
+			oTask.then(oData =>
+			{
+				if (this.isConnected && iGeneration === this._closedGeneration)
+				{
+					for (const [sKey, oEntry] of oData)
+					{
+						this._closedCache.set(sKey, { data: oEntry, at: Date.now() });
+					}
+					this._render();
+				}
+			}).finally(() =>
+			{
+				this._closedPending = null;
+				if (iGeneration !== this._closedGeneration)
+				{
+					this._ensureClosedHistory();
+				}
+			});
+		}
+
+		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		// Function:     _setFuel
 		// Date:         2026-12-22
 		// Return Value: none
@@ -491,6 +570,7 @@ if (typeof HTMLElement !== 'undefined')
 			const aFuels = allFuels(oConfig);
 			const oCurrentFuel = aFuels.find(oFuel => oFuel.key === this._fuel);
 			const bAllMode = oConfig.fuel_display === 'all' && aFuels.length > 1;
+			const oClosedByStation = new Map(closedStationRequests(oConfig, oHass).map(oRequest => [oRequest.station.id, this._closedCache.get(oRequest.key)?.data]));
 			const fnFormatPrice = (dNumber) => numberFormat(dNumber, sLanguage, oConfig.decimals);
 			const oAllRows = new Map(aFuels.map(oFuel => [oFuel.key, comparePrices(oConfig, oHass, oFuel.key)]));
 			let aRows = oAllRows.get(this._fuel) || oConfig.stations.map(oStation => ({
@@ -533,8 +613,17 @@ if (typeof HTMLElement !== 'undefined')
 				const bSelected = oConfig.show_graph && this._selected === oStation.id;
 				const bHasFuel = !!getPrice(oStation, this._fuel);
 				const bBest = oConfig.highlight && !bAllMode && oRow.best;
-				let sStatusHtml = oConfig.show_status && sStatus !== 'unconfigured' ? `<div class="status ${sStatus}"><span class="status-dot"></span>${esc(t(sLanguage, sStatus === 'unknown' ? 'status_unknown' : sStatus))}</div>` : '';
-				const fnDisplayPrice = (oPriceRow) => oPriceRow?.value !== null && oPriceRow?.value !== undefined ? `${esc(fnFormatPrice(oPriceRow.value))} <span class="unit">${esc(oPriceRow.unit)}</span>` : '—';
+				const oClosed = oClosedByStation.get(oStation.id);
+				const sStatusLabel = sStatus === 'closed' ? closedStatusLabel(oClosed?.closedAt, sLanguage, oHass?.config?.time_zone) : t(sLanguage, sStatus === 'unknown' ? 'status_unknown' : sStatus);
+				const sStatusHtml = oConfig.show_status && sStatus !== 'unconfigured' ? `<div class="status ${sStatus}"><span class="status-dot"></span>${esc(sStatusLabel)}</div>` : '';
+				const fnDisplayValue = (oPriceRow, sFuelKey) => displayPrice(oPriceRow?.value, sStatus, getPrice(oStation, sFuelKey)?.entity, oClosed);
+				const fnDisplayPrice = (oPriceRow, sFuelKey) =>
+				{
+					const dValue = fnDisplayValue(oPriceRow, sFuelKey);
+					return dValue !== null ? `${esc(fnFormatPrice(dValue))} <span class="unit">${esc(oPriceRow.unit)}</span>` : '—';
+				};
+				const fnHistoricalClass = (oPriceRow, sFuelKey) => oPriceRow.value === null && fnDisplayValue(oPriceRow, sFuelKey) !== null ? ' historical' : '';
+				const dShownPrice = fnDisplayValue(oRow, this._fuel);
 				let sPriceHtml = bAllMode ? aFuels.flatMap(oFuel =>
 				{
 					if (!getPrice(oStation, oFuel.key))
@@ -542,9 +631,9 @@ if (typeof HTMLElement !== 'undefined')
 						return [];
 					}
 					const oFuelRow = oAllRows.get(oFuel.key).find(oCandidateRow => oCandidateRow.s.id === oStation.id);
-					return [`<div class="price-row ${oConfig.highlight && oFuelRow.best ? 'best' : ''}"><span class="fuel-label">${esc(oFuel.label)}</span><span class="price">${fnDisplayPrice(oFuelRow)}</span></div>`];
-				}).join('') : `<div class="price">${fnDisplayPrice(oRow)}</div>${oConfig.show_difference && oRow.difference !== null && oRow.difference > 0 ? `<div class="delta">+${esc(fnFormatPrice(oRow.difference))} ${esc(oRow.unit)}</div>` : ''}`;
-				sHtml += `<button type="button" class="station ${bBest ? 'is-best' : ''} ${bDim ? 'dim' : ''} ${bSelected ? 'selected' : ''} ${bAllMode ? 'all' : ''}" data-station="${esc(oStation.id)}" ${!oConfig.show_graph || !bHasFuel ? 'disabled' : ''} ${bSelected ? 'aria-pressed="true"' : oConfig.show_graph ? 'aria-pressed="false"' : ''} aria-label="${esc(sName + (oRow.value === null ? '' : ': ' + fnFormatPrice(oRow.value) + ' ' + oRow.unit))}">${oConfig.show_logos ? `<span class="logo">${logoMarkup(oStation, oHass)}</span>` : ''}<span class="station-info"><span class="station-name">${esc(sName)}</span>${sPriceHtml}${sStatusHtml}</span>${bSelected ? '<svg class="selection-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5m20-2-7.5 7.5L13 16"/></svg>' : ''}</button>`;
+					return [`<div class="price-row ${oConfig.highlight && oFuelRow.best ? 'best' : ''}"><span class="fuel-label">${esc(oFuel.label)}</span><span class="price${fnHistoricalClass(oFuelRow, oFuel.key)}">${fnDisplayPrice(oFuelRow, oFuel.key)}</span></div>`];
+				}).join('') : `<div class="price${fnHistoricalClass(oRow, this._fuel)}">${fnDisplayPrice(oRow, this._fuel)}</div>${oConfig.show_difference && oRow.difference !== null && oRow.difference > 0 ? `<div class="delta">+${esc(fnFormatPrice(oRow.difference))} ${esc(oRow.unit)}</div>` : ''}`;
+				sHtml += `<button type="button" class="station ${bBest ? 'is-best' : ''} ${bDim ? 'dim' : ''} ${bSelected ? 'selected' : ''} ${bAllMode ? 'all' : ''}" data-station="${esc(oStation.id)}" ${!oConfig.show_graph || !bHasFuel ? 'disabled' : ''} ${bSelected ? 'aria-pressed="true"' : oConfig.show_graph ? 'aria-pressed="false"' : ''} aria-label="${esc(sName + (dShownPrice === null ? '' : ': ' + fnFormatPrice(dShownPrice) + ' ' + oRow.unit))}">${oConfig.show_logos ? `<span class="logo">${logoMarkup(oStation, oHass)}</span>` : ''}<span class="station-info"><span class="station-name">${esc(sName)}</span>${sPriceHtml}${sStatusHtml}</span>${bSelected ? '<svg class="selection-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5m20-2-7.5 7.5L13 16"/></svg>' : ''}</button>`;
 			}
 			sHtml += '</div>';
 			if (oConfig.show_graph)
@@ -560,10 +649,12 @@ if (typeof HTMLElement !== 'undefined')
 				if (oConfig.show_summary && oSelectedSeries)
 				{
 					const oActualPrice = priceState(oHass, oSelectedSeries.entity, oConfig);
-					sHtml += `<div class="summary">${[['minimum', oSelectedData?.min, oConfig.min_color], ['current', oActualPrice.value, oConfig.line_color], ['maximum', oSelectedData?.max, oConfig.max_color]].map(([sKey, dValue, sColor]) =>
+					const sGraphStatus = oGraphStation ? statusValue(oHass, oGraphStation) : 'unconfigured';
+					const dShownPrice = displayPrice(oActualPrice.value, sGraphStatus, oSelectedSeries.entity, oClosedByStation.get(oSelectedSeries.id));
+					sHtml += `<div class="summary">${[['minimum', oSelectedData?.min, oConfig.min_color], ['current', dShownPrice, oConfig.line_color], ['maximum', oSelectedData?.max, oConfig.max_color]].map(([sKey, dValue, sColor]) =>
 					{
 						const sContent = `<span class="small" style="display:block">${esc(t(sLanguage, sKey))}</span><span class="summary-value" style="display:block;color:${sColor}">${dValue != null ? esc(fnFormatPrice(dValue)) + ' ' + esc(oSelectedSeries.unit) : '—'}</span>`;
-						return `<div data-metric="${sKey}">${sKey === 'current' && oHass?.states?.[oSelectedSeries.entity] ? `<button type="button" class="summary-current" data-more-info="${esc(oSelectedSeries.entity)}" title="${esc(t(sLanguage, 'open_entity_history'))}">${sContent}</button>` : sContent}</div>`;
+						return `<div data-metric="${sKey}" class="${sKey === 'current' && sGraphStatus === 'closed' && (oConfig.dim_closed || (oActualPrice.value === null && dShownPrice !== null)) ? 'dim' : ''}">${sKey === 'current' && oHass?.states?.[oSelectedSeries.entity] ? `<button type="button" class="summary-current" data-more-info="${esc(oSelectedSeries.entity)}" title="${esc(t(sLanguage, 'open_entity_history'))}">${sContent}</button>` : sContent}</div>`;
 					}).join('')}</div>`;
 				}
 				sHtml += '</div>';

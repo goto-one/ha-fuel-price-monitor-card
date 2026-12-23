@@ -1,6 +1,6 @@
 {
   "name": "ha-fuel-price-monitor-card",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "Integration-independent Home Assistant dashboard card for fuel prices",
   "scripts": {

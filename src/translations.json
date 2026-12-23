@@ -1498,5 +1498,41 @@
     "cs": "dny",
     "nl": "dagen",
     "pl": "dni"
+  },
+  "closed_since_today": {
+    "de": "Geschlossen seit {time} Uhr",
+    "en": "Closed since {time}",
+    "fr": "Fermé depuis {time}",
+    "es": "Cerrado desde las {time}",
+    "it": "Chiuso dalle {time}",
+    "pt": "Fechado desde as {time}",
+    "tr": "Saat {time} itibarıyla kapalı",
+    "cs": "Zavřeno od {time}",
+    "nl": "Gesloten sinds {time} uur",
+    "pl": "Zamknięte od {time}"
+  },
+  "closed_since_yesterday": {
+    "de": "Geschlossen seit gestern, {time} Uhr",
+    "en": "Closed since yesterday, {time}",
+    "fr": "Fermé depuis hier à {time}",
+    "es": "Cerrado desde ayer a las {time}",
+    "it": "Chiuso da ieri alle {time}",
+    "pt": "Fechado desde ontem às {time}",
+    "tr": "Dünden beri kapalı, saat {time}",
+    "cs": "Zavřeno od včerejška, {time}",
+    "nl": "Gesloten sinds gisteren, {time} uur",
+    "pl": "Zamknięte od wczoraj, {time}"
+  },
+  "closed_since_date": {
+    "de": "Geschlossen seit {date}, {time} Uhr",
+    "en": "Closed since {date}, {time}",
+    "fr": "Fermé depuis le {date} à {time}",
+    "es": "Cerrado desde el {date} a las {time}",
+    "it": "Chiuso dal {date} alle {time}",
+    "pt": "Fechado desde {date}, às {time}",
+    "tr": "{date}, saat {time} itibarıyla kapalı",
+    "cs": "Zavřeno od {date}, {time}",
+    "nl": "Gesloten sinds {date}, {time} uur",
+    "pl": "Zamknięte od {date}, {time}"
   }
 }

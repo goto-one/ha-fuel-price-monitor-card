@@ -22,7 +22,7 @@ test('REST fallback on unsupported history WebSocket',async()=>{const h={callWS:
 test('all translations cover the ten registered languages',()=>{const languages=Object.keys(F.LANGUAGES);assert.equal(languages.length,10);assert.ok(Object.values(F.TRANSLATIONS).every(v=>Object.keys(v).sort().join()===languages.slice().sort().join()&&languages.every(l=>typeof v[l]==='string'&&v[l].trim().length)));});
 test('chart toggles truly remove range band and min/max lines',()=>{const c=F.normalizeConfig({show_limits:false});const segments=F.rawSegments([{lu:start/1000,s:'1.75'}],start,end);const data={start,end,byEntity:{'sensor.jet':{segments,ranges:F.dailyRanges(segments,start,end,'UTC')}}};const html=F.chartMarkup(data,[{entity:'sensor.jet',name:'JET',id:'jet',unit:'€'}],'jet',c,'de','UTC','clip');assert.ok(!html.includes('stroke-dasharray="4 3"'));assert.ok(!html.includes(`stroke="${c.min_color}"`));assert.ok(!html.includes(`stroke="${c.max_color}"`));assert.ok(html.includes(`stroke="${c.line_color}"`));});
 
-test('v0.2.2 retains legacy graph migration and preserves explicit colors and layout',()=>{assert.equal(F.VERSION,'0.2.2');const c=F.normalizeConfig({show_graph_logo:false,line_color:'#123456',border_opacity:999});assert.equal(c.show_graph_logo,undefined);assert.equal(c.line_color,'#123456');assert.equal(c.border_opacity,100);assert.equal(F.DEFAULTS.highlight_color,'#00b83f');assert.equal(F.DEFAULTS.show_shadow,true);});
+test('version matches package and legacy graph migration preserves explicit colors and layout',()=>{assert.equal(F.VERSION,require('../package.json').version);const c=F.normalizeConfig({show_graph_logo:false,line_color:'#123456',border_opacity:999});assert.equal(c.show_graph_logo,undefined);assert.equal(c.line_color,'#123456');assert.equal(c.border_opacity,100);assert.equal(F.DEFAULTS.highlight_color,'#00b83f');assert.equal(F.DEFAULTS.show_shadow,true);});
 test('reset appearance does not change entities, order or graph switches',()=>{const c=base();c.show_graph=false;c.show_limits=false;c.line_color='#e99553';c.sort='manual';const old=JSON.stringify(c.stations);F.resetAppearance(c);assert.equal(c.line_color,'#ff9800');assert.equal(c.highlight_color,'#00b83f');assert.equal(JSON.stringify(c.stations),old);assert.equal(c.show_graph,false);assert.equal(c.show_limits,false);assert.equal(c.sort,'manual');});
 test('automatic name uses recognized brand and keeps explicitly supplied name',()=>{const h={states:{'sensor.benzin_e10_hem':{state:'1.759',attributes:{friendly_name:'Benzin E10 Hem'}}}};const s=F.normalizeConfig({stations:[{prices:[{fuel:'E10',entity:'sensor.benzin_e10_hem'}]}]}).stations[0];assert.equal(F.stationName(s,h),'HEM');s.name='HEM Straubing Ost';assert.equal(F.stationName(s,h),'HEM Straubing Ost');});
 
@@ -319,4 +319,168 @@ test('new localized opening states and explicit overrides',()=>{
 test('European diesel aliases are recognized without guessing generic petrol grades',()=>{
  for(const text of ['Gasóleo','Motorin','Motorová nafta','Olej napędowy'])assert.equal(F.inferFuel(text),'Diesel');
  assert.equal(F.inferFuel('Benzín'),'');
+});
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Closing-history regressions (v0.2.3)
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+const CLOSE_NOW = Date.parse('2026-12-22T21:40:00Z');
+const CLOSE_AT = Date.parse('2026-12-22T20:00:00Z');
+const CLOSE_START = CLOSE_NOW - 7 * TEST_DAY;
+const CLOSE_STATUS = 'binary_sensor.hem';
+const CLOSE_PRICE = 'sensor.hem';
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     closeFixture
+// Date:         2026-12-23
+// Return Value: object
+// Comments:     Model a confirmed closing transition and two fuels after midnight.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function closeFixture()
+{
+	const oConfig = base();
+	const oHass = hass();
+	oConfig.stations[1].prices.push({ fuel: 'Diesel', entity: 'sensor.hem_diesel' });
+	oHass.states[CLOSE_STATUS].last_changed = new Date(CLOSE_AT).toISOString();
+	oHass.states[CLOSE_PRICE].state = 'unavailable';
+	oHass.states['sensor.hem_diesel'] = entity('unknown');
+	const aCalls = [];
+	const oHistory = {
+		[CLOSE_STATUS]: [{ lu: CLOSE_START / 1000, s: 'on' }, { lu: CLOSE_AT / 1000, s: 'off' }, { lu: (CLOSE_AT + TEST_HOUR) / 1000, s: 'off' }],
+		[CLOSE_PRICE]: [{ lu: (CLOSE_AT - 2 * TEST_HOUR) / 1000, s: '1.659' }, { lu: (CLOSE_AT - 60000) / 1000, s: '1,699' }, { lu: CLOSE_AT / 1000, s: 'unavailable' }, { lu: (CLOSE_AT + 60000) / 1000, s: '1.299' }],
+		'sensor.hem_diesel': [{ lu: (CLOSE_AT - 60000) / 1000, s: '1.799' }, { lu: CLOSE_AT / 1000, s: 'unknown' }]
+	};
+	oHass.callWS = async oRequest => { aCalls.push(oRequest); return oHistory; };
+	return { config: oConfig, hass: oHass, calls: aCalls, history: oHistory };
+}
+
+test('closed prices are raw, cutoff at confirmed closure, batched for every fuel independent of graph', async () =>
+{
+	const oFixture = closeFixture();
+	oFixture.config.show_graph = false;
+	oFixture.config.history_days = 'max';
+	const aRequests = F.closedStationRequests(oFixture.config, oFixture.hass);
+	assert.equal(aRequests.length, 1);
+	const oResult = (await F.loadClosedStations(oFixture.hass, aRequests, CLOSE_NOW)).get(aRequests[0].key);
+	assert.equal(oFixture.calls.length, 1);
+	assert.equal(oFixture.calls[0].type, 'history/history_during_period');
+	assert.equal(oFixture.calls[0].start_time, new Date(CLOSE_START).toISOString());
+	assert.deepEqual(oFixture.calls[0].entity_ids, [CLOSE_STATUS, CLOSE_PRICE, 'sensor.hem_diesel']);
+	assert.equal(oResult.closedAt, CLOSE_AT);
+	assert.equal(oResult.prices.get(CLOSE_PRICE), 1.699);
+	assert.equal(oResult.prices.get('sensor.hem_diesel'), 1.799);
+	assert.equal(F.displayPrice(null, 'closed', CLOSE_PRICE, oResult), 1.699);
+	assert.equal(F.displayPrice(1.899, 'closed', CLOSE_PRICE, oResult), 1.899);
+	assert.equal(F.displayPrice(null, 'closed', 'sensor.other', oResult), null);
+});
+
+test('closed fallback never enters best price or difference, even with exclusion disabled', async () =>
+{
+	const oFixture = closeFixture();
+	const aRequests = F.closedStationRequests(oFixture.config, oFixture.hass);
+	const oResult = (await F.loadClosedStations(oFixture.hass, aRequests, CLOSE_NOW)).get(aRequests[0].key);
+	oFixture.config.exclude_closed = false;
+	const aRows = F.comparePrices(oFixture.config, oFixture.hass, 'e10');
+	assert.equal(aRows[1].value, null);
+	assert.equal(aRows[1].best, false);
+	assert.equal(aRows[1].difference, null);
+	assert.equal(aRows[2].best, true);
+	assert.equal(F.displayPrice(null, 'open', CLOSE_PRICE, oResult), null);
+	assert.equal(F.displayPrice(null, 'unknown', CLOSE_PRICE, oResult), null);
+	assert.equal(F.displayPrice(null, 'unconfigured', CLOSE_PRICE, oResult), null);
+	assert.equal(F.displayPrice(1.799, 'open', CLOSE_PRICE, oResult), 1.799);
+});
+
+test('closing time is not inferred from a recorder boundary, restart or unknown state', () =>
+{
+	const oFixture = closeFixture();
+	const oRequest = F.closedStationRequests(oFixture.config, oFixture.hass)[0];
+	const fnEvent = (iTime, sState) => ({ lu: iTime / 1000, s: sState });
+	assert.equal(F.closingTime(oRequest, [], CLOSE_START, CLOSE_NOW), null);
+	assert.equal(F.closingTime(oRequest, [fnEvent(CLOSE_START, 'off')], CLOSE_START, CLOSE_NOW), null);
+	assert.equal(F.closingTime(oRequest, [fnEvent(CLOSE_START, 'on'), fnEvent(CLOSE_AT - 60000, 'unknown'), fnEvent(CLOSE_AT, 'off')], CLOSE_START, CLOSE_NOW), null);
+	assert.equal(F.closingTime(oRequest, [fnEvent(CLOSE_START, 'on'), fnEvent(CLOSE_AT - 60000, 'off'), fnEvent(CLOSE_AT, 'off')], CLOSE_START, CLOSE_NOW), CLOSE_AT - 60000);
+	assert.equal(F.closingTime(oRequest, [fnEvent(CLOSE_START, 'on')], CLOSE_START, CLOSE_NOW), CLOSE_AT);
+});
+
+test('latest completed transition wins across reopened stations and custom status values', () =>
+{
+	const oFixture = closeFixture();
+	oFixture.config.stations[1].open_values = 'service';
+	oFixture.config.stations[1].closed_values = 'no service';
+	oFixture.hass.states[CLOSE_STATUS].state = 'no service';
+	const oRequest = F.closedStationRequests(oFixture.config, oFixture.hass)[0];
+	const aHistory = [
+		{ last_changed: new Date(CLOSE_AT - 3 * TEST_HOUR).toISOString(), state: 'service' },
+		{ last_changed: new Date(CLOSE_AT - 2 * TEST_HOUR).toISOString(), state: 'no service' },
+		{ last_changed: new Date(CLOSE_AT - TEST_HOUR).toISOString(), state: 'service' },
+		{ last_changed: new Date(CLOSE_AT).toISOString(), state: 'no service' }
+	];
+	assert.equal(F.closingTime(oRequest, aHistory.reverse(), CLOSE_START, CLOSE_NOW), CLOSE_AT);
+});
+
+test('closure labels use HA timezone, calendar days and translations including German Uhr', () =>
+{
+	assert.equal(F.closedStatusLabel(CLOSE_AT, 'de', 'Europe/Berlin', CLOSE_NOW), 'Geschlossen seit 21:00 Uhr');
+	assert.equal(F.closedStatusLabel(CLOSE_AT, 'de', 'Europe/Berlin', Date.parse('2026-12-22T23:10:00Z')), 'Geschlossen seit gestern, 21:00 Uhr');
+	assert.match(F.closedStatusLabel(CLOSE_AT, 'de', 'Europe/Berlin', CLOSE_NOW + 2 * TEST_DAY), /^Geschlossen seit .*22\.12\.2026, 21:00 Uhr$/);
+	assert.equal(F.closedStatusLabel(null, 'de', 'Europe/Berlin', CLOSE_NOW), 'Geschlossen');
+	assert.equal(F.closedStatusLabel(CLOSE_NOW + 1, 'de', 'Europe/Berlin', CLOSE_NOW), 'Geschlossen');
+	assert.equal(F.closedStatusLabel(Date.parse('2026-03-28T22:00:00Z'), 'de', 'Europe/Berlin', Date.parse('2026-03-29T22:30:00Z')), 'Geschlossen seit 28.03.2026, 23:00 Uhr');
+	for (const sLanguage of Object.keys(F.LANGUAGES))
+	{
+		for (const iNow of [CLOSE_NOW, CLOSE_NOW + TEST_DAY, CLOSE_NOW + 2 * TEST_DAY])
+		{
+			const sLabel = F.closedStatusLabel(CLOSE_AT, sLanguage, 'Europe/Berlin', iNow);
+			assert.ok(sLabel.includes('21:00') && !sLabel.includes('{'));
+		}
+	}
+});
+
+test('no recorder data or failed request leaves fallback and closing time missing', async () =>
+{
+	const oFixture = closeFixture();
+	const aRequests = F.closedStationRequests(oFixture.config, oFixture.hass);
+	oFixture.hass.callWS = async () => { throw Error('Recorder unavailable'); };
+	const oResult = (await F.loadClosedStations(oFixture.hass, aRequests, CLOSE_NOW)).get(aRequests[0].key);
+	assert.equal(oResult.closedAt, null);
+	assert.equal(oResult.prices.get(CLOSE_PRICE), null);
+	assert.equal(F.displayPrice(null, 'closed', CLOSE_PRICE, oResult), null);
+	assert.equal(F.displayPrice(1.759, 'closed', CLOSE_PRICE, oResult), 1.759);
+});
+
+test('no extra history when no configured station is confirmed closed', async () =>
+{
+	const oFixture = closeFixture();
+	oFixture.hass.states[CLOSE_STATUS].state = 'unknown';
+	assert.deepEqual(F.closedStationRequests(oFixture.config, oFixture.hass), []);
+	assert.equal((await F.loadClosedStations(oFixture.hass, [], CLOSE_NOW)).size, 0);
+	assert.equal(oFixture.calls.length, 0);
+});
+
+test('closure generation changes when price sensor becomes unavailable or station reopens', () =>
+{
+	const oFixture = closeFixture();
+	const sKey = F.closedStationRequests(oFixture.config, oFixture.hass)[0].key;
+	oFixture.hass.states[CLOSE_PRICE].state = '1.799';
+	assert.notEqual(F.closedStationRequests(oFixture.config, oFixture.hass)[0].key, sKey);
+	oFixture.hass.states[CLOSE_STATUS].state = 'on';
+	assert.deepEqual(F.closedStationRequests(oFixture.config, oFixture.hass), []);
+});
+
+test('raw REST fallback handles full states and ignores invalid or future prices', async () =>
+{
+	const oFixture = closeFixture();
+	const aRequests = F.closedStationRequests(oFixture.config, oFixture.hass);
+	oFixture.hass.callWS = async () => { throw Error('WS unsupported'); };
+	oFixture.hass.callApi = async (sMethod, sPath) =>
+	{
+		assert.equal(sMethod, 'GET');
+		assert.ok(sPath.startsWith('history/period/'));
+		return Object.entries(oFixture.history).map(([sId, aItems]) => aItems.map(oItem => ({ entity_id: sId, last_updated: new Date(oItem.lu * 1000).toISOString(), state: oItem.s })));
+	};
+	const oResult = (await F.loadClosedStations(oFixture.hass, aRequests, CLOSE_NOW)).get(aRequests[0].key);
+	assert.equal(oResult.closedAt, CLOSE_AT);
+	assert.equal(oResult.prices.get(CLOSE_PRICE), 1.699);
+	assert.equal(F.lastRecordedPrice([{ lu: CLOSE_NOW / 1000, s: '0' }, { lu: (CLOSE_NOW + 1000) / 1000, s: '1.5' }], CLOSE_NOW), null);
 });

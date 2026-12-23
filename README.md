@@ -2,7 +2,7 @@
 
 A fast, independent dashboard card for **Home Assistant** that compares fuel prices from your existing entities. Find the cheapest station at a glance and explore its price history without leaving your dashboard.
 
-**v0.2.2** · Custom HACS repository · MIT-licensed code · 10 interface languages
+**v0.2.3** · Custom HACS repository · MIT-licensed code · 10 interface languages
 
 [Deutsche Anleitung](INSTALLATION_DE.md) · [Configuration guide](docs/CONFIGURATION.md) · [Changelog](CHANGELOG.md) · [HACS submission checklist](docs/HACS_READINESS.md)
 
@@ -18,6 +18,7 @@ A fast, independent dashboard card for **Home Assistant** that compares fuel pri
 ## Why use this card?
 
 - **Compare at a glance.** Highlight the cheapest valid price with a colored border, without moving stations around. Equal best prices are highlighted together.
+- **See prices after closing.** Confirmed closed stations retain their last valid recorded price if the live sensor becomes unavailable; the status shows the verified closing time when available.
 - **Use any integration.** Tankerkönig, another fuel-price integration, or your own price sensors. Configure only the stations and fuels you actually need.
 - **Make it yours.** Optional opening status, price differences, fuel selection, columns, colors, background, border and shadow. The card adapts to light and dark themes.
 - **Explore the history.** Optional interactive step chart, daily min/max reference lines, and a range selector from 24 hours to all available history. Click the current price below the chart to open Home Assistant's own entity history dialog.
@@ -47,7 +48,7 @@ This method requires a published GitHub release containing `fuel-price-monitor-c
 
 1. Download `fuel-price-monitor-card.js` from the GitHub release (or use the built file at the repository root).
 2. Copy it into your Home Assistant `/config/www/` folder. Create `www` if needed; a first-time folder creation may require a restart.
-3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.2` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
+3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.3` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
 4. Reload the browser, then add **Fuel Price Monitor Card** to your dashboard.
 
 The single JS file contains the entire card, editor, chart, translations and logos. Do not copy separate image files unless you want custom local logos.
@@ -73,12 +74,12 @@ The single JS file contains the entire card, editor, chart, translations and log
 | --- | --- |
 | Green outline (default) | Cheapest valid price; ties are highlighted |
 | Blue double check | Station selected for the chart |
-| Opening-status label | Open or closed, when a status entity is configured |
+| Opening-status label | Open, or closed with the confirmed closing time in the HA time zone (if available) |
 | Tap a station | Display its history, if the graph is enabled |
 | Time range in chart header | 24 hours, 7, 14, 30 days, 6 months, 1 year or Max |
 | Current price below chart | Open the native Home Assistant more-info/history dialog |
 
-Only configured fuel types are displayed. With a single fuel, no fuel selector is needed. With several, choose a fuel or an all-fuels view. When the graph is disabled, the card performs no history queries.
+Only configured fuel types are displayed. With a single fuel, no fuel selector is needed. With several, choose a fuel or an all-fuels view. When the graph is disabled, no chart history is loaded. Confirmed closed stations can still use a separate, bounded Recorder request for the closing time and last valid price.
 
 ## Data, history and privacy
 
@@ -86,6 +87,7 @@ The card uses only existing Home Assistant entities, local entity registry sugge
 
 - Short ranges prefer actual recorded state changes; longer ranges use hourly Recorder statistics when available. Six months (182 days), one year (365 days) and Max use daily statistics for older data and hourly statistics for yesterday/today, with raw prefix/tail where available in automatic mode. Max starts at the earliest available observation across the displayed series. Availability depends on your Recorder settings and sensor capabilities.
 - Gaps after the first known price are visually bridged using the last known value, not invented linear prices. Daily reference lines can also be carried forward. The current price and real historical extrema remain separate from visual gap filling.
+- For confirmed closed stations, the last valid raw price is used only when the live price is missing; a still-valid live price is retained. The closing time requires a recorded open-to-closed transition (or a live change supported by earlier Recorder history). Raw history is requested in one batch per card for the preceding seven days, cached for five minutes and refreshed on relevant state changes. When the closure can be confirmed, prices recorded after it are ignored for the fallback. Without a confirmed closing time, the label remains simply closed; without a valid recorded price, the price remains a dash. Historical fallback prices are dimmed and never compete for the best-price border or modify extrema. Reopening immediately removes the fallback; no future opening hours are predicted.
 - For the unfinished day, the min/max reference lines also consider the previous day's observed extrema. This avoids a misleading early-day drop in the reference lines. The displayed min/max summary still uses observed data.
 - Hourly and daily means do not necessarily reach short-lived true peaks. The chart and summary may therefore show different extrema in aggregated history.
 
@@ -114,6 +116,6 @@ python -m unittest discover -s tests -p "test_*.py"
 
 The build is offline and uses only the Python standard library. Tagged releases are built, checked and published with the HACS asset automatically by GitHub Actions; see the release guide. The repository includes an optional offline Chromium smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [coding style](docs/CODING_STYLE.md) for development, and [release instructions](docs/RELEASING.md) for packaging.
 
-**Validation:** the maintainer confirmed HACS installation and updates through v0.2.0, including an automated GitHub release with the JS asset and a real dashboard displaying almost two years of Max history. v0.2.1 passed 52 Node logic tests (local Node 22), 8 Python registry tests and the offline Chromium regression suite, including all ten languages. The updated hosted workflows successfully published v0.2.1. After correcting the MIT license, the official HACS action passed all 8 checks on main at commit `65d766d` on December 22, 2026. v0.2.2 retains that license correction and changes only version metadata and documentation. Live HA testing of the language expansion and native-speaker review remain pending. A passing HACS workflow is not approval or a default-catalog listing.
+**Validation:** the maintainer confirmed HACS installation and updates through v0.2.0, including an automated GitHub release with the JS asset and a real dashboard displaying almost two years of Max history. The official HACS action passed all 8 checks on main at commit `65d766d` on December 22, 2026 after the MIT license correction. The default-catalog submission [#17006](https://github.com/hacs/default/pull/17006) was confirmed by the maintainer to have passed its automated checks; manual approval was still pending at the time of this update. v0.2.3 adds closed-station history with offline logic and browser regression coverage. Hosted validation and live HA verification of v0.2.3 are still pending. Native-speaker review remains welcome. A passing HACS workflow is not approval or a default-catalog listing.
 
 For bug reports, include the card version, Home Assistant version, browser, expected behavior, and relevant sanitized configuration. Never include API keys, access tokens or private URLs.

@@ -11,15 +11,16 @@ The card is currently available as a **custom HACS dashboard repository**. Insta
 - [x] Local automated tests, deterministic build, hosted validation and successful hosted release for v0.2.0.
 - [x] Ten interface languages; no external data or image requests from the card.
 - [x] Updated hosted release workflow succeeded for v0.2.1. The separate official HACS validation (`hacs/action@main`, category `plugin`, no ignores configured) passed all eight checks on main at commit `65d766d` after restoring the standard MIT license.
-- [ ] Push v0.2.2 and verify both workflows pass on its exact main commit without errors or ignores; only then push the v0.2.2 tag and verify the full release and JS asset.
+- [ ] Push v0.2.3 and verify both workflows pass on its exact main commit without errors or ignores; only then push the v0.2.3 tag and verify the full release and JS asset.
 - [ ] Test v0.2.1 on a real Home Assistant installation, including language selection. Do not claim a minimum HA version without testing it.
 - [x] Review the official inclusion instructions supplied by the maintainer on December 22, 2026: owner/major contributor, public custom repository, HACS action passing without errors or ignores, full release created after successful checks. No waiting period before submission is stated in the supplied instructions. Hassfest is for integrations only. See [HACS inclusion instructions](https://hacs.xyz/docs/publish/include/) and [hacs/default](https://github.com/hacs/default). Recheck the live instructions and PR template before submission.
 - [ ] Confirm third-party logo redistribution rights and required attribution. The maintainer chose to retain all 30 existing images; this does not establish permission. See [logo notices](LOGOS.md) and [source records](../LOGO-SOURCES.txt).
-- [ ] Submit to the official default catalog following its current instructions, address review feedback, and wait for approval before claiming default-catalog availability.
+- [x] Submitted [PR #17006](https://github.com/hacs/default/pull/17006); maintainer reported all automated checks passed.
+- [ ] Address any review feedback and wait for manual approval before claiming default-catalog availability.
 
-## Before publishing v0.2.2
+## Before publishing v0.2.3
 
-In GitHub, select **Actions → HACS validation → Run workflow → main**. Inspect the result for the v0.2.2 commit before tagging. If the workflow fails, use the actual error to determine what needs to change; do not alter a published tag. After both checks succeed, create the full release via the tag workflow. A passing validation is not equivalent to catalog acceptance.
+In GitHub, select **Actions → HACS validation → Run workflow → main**. Inspect the result for the v0.2.3 commit before tagging. If the workflow fails, use the actual error to determine what needs to change; do not alter a published tag. After both checks succeed, create the full release via the tag workflow. A passing validation is not equivalent to catalog acceptance.
 
 ## Submission
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.3 — Last price after closing
+
+- Retain the last valid raw Recorder price when a confirmed closed station's live price becomes unavailable; show the same dimmed value in the chart summary. Keep valid live prices unchanged.
+- Show the confirmed closing time in the existing status line, localized in all ten languages and using the HA time zone. Unknown closing times remain simply closed. No predicted opening hours.
+- Batch the preceding seven days of raw status and fuel-price history separately from the chart; cache for five minutes, discard obsolete responses, and remove historical replacements immediately on reopening. Works with the graph disabled and with all-fuels view.
+- Preserve the existing best-price comparison, station order, extrema, configuration, logo assets and release workflows. Historical fallback prices are display-only and never compete as live offers.
+- Add nine automated logic cases and offline browser coverage for the closing behavior; update documentation. Hosted validation and real HA testing of this version are pending.
+
 ## 0.2.2 — HACS submission preparation
 
 - Preserve the standard MIT license text recognized by GitHub; third-party logo notices remain separate in the README and logo documentation. No change to logo assets or their rights status.

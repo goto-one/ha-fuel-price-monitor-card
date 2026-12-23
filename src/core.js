@@ -4,7 +4,7 @@
 // Comments:     Configuration, pricing, station metadata and local logo helpers.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-const VERSION = '0.2.2';
+const VERSION = '0.2.3';
 const DEFAULTS = {
 	title: 'Fuel prices',
 	language: 'auto',

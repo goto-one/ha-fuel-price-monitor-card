@@ -16,7 +16,7 @@ After pushing the new version, create its version tag directly on the remote. Th
 ```sh
 git status
 git --no-pager log -1 --oneline
-git push origin HEAD:refs/tags/v0.2.2
+git push origin HEAD:refs/tags/v0.2.3
 git fetch --tags
 ```
 
@@ -32,7 +32,7 @@ Only tag the reviewed, pushed release commit. If using a GitHub Desktop version 
 
 GitHub's hosted runner supplies `gh` and the workflow uses its scoped `GITHUB_TOKEN` with `contents: write`. No personal token or extra repository secret is intended. GitHub Actions must be enabled and repository/organization policy must allow the job's write permissions. The first hosted run succeeded for v0.2.0; the updated workflows also successfully published v0.2.1. If the workflow fails, inspect the Actions log; do not overwrite existing published tags/releases. For a transient failure, rerun the failed workflow after checking whether a release or draft already exists. For a code/version error, correct it in a new commit and use a new version/tag rather than moving a public tag. A pre-existing tag will not trigger a new push event just by re-pushing it unchanged.
 
-After success, check Releases for `v0.2.2` and the single JS asset, then update in HACS. HACS may take time to refresh repository data. The existing v0.1.7, v0.1.8, v0.2.0 and v0.2.1 releases stay available. The card still installs as a single JS file.
+After success, check Releases for `v0.2.3` and the single JS asset, then update in HACS. HACS may take time to refresh repository data. The existing v0.1.7, v0.1.8, v0.2.0, v0.2.1 and v0.2.2 releases stay available. The card still installs as a single JS file.
 
 After publishing, manually run the **HACS validation** workflow from the Actions tab against `main` if necessary. A release created using the repository token does not normally trigger another workflow via a release event. The HACS check is separate from the release job; see [HACS readiness](HACS_READINESS.md).
 
@@ -43,10 +43,10 @@ python tools/build.py
 node --check fuel-price-monitor-card.js
 node --test tests/core.test.cjs
 python -m unittest discover -s tests -p "test_*.py"
-python tools/check_release.py v0.2.2
+python tools/check_release.py v0.2.3
 ```
 
-For UI changes, optionally run `python tests/browser_test.py` with Playwright and local Chromium (`CHROMIUM_PATH` if needed). The GitHub workflows run logic/registry tests and do not claim a live HA or Chromium test. For each later release update `package.json`, `src/core.js`, `docs/RELEASE_NOTES.md`, `CHANGELOG.md` and the relevant installation examples, then rebuild and commit. Replace `v0.2.2` in the tag commands with the matching version.
+For UI changes, optionally run `python tests/browser_test.py` with Playwright and local Chromium (`CHROMIUM_PATH` if needed). The GitHub workflows run logic/registry tests and do not claim a live HA or Chromium test. For each later release update `package.json`, `src/core.js`, `docs/RELEASE_NOTES.md`, `CHANGELOG.md` and the relevant installation examples, then rebuild and commit. Replace `v0.2.3` in the tag commands with the matching version.
 
 ## Screenshot provenance
 

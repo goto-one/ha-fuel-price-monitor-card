@@ -46,11 +46,19 @@ The card only consumes the entities you assign. It does not configure or query T
 
 Advanced options include logo size (24–80 px), decimals (0–5) and a fallback unit. Invalid, zero and unavailable prices are not included in the best-price comparison. The comparison is per fuel and reported unit; no currency conversion is performed. When a status is not configured or unknown, the price can still be compared.
 
+### Closed stations and closing time (v0.2.3)
+
+Configure a status entity to enable the automatic closing behavior. For a confirmed closed station the card reads a bounded seven-day raw Recorder history batch, separately from the chart. The batch includes the status entity and all configured fuel-price entities, works even if the chart is disabled, and is cached for five minutes. Relevant status/price changes can trigger a new request. No extra settings or sensors are required.
+
+A verified open-to-closed transition is shown in the configured HA time zone (today, yesterday or date). A history-boundary value or unknown state alone does not establish a closing time. When the live sensor is unavailable, the last valid raw observation at or before the verified closure is used; when the transition is unknown, the last available raw observation is used and the status stays simply closed. A valid live price is retained. Missing history yields the original dash. Reopening or an unknown status disables the fallback immediately.
+
+The historical fallback is presentation-only: it is dimmed even with tile dimming disabled, and cannot participate in best-price comparisons, price differences, or historical extrema. Existing options to dim closed tiles and exclude valid live prices of closed stations are preserved. No future opening times are estimated.
+
 ## 4. Price history
 
 | Setting | Effect |
 | --- | --- |
-| Show price graph | Enable the optional chart. When disabled, the card makes no history queries. |
+| Show price graph | Enable the optional chart. When disabled, no chart history is requested. Closed stations may still request bounded raw history. |
 | Graph mode | Show the selected station or compare stations with compatible units. |
 | Default range | 24 hours, 7, 14, 30 days, 6 months, 1 year or Max; seven days by default. Custom numeric defaults (1–365 days) can be entered in advanced settings. |
 | Show daily minimum and maximum | Display both reference lines together. |
@@ -69,7 +77,7 @@ The orange current value (or your chosen line color) opens the original Home Ass
 
 **Max:** asks HA for all available statistics or retained raw history as appropriate, then starts the graph at the earliest returned valid observation across the displayed entities. It has no fixed 1-year plot limit. Max respects the selected history source. If no data is returned, the normal empty/error state is shown. Large retained raw histories can take longer to load. Daily aggregation reduces the data volume, but extrema at the edges of a partially included bucket have the precision of that bucket.
 
-History is restricted to what Home Assistant retains. If long-term statistics are unavailable, selecting a longer period cannot recover deleted data. For short gaps or closures, the last known price and daily reference lines are carried forward visually; before the first observation, no price is invented. Tooltips identify carried prices as last known. Summary extrema are based on available recorded observations, not the carried-forward visual reference. The live current price comes directly from the sensor.
+History is restricted to what Home Assistant retains. If long-term statistics are unavailable, selecting a longer period cannot recover deleted data. For short gaps or closures, the last known price and daily reference lines are carried forward visually; before the first observation, no price is invented. Tooltips identify carried prices as last known. Summary extrema are based on available recorded observations, not the carried-forward visual reference. The live current price comes directly from the sensor. For a confirmed closed station with a missing live price, the displayed current summary can use the dimmed raw-history fallback described above.
 
 Daily limits use the configured Home Assistant time zone. During the incomplete current day the displayed upper reference is the greater of today's observed maximum and yesterday's, and the lower reference is the lesser of the observed minima, when available. Completed days use their own observed extrema. In comparison mode, the limit lines and summary refer to the selected station. The card does not modify Recorder data.
 
