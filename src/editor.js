@@ -236,7 +236,7 @@ if (typeof HTMLElement !== 'undefined')
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		// Function:     _render
-		// Date:         2026-12-22
+		// Date:         2026-12-29
 		// Return Value: none
 		// Comments:     Render grouped controls, station details and local sensor suggestions.
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -325,7 +325,7 @@ if (typeof HTMLElement !== 'undefined')
 							oEditedPrice.fuel = vNewValue || 'E10';
 						}, { placeholder: 'E10' })}${fnAddControl('price_entity', oPrice.entity, 'entity', (oDraftConfig, vNewValue) => this._choosePrice(oDraftConfig, oStation.id, iSubIndex, vNewValue), { domains: ['sensor', 'input_number', 'number'] })}<button class="danger" data-action="remove-price" data-id="${esc(oStation.id)}" data-index="${iSubIndex}" title="${fnTranslate('remove')}" aria-label="${fnTranslate('remove')}">✕</button></div>`;
 					}
-					sStationsMarkup += `<button class="add" data-action="add-price" data-id="${esc(oStation.id)}">+ ${fnTranslate('add_fuel')}</button>${fnStationField(oStation, 'name', 'text', { placeholder: oStation.prices.some(oPrice => oPrice.entity) ? stationName({ ...oStation, name: '' }, oHass) : t(sLanguage, 'auto') })}${fnStationField(oStation, 'status_entity', 'entity', { domains: ['binary_sensor', 'sensor', 'input_boolean', 'input_select', 'switch'] })}${fnStationField(oStation, 'brand', 'select', { options: [['auto', t(sLanguage, 'auto')], ['generic', t(sLanguage, 'generic')], ...BRANDS.map(vSecond => [vSecond.id, vSecond.name]).sort((oEditedPrice, vSecond) => oEditedPrice[1].localeCompare(vSecond[1], sLanguage))] })}`;
+					sStationsMarkup += `<button class="add" data-action="add-price" data-id="${esc(oStation.id)}">+ ${fnTranslate('add_fuel')}</button>${fnStationField(oStation, 'name', 'text', { placeholder: oStation.prices.some(oPrice => oPrice.entity) ? stationName({ ...oStation, name: '' }, oHass) : t(sLanguage, 'auto') })}${fnStationField(oStation, 'status_entity', 'entity', { domains: ['binary_sensor', 'sensor', 'input_boolean', 'input_select', 'switch'] })}${fnStationField(oStation, 'brand', 'select', { options: [['auto', t(sLanguage, 'auto')], ['generic', t(sLanguage, 'generic')], ...BRANDS.map(oBrand => [oBrand.id, oBrand.name]).sort((aFirstBrand, aSecondBrand) => aFirstBrand[1].localeCompare(aSecondBrand[1], sLanguage))] })}`;
 					if (oStation.prices.some(oPrice => oPrice.entity))
 					{
 						sStationsMarkup += `<button data-action="detect" data-id="${esc(oStation.id)}">${fnTranslate('detect_short')}</button>`;
@@ -362,7 +362,8 @@ if (typeof HTMLElement !== 'undefined')
 			let sGraphMarkup = fnGlobalField('show_graph', 'checkbox');
 			if (oConfig.show_graph)
 			{
-				sGraphMarkup += fnRow(fnGlobalField('graph_mode', 'select', { options: fnOptions('selected', 'compare') }), fnGlobalField('history_days', 'select', { options: historyOptions(oConfig.history_days).map(vDays => [vDays, historyLabel(vDays, sLanguage)]) })) + fnGlobalField('show_limits', 'checkbox') + fnGlobalField('show_summary', 'checkbox') + fnGlobalField('show_legend', 'checkbox') + fnDetails('graph-advanced', 'advanced', fnAddControl('history_days_custom', oConfig.history_days === 'max' ? '' : oConfig.history_days, 'number', (oDraftConfig, iDays) => {
+				sGraphMarkup += fnRow(fnGlobalField('graph_mode', 'select', { options: fnOptions('selected', 'compare') }), fnGlobalField('history_days', 'select', { options: historyOptions(oConfig.history_days).map(vDays => [vDays, historyLabel(vDays, sLanguage)]) })) + fnGlobalField('show_limits', 'checkbox') + fnGlobalField('show_summary', 'checkbox') + fnGlobalField('show_legend', 'checkbox') + fnDetails('graph-advanced', 'advanced', fnAddControl('history_days_custom', oConfig.history_days === 'max' ? '' : oConfig.history_days, 'number', (oDraftConfig, iDays) =>
+				{
 					oDraftConfig.history_days = iDays;
 				}, { min: 1, max: 365 }) + fnGlobalField('history_source', 'select', { options: fnOptions('auto', 'history', 'statistics') }) + `<div class="hint">${fnTranslate('history_help')}</div>` + fnRow(fnGlobalField('graph_height', 'number', { min: 100, max: 420 }), fnGlobalField('line_width', 'number', { min: .5, max: 5, step: .1 })) + fnGlobalField('axis_mode', 'select', { options: fnOptions('auto', 'manual') }) + (oConfig.axis_mode === 'manual' ? fnRow(fnGlobalField('axis_min', 'number', { min: 0, max: 100000, step: .01 }), fnGlobalField('axis_max', 'number', { min: 0, max: 100000, step: .01 })) : ''));
 			}

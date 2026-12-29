@@ -343,6 +343,16 @@ with sync_playwright() as p:
         assert mp.locator('fuel-price-monitor-card .range-select option[value="182"]').text_content()==translations['half_year'][language]
         assert mp.locator('fuel-price-monitor-card-editor details[data-section="stations"] summary').inner_text().strip()==translations['stations'][language]
         assert mp.evaluate("l=>customElements.get('fuel-price-monitor-card').getStubConfig({locale:{language:l}}).title",language)==translations['default_title'][language]
+        # Check the formerly indirect summary keys and editor labels/options.
+        for metric in ('minimum', 'current', 'maximum'):
+            assert mp.locator(f'fuel-price-monitor-card [data-metric="{metric}"] .small').inner_text()==translations[metric][language]
+        assert mp.locator('fuel-price-monitor-card [data-more-info]').get_attribute('title')==translations['open_entity_history'][language]
+        mp.evaluate("() => {ed._expanded.add('graph');ed._expanded.add('graph-advanced');ed._expanded.add('display');ed._expanded.add('display-advanced');ed._render()}")
+        graph=mp.locator('fuel-price-monitor-card-editor details[data-section="graph-advanced"]')
+        assert graph.locator('option[value="statistics"]').inner_text()==translations['statistics'][language]
+        assert translations['history_source'][language] in graph.locator('label.field > span').all_inner_texts()
+        display=mp.locator('fuel-price-monitor-card-editor details[data-section="display-advanced"]')
+        assert translations['logo_size'][language] in display.locator('label.field > span').all_inner_texts()
     mp.locator('fuel-price-monitor-card-editor details[data-section="general-advanced"] summary').click()
     selector=mp.locator('fuel-price-monitor-card-editor details[data-section="general-advanced"] select')
     assert selector.locator('option').evaluate_all('(xs)=>xs.map(x=>x.value)')==['auto',*languages]
@@ -353,7 +363,7 @@ with sync_playwright() as p:
     assert not locale_errors,locale_errors
     assert not locale_requests,locale_requests
     mp.close()
-    print('Locale regression passed: 10 automatic locales, manual editor selection, localized card, editor, ranges and stub titles; no external requests.')
+    print('Locale regression passed: 10 automatic locales, manual editor selection, localized card, summary, editor labels/options, ranges and stub titles; no external requests.')
     # Offline browser harness: inject only the HA origin into the bundle's lexical
     # scope, since the CI browser blocks even loopback navigation. Relative image
     # paths on about:blank are deliberately unresolvable and trigger image errors.

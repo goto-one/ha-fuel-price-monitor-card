@@ -2,9 +2,9 @@
 
 A fast, independent dashboard card for **Home Assistant** that compares fuel prices from your existing entities. Find the cheapest station at a glance and explore its price history without leaving your dashboard.
 
-**v0.2.3** · Custom HACS repository · MIT-licensed code · 10 interface languages
+**v0.2.4** · Available in the default HACS catalog · MIT-licensed code · 10 interface languages
 
-[Deutsche Anleitung](INSTALLATION_DE.md) · [Configuration guide](docs/CONFIGURATION.md) · [Changelog](CHANGELOG.md) · [HACS submission checklist](docs/HACS_READINESS.md)
+[Deutsche Anleitung](INSTALLATION_DE.md) · [Configuration guide](docs/CONFIGURATION.md) · [Changelog](CHANGELOG.md) · [HACS and validation](docs/HACS_READINESS.md)
 
 [![Validate card](https://github.com/goto-one/ha-fuel-price-monitor-card/actions/workflows/validate.yml/badge.svg)](https://github.com/goto-one/ha-fuel-price-monitor-card/actions/workflows/validate.yml) [![HACS validation](https://github.com/goto-one/ha-fuel-price-monitor-card/actions/workflows/hacs.yml/badge.svg)](https://github.com/goto-one/ha-fuel-price-monitor-card/actions/workflows/hacs.yml)
 
@@ -29,26 +29,28 @@ A fast, independent dashboard card for **Home Assistant** that compares fuel pri
 
 The card and its configuration editor support **Čeština (cs), Deutsch (de), English (en), Español (es), Français (fr), Italiano (it), Nederlands (nl), Polski (pl), Português (pt-PT wording), and Türkçe (tr)**. Choose a language under Advanced settings or let the card follow Home Assistant automatically. Regional language tags fall back to their base language; unsupported languages use English. Existing station names, custom card titles, entity IDs and fuel labels are not translated. Prices and dates use locale-aware formatting; the configured sensor unit is retained without currency conversion.
 
-New translations are welcome. The central language registry and build checks make it straightforward to add more European languages. The interface translations do not imply that a fuel-price integration is available in every country.
+New translations are welcome. The offline build checks the translation keys actually used in the JavaScript source, all ten language entries and placeholder consistency. This also covers editor field labels, section descriptions and options. The interface translations do not imply that a fuel-price integration is available in every country.
 
 ## Installation
 
 You need Home Assistant and at least one existing numeric fuel-price entity. This card displays data; it does not fetch fuel prices from providers itself.
 
-### HACS (custom repository)
+### HACS (recommended)
 
-1. Open **HACS** in Home Assistant and select **Custom repositories** from the menu (⋮).
-2. Paste the GitHub URL of this repository and choose **Dashboard** (frontend/plugin, depending on your HACS version).
-3. Find **Fuel Price Monitor Card**, download it, and reload your dashboard.
-4. Open a dashboard, choose **Edit dashboard → Add card**, and search for **Fuel Price Monitor Card**.
+1. Open **HACS** in Home Assistant and search for **Fuel Price Monitor Card**.
+2. Open the repository entry, download the card and reload your dashboard.
+3. Open a dashboard, choose **Edit dashboard → Add card**, and search for **Fuel Price Monitor Card**.
+4. Configure your existing price entities in the visual editor.
 
-This method requires a published GitHub release containing `fuel-price-monitor-card.js`. Installation from the custom repository was confirmed by the maintainer for v0.1.7, with successful HACS updates to v0.1.8 and v0.2.0; the card is not claimed to be listed in the default HACS store. Menu names may vary with your HA/HACS version.
+The card was approved and merged into the default HACS catalog in [PR #17006](https://github.com/hacs/default/pull/17006). HACS may need time to refresh its catalog. If the card is not yet visible, the existing custom-repository installation method still works: add `https://github.com/goto-one/ha-fuel-price-monitor-card` as a Dashboard repository in HACS. Existing HACS installations can update normally; no reinstall is required.
+
+Keep one resource registration per card. For an HACS installation, the resource is `/hacsfiles/ha-fuel-price-monitor-card/fuel-price-monitor-card.js` (HACS may append a cache-busting query). Do not add a separate manual `/local/` resource for the same card.
 
 ### Manual installation
 
 1. Download `fuel-price-monitor-card.js` from the GitHub release (or use the built file at the repository root).
 2. Copy it into your Home Assistant `/config/www/` folder. Create `www` if needed; a first-time folder creation may require a restart.
-3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.3` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
+3. Under **Settings → Dashboards → Resources**, add `/local/fuel-price-monitor-card.js?v=0.2.4` as a **JavaScript module**. Enable Advanced Mode in your profile if the Resources menu is missing.
 4. Reload the browser, then add **Fuel Price Monitor Card** to your dashboard.
 
 The single JS file contains the entire card, editor, chart, translations and logos. Do not copy separate image files unless you want custom local logos.
@@ -103,7 +105,11 @@ The bundled images are embedded in the built JS. Recognized brands use their emb
 
 New brands and translations are welcome. Browse the [logo gallery](docs/LOGO_GALLERY.md). Add a logo and alias entry without changing the card logic; see [CONTRIBUTING.md](CONTRIBUTING.md) for the optional import/optimization tool. The offline build validates the registry and regenerates the gallery.
 
-The software is MIT-licensed. Third-party logos identify the respective stations; they are not covered by the software license and do not imply endorsement. See [LOGO-SOURCES.txt](LOGO-SOURCES.txt) and [logo notices](docs/LOGOS.md). Original redistribution permissions have not all been independently verified and must be checked before public redistribution.
+## Trademarks and Brand Logos
+
+Brand logos are used solely to identify fuel station operators. All trademarks and logos belong to their respective owners. This project is independent and is not affiliated with or endorsed by any fuel station operator. Third-party logos are excluded from the project's MIT license.
+
+The available source and license information remains documented in [LOGO-SOURCES.txt](LOGO-SOURCES.txt) and [logo notices](docs/LOGOS.md). Unknown provenance or permissions remain unresolved; this notice does not grant redistribution rights. The HACS review raised this issue, and approval of the repository does not establish permission to redistribute third-party images. The existing logo assets have been retained unchanged for this maintenance release at the maintainer's request.
 
 ## Development and support
 
@@ -116,6 +122,6 @@ python -m unittest discover -s tests -p "test_*.py"
 
 The build is offline and uses only the Python standard library. Tagged releases are built, checked and published with the HACS asset automatically by GitHub Actions; see the release guide. The repository includes an optional offline Chromium smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [coding style](docs/CODING_STYLE.md) for development, and [release instructions](docs/RELEASING.md) for packaging.
 
-**Validation:** the maintainer confirmed HACS installation and updates through v0.2.0, including an automated GitHub release with the JS asset and a real dashboard displaying almost two years of Max history. The official HACS action passed all 8 checks on main at commit `65d766d` on December 22, 2026 after the MIT license correction. The default-catalog submission [#17006](https://github.com/hacs/default/pull/17006) was confirmed by the maintainer to have passed its automated checks; manual approval was still pending at the time of this update. v0.2.3 adds closed-station history with offline logic and browser regression coverage. Hosted validation and live HA verification of v0.2.3 are still pending. Native-speaker review remains welcome. A passing HACS workflow is not approval or a default-catalog listing.
+**Validation:** the maintainer confirmed HACS installation and updates through v0.2.0, including an automated release with the JS asset and a real dashboard displaying almost two years of Max history. The official HACS action passed all eight checks on main at commit `65d766d` on December 22, 2026. The maintainer subsequently confirmed approval and default-catalog inclusion in [PR #17006](https://github.com/hacs/default/pull/17006). v0.2.4 adds source-level translation validation, regression tests and maintenance documentation. Hosted validation and live Home Assistant verification of this new release remain pending. Native-speaker review and verification of outstanding logo redistribution rights remain welcome.
 
 For bug reports, include the card version, Home Assistant version, browser, expected behavior, and relevant sanitized configuration. Never include API keys, access tokens or private URLs.

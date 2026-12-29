@@ -8,4 +8,6 @@ The source project includes 30 WebP assets. See the [automatically generated log
 
 Before a public release, confirm the applicable rights and required attribution for each bundled image. Replace or omit any asset for which the required permission is unavailable, update `src/brands.json`, `LOGO-SOURCES.txt` and rebuild; the tests follow the registry automatically. The card supports generic icons for brands without bundled logos. See [CONTRIBUTING.md](../CONTRIBUTING.md) for the contribution format.
 
+The HACS review of [PR #17006](https://github.com/hacs/default/pull/17006) requested clarification of redistribution permission for the unknown-provenance assets, or their removal in a future release. The v0.2.4 maintenance release retains the existing asset files and mappings unchanged at the maintainer's request. The additional trademark notice does not resolve that request or grant any rights. The original source records remain intact.
+
 The card does not download additional images from logo providers. Optional custom images must be local to Home Assistant.

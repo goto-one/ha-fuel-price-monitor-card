@@ -555,7 +555,7 @@ if (typeof HTMLElement !== 'undefined')
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		// Function:     _render
-		// Date:         2026-12-22
+		// Date:         2026-12-29
 		// Return Value: none
 		// Comments:     Render station tiles, graph selection, price summary and interaction handlers.
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -614,7 +614,10 @@ if (typeof HTMLElement !== 'undefined')
 				const bHasFuel = !!getPrice(oStation, this._fuel);
 				const bBest = oConfig.highlight && !bAllMode && oRow.best;
 				const oClosed = oClosedByStation.get(oStation.id);
-				const sStatusLabel = sStatus === 'closed' ? closedStatusLabel(oClosed?.closedAt, sLanguage, oHass?.config?.time_zone) : t(sLanguage, sStatus === 'unknown' ? 'status_unknown' : sStatus);
+				const sStatusLabel = sStatus === 'closed'
+					? closedStatusLabel(oClosed?.closedAt, sLanguage, oHass?.config?.time_zone)
+					: sStatus === 'unknown' ? t(sLanguage, 'status_unknown')
+					: sStatus === 'open' ? t(sLanguage, 'open') : sStatus;
 				const sStatusHtml = oConfig.show_status && sStatus !== 'unconfigured' ? `<div class="status ${sStatus}"><span class="status-dot"></span>${esc(sStatusLabel)}</div>` : '';
 				const fnDisplayValue = (oPriceRow, sFuelKey) => displayPrice(oPriceRow?.value, sStatus, getPrice(oStation, sFuelKey)?.entity, oClosed);
 				const fnDisplayPrice = (oPriceRow, sFuelKey) =>
@@ -651,9 +654,14 @@ if (typeof HTMLElement !== 'undefined')
 					const oActualPrice = priceState(oHass, oSelectedSeries.entity, oConfig);
 					const sGraphStatus = oGraphStation ? statusValue(oHass, oGraphStation) : 'unconfigured';
 					const dShownPrice = displayPrice(oActualPrice.value, sGraphStatus, oSelectedSeries.entity, oClosedByStation.get(oSelectedSeries.id));
-					sHtml += `<div class="summary">${[['minimum', oSelectedData?.min, oConfig.min_color], ['current', dShownPrice, oConfig.line_color], ['maximum', oSelectedData?.max, oConfig.max_color]].map(([sKey, dValue, sColor]) =>
+					const aMetrics = [
+						['minimum', t(sLanguage, 'minimum'), oSelectedData?.min, oConfig.min_color],
+						['current', t(sLanguage, 'current'), dShownPrice, oConfig.line_color],
+						['maximum', t(sLanguage, 'maximum'), oSelectedData?.max, oConfig.max_color]
+					];
+					sHtml += `<div class="summary">${aMetrics.map(([sKey, sLabel, dValue, sColor]) =>
 					{
-						const sContent = `<span class="small" style="display:block">${esc(t(sLanguage, sKey))}</span><span class="summary-value" style="display:block;color:${sColor}">${dValue != null ? esc(fnFormatPrice(dValue)) + ' ' + esc(oSelectedSeries.unit) : '—'}</span>`;
+						const sContent = `<span class="small" style="display:block">${esc(sLabel)}</span><span class="summary-value" style="display:block;color:${sColor}">${dValue != null ? esc(fnFormatPrice(dValue)) + ' ' + esc(oSelectedSeries.unit) : '—'}</span>`;
 						return `<div data-metric="${sKey}" class="${sKey === 'current' && sGraphStatus === 'closed' && (oConfig.dim_closed || (oActualPrice.value === null && dShownPrice !== null)) ? 'dim' : ''}">${sKey === 'current' && oHass?.states?.[oSelectedSeries.entity] ? `<button type="button" class="summary-current" data-more-info="${esc(oSelectedSeries.entity)}" title="${esc(t(sLanguage, 'open_entity_history'))}">${sContent}</button>` : sContent}</div>`;
 					}).join('')}</div>`;
 				}

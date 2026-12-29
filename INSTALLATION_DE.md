@@ -13,20 +13,21 @@ Die Card fasst deine vorhandenen Kraftstoffpreissensoren in einer schnellen Dash
 
 ## Installation
 
-### Über HACS (benutzerdefiniertes Repository)
+### Über HACS (empfohlen)
 
-1. **HACS** öffnen und im Menü (⋮) **Benutzerdefinierte Repositories** auswählen.
-2. Die GitHub-Adresse dieses Projekts einfügen und als Kategorie **Dashboard** auswählen (je nach HACS-Version auch Frontend/Plugin genannt).
-3. **Fuel Price Monitor Card** suchen und herunterladen.
-4. Dashboard neu laden, bearbeiten und über **Karte hinzufügen** die Fuel Price Monitor Card auswählen.
+1. **HACS** öffnen und nach **Fuel Price Monitor Card** suchen.
+2. Den Repository-Eintrag öffnen, die Card herunterladen und das Dashboard neu laden.
+3. Dashboard bearbeiten und über **Karte hinzufügen** die Fuel Price Monitor Card auswählen.
 
-Die Installation als benutzerdefiniertes HACS-Repository wurde vom Maintainer mit v0.1.7 erfolgreich durchgeführt. Eine Aufnahme in den offiziellen HACS-Katalog wird nicht behauptet. Das Update auf v0.1.8 wurde ebenfalls erfolgreich durchgeführt. Das Update auf v0.2.0 und die automatische Release-Erstellung mit JS-Datei wurden ebenfalls erfolgreich bestätigt. Die offizielle HACS-Prüfung bestand nach Korrektur der MIT-Lizenz alle acht Prüfungen (Commit `65d766d`). v0.2.2 enthält diese Lizenzkorrektur sowie aktualisierte Versionsangaben und Dokumentation; die Funktionen der v0.2.1 bleiben unverändert. Die Aufnahme in den offiziellen Katalog wurde mit [PR #17006](https://github.com/hacs/default/pull/17006) beantragt. Die automatisierten Prüfungen bestanden laut Maintainer; die manuelle Freigabe steht zum Stand dieser Dokumentation noch aus.
+Die Card wurde über [PR #17006](https://github.com/hacs/default/pull/17006) in den offiziellen HACS-Katalog aufgenommen. Die Aktualisierung des Katalogs kann etwas dauern. Falls sie noch nicht sichtbar ist, kann `https://github.com/goto-one/ha-fuel-price-monitor-card` weiterhin als benutzerdefiniertes Dashboard-Repository hinzugefügt werden. Bestehende HACS-Installationen können normal aktualisiert werden.
+
+Pro Card genügt eine Dashboard-Ressource. Den HACS-Pfad `/hacsfiles/ha-fuel-price-monitor-card/fuel-price-monitor-card.js` (ggf. mit Cache-Parameter) beibehalten; keine zusätzliche `/local/`-Ressource für dieselbe Card anlegen.
 
 ### Manuell
 
 1. `fuel-price-monitor-card.js` aus dem Release herunterladen und nach `/config/www/` kopieren. Beim erstmaligen Anlegen des Ordners `www` ist gegebenenfalls ein HA-Neustart nötig.
 2. Unter **Einstellungen → Dashboards → Ressourcen** eine Ressource hinzufügen. Gegebenenfalls im Benutzerprofil den erweiterten Modus aktivieren.
-3. URL `/local/fuel-price-monitor-card.js?v=0.2.3`, Typ **JavaScript-Modul** auswählen.
+3. URL `/local/fuel-price-monitor-card.js?v=0.2.4`, Typ **JavaScript-Modul** auswählen.
 4. Browser neu laden und die Karte zum Dashboard hinzufügen.
 
 Du brauchst nur diese eine JS-Datei. Die Logos und alle weiteren Bestandteile sind bereits enthalten.
@@ -98,7 +99,7 @@ Bei bekannten Marken werden die eingebetteten Logos bevorzugt. Du brauchst keine
 
 ## Update von einer älteren Version
 
-Bei HACS über die normale Update-Funktion aktualisieren. Bei manueller Installation die vorhandene JS-Datei ersetzen und die bestehende Ressource auf `?v=0.2.3` ändern. Keine zweite Ressource für dieselbe Card anlegen. Browser anschließend mit `Strg+F5` neu laden. Bestehende Tankstellen und Sensorzuordnungen bleiben erhalten. Die früheren getrennten Min-/Max-/Band-Schalter werden auf den gemeinsamen Schalter migriert. Die alten Standardzeiträume 3 bzw. 90 Tage werden auf 7 bzw. 182 Tage umgestellt. Andere individuelle Standardwerte bleiben auswählbar.
+Bei HACS über die normale Update-Funktion aktualisieren. Bei manueller Installation die vorhandene JS-Datei ersetzen und die bestehende Ressource auf `?v=0.2.4` ändern. Keine zweite Ressource für dieselbe Card anlegen. Browser anschließend mit `Strg+F5` neu laden. Bestehende Tankstellen und Sensorzuordnungen bleiben erhalten. Die früheren getrennten Min-/Max-/Band-Schalter werden auf den gemeinsamen Schalter migriert. Die alten Standardzeiträume 3 bzw. 90 Tage werden auf 7 bzw. 182 Tage umgestellt. Andere individuelle Standardwerte bleiben auswählbar.
 
 ## Hilfe bei Problemen
 

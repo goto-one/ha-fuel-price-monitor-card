@@ -58,6 +58,10 @@ function priceValue(vRaw)
 
 A short `//+++++++++++++++++++++++` / `// Local variables` / `//+++++++++++++++++++++++` block may mark the initial local declarations. Do not move declarations, change scope or introduce redundant comments. Keep functional comments that explain safeguards, history handling and privacy.
 
+## Translation keys
+
+Keep translation keys explicit at their call sites. Translate the alternatives of a finite selection before choosing between them. The editor's fixed forwarding helpers are validated at their caller sites, including option arrays and optional section descriptions. The build uses a lexical source checker (not a general JavaScript parser) and rejects unresolved dynamic keys or missing translations. Preserve placeholders such as `{time}` and `{date}` in every language.
+
 ## Before committing
 
-Run `python tools/build.py`, `node --check fuel-price-monitor-card.js`, and `node --test tests/core.test.cjs`. For UI changes or broad refactors, run `python tests/browser_test.py` when Chromium and Playwright are available. Commit both the source changes and the generated JS. Keep style-only changes separate from functional changes wherever practical.
+Run `python tools/build.py`, `node --check fuel-price-monitor-card.js`, and `node --test tests/core.test.cjs`, and `python -m unittest discover -s tests -p "test_*.py"`. For UI changes or broad refactors, run `python tests/browser_test.py` when Chromium and Playwright are available. Commit both the source changes and the generated JS. Keep style-only changes separate from functional changes wherever practical.

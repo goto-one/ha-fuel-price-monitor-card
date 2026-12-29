@@ -107,18 +107,6 @@
     "nl": "Actueel",
     "pl": "Aktualna"
   },
-  "day": {
-    "en": "day",
-    "de": "Tag",
-    "fr": "jour",
-    "es": "día",
-    "it": "giorno",
-    "pt": "dia",
-    "tr": "gün",
-    "cs": "den",
-    "nl": "dag",
-    "pl": "dzień"
-  },
   "days": {
     "en": "days",
     "de": "Tage",
@@ -203,18 +191,6 @@
     "nl": "Van sommige stations ontbreekt de geschiedenis",
     "pl": "Brak historii niektórych stacji"
   },
-  "editor_intro": {
-    "en": "Select existing Home Assistant entities. No external service or additional custom card is needed.",
-    "de": "Vorhandene Home-Assistant-Entitäten auswählen. Keine externen Dienste oder zusätzlichen Custom Cards nötig.",
-    "fr": "Sélectionnez des entités Home Assistant existantes. Aucun service externe ni carte supplémentaire.",
-    "es": "Selecciona entidades existentes de Home Assistant. Sin servicios externos ni otras tarjetas.",
-    "it": "Seleziona entità Home Assistant esistenti. Nessun servizio esterno o scheda aggiuntiva.",
-    "pt": "Selecione entidades existentes do Home Assistant. Não são necessários serviços externos nem cartões adicionais.",
-    "tr": "Mevcut Home Assistant varlıklarını seçin. Harici hizmet veya ek özel kart gerekmez.",
-    "cs": "Vyberte existující entity Home Assistant. Externí služby ani další vlastní karty nejsou potřeba.",
-    "nl": "Selecteer bestaande Home Assistant-entiteiten. Geen externe dienst of extra aangepaste kaart nodig.",
-    "pl": "Wybierz istniejące encje Home Assistant. Nie potrzeba zewnętrznych usług ani dodatkowych kart."
-  },
   "title": {
     "en": "Card title",
     "de": "Kartentitel",
@@ -262,18 +238,6 @@
     "cs": "Čerpací stanice",
     "nl": "Tankstations",
     "pl": "Stacje paliw"
-  },
-  "station_help": {
-    "en": "Add stations in the desired order. Assign any existing price entities and optionally a status entity.",
-    "de": "Tankstellen in gewünschter Reihenfolge hinzufügen. Beliebige Preissensoren und optional einen Status zuordnen.",
-    "fr": "Ajoutez les stations dans l’ordre souhaité et associez les entités de prix et éventuellement d’état.",
-    "es": "Añade estaciones en el orden deseado y asigna entidades de precio y estado opcional.",
-    "it": "Aggiungi stazioni nell’ordine desiderato e assegna entità prezzo e stato facoltativo.",
-    "pt": "Adicione postos na ordem pretendida. Associe entidades de preço e, opcionalmente, de estado.",
-    "tr": "İstasyonları istediğiniz sırayla ekleyin. Fiyat varlıklarını ve isteğe bağlı durum varlığını atayın.",
-    "cs": "Přidejte stanice v požadovaném pořadí. Přiřaďte entity cen a volitelně entitu stavu.",
-    "nl": "Voeg stations toe in de gewenste volgorde. Koppel prijsentiteiten en eventueel een statusentiteit.",
-    "pl": "Dodaj stacje w wybranej kolejności. Przypisz encje cen i opcjonalnie encję stanu."
   },
   "name": {
     "en": "Station name",
@@ -443,18 +407,6 @@
     "nl": "Laat beide lijsten leeg voor automatische herkenning of voer voor beide de ruwe HA-statuswaarden in, gescheiden door komma's.",
     "pl": "Pozostaw obie listy puste, aby rozpoznawać stany automatycznie, lub wpisz surowe wartości stanów HA oddzielone przecinkami."
   },
-  "detect": {
-    "en": "Find related entities on the same device",
-    "de": "Zugehörige Entitäten am selben Gerät suchen",
-    "fr": "Rechercher les entités du même appareil",
-    "es": "Buscar entidades del mismo dispositivo",
-    "it": "Cerca entità dello stesso dispositivo",
-    "pt": "Encontrar entidades relacionadas no mesmo dispositivo",
-    "tr": "Aynı cihazdaki ilgili varlıkları bul",
-    "cs": "Najít související entity stejného zařízení",
-    "nl": "Gerelateerde entiteiten op hetzelfde apparaat zoeken",
-    "pl": "Znajdź powiązane encje tego samego urządzenia"
-  },
   "select_first": {
     "en": "Select a price entity first.",
     "de": "Zuerst eine Preisentität auswählen.",
@@ -478,18 +430,6 @@
     "cs": "Hledání souvisejících entit…",
     "nl": "Gerelateerde entiteiten zoeken…",
     "pl": "Wyszukiwanie powiązanych encji…"
-  },
-  "detected": {
-    "en": "Suggestions added where possible. Please check the assignments.",
-    "de": "Vorschläge soweit möglich ergänzt. Bitte Zuordnung prüfen.",
-    "fr": "Suggestions ajoutées si possible. Vérifiez les associations.",
-    "es": "Sugerencias añadidas si fue posible. Comprueba las asignaciones.",
-    "it": "Suggerimenti aggiunti se possibile. Controlla le associazioni.",
-    "pt": "Foram adicionadas sugestões quando possível. Verifique as associações.",
-    "tr": "Mümkün olan öneriler eklendi. Lütfen atamaları kontrol edin.",
-    "cs": "Dostupné návrhy byly přidány. Zkontrolujte přiřazení.",
-    "nl": "Waar mogelijk zijn suggesties toegevoegd. Controleer de koppelingen.",
-    "pl": "Dodano dostępne sugestie. Sprawdź przypisania."
   },
   "nothing_detected": {
     "en": "No additional matching sensors found. You can select them manually.",

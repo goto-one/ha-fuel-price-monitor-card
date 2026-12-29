@@ -4,7 +4,7 @@
 // Comments:     Configuration, pricing, station metadata and local logo helpers.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-const VERSION = '0.2.3';
+const VERSION = '0.2.4';
 const DEFAULTS = {
 	title: 'Fuel prices',
 	language: 'auto',
@@ -192,16 +192,22 @@ function historyOptions(vDefaultDays)
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Function:     historyLabel
-// Date:         2026-12-22
+// Date:         2026-12-29
 // Return Value: string
 // Comments:     Format the selected history range in the interface language.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 function historyLabel(vDays, sLanguage)
 {
-	const sKey = ({ 1: 'last_24_hours', 182: 'half_year', 365: 'one_year', max: 'range_max' })[vDays];
-	if (sKey)
+	// Translate the finite preset choices explicitly so the build can check every key.
+	const sLabel = ({
+		1: t(sLanguage, 'last_24_hours'),
+		182: t(sLanguage, 'half_year'),
+		365: t(sLanguage, 'one_year'),
+		max: t(sLanguage, 'range_max')
+	})[vDays];
+	if (sLabel)
 	{
-		return t(sLanguage, sKey);
+		return sLabel;
 	}
 	const sDays = sLanguage === 'cs' && vDays >= 2 && vDays <= 4 ? t(sLanguage, 'days_few') : t(sLanguage, 'days');
 	return `${vDays} ${sDays}`;

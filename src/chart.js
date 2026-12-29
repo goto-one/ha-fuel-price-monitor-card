@@ -64,7 +64,7 @@ function stepPath(aSegments, fnX, fnY, sProperty = 'v')
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Function:     chartMarkup
-// Date:         2026-12-22
+// Date:         2026-12-29
 // Return Value: string
 // Comments:     Render the price graph, axes, daily limits and accessible notes.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -77,7 +77,7 @@ function chartMarkup(oData, aSeries, sSelectedId, oConfig, sLanguage, sTimeZone,
 
 	if (!aActiveSeries.length)
 	{
-		return `<div class="notice">${esc(t(sLanguage, aSeries.some(oSeries => oData.byEntity[oSeries.entity]?.error) ? 'history_error' : 'no_history'))}</div>`;
+		return `<div class="notice">${esc(aSeries.some(oSeries => oData.byEntity[oSeries.entity]?.error) ? t(sLanguage, 'history_error') : t(sLanguage, 'no_history'))}</div>`;
 	}
 	const oSelectedSeries = aActiveSeries.find(oSeries => oSeries.id === sSelectedId) || aActiveSeries[0];
 	const oMainData = oSelectedSeries.data;
@@ -179,7 +179,7 @@ function chartMarkup(oData, aSeries, sSelectedId, oConfig, sLanguage, sTimeZone,
 	const aNotes = [];
 	if (aActiveSeries.some(oSeries => oSeries.data.source === 'statistics'))
 	{
-		aNotes.push(t(sLanguage, aActiveSeries.some(oSeries => oSeries.data.dailyStatistics) ? 'daily_stats_note' : 'stats_note'));
+		aNotes.push(aActiveSeries.some(oSeries => oSeries.data.dailyStatistics) ? t(sLanguage, 'daily_stats_note') : t(sLanguage, 'stats_note'));
 	}
 	if (aActiveSeries.some(oSeries => oSeries.data.partial))
 	{

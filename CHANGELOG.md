@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4 — Translation coverage and maintenance
+
+- Validate actual source-level translation keys, including editor field labels, options, section descriptions and direct dictionary accesses; reject missing keys, unresolved dynamic references, missing locales and inconsistent placeholders.
+- Audit 123 used keys across ten languages. Remove five unused entries; existing displayed translations are unchanged.
+- Make finite range, closing-time, status, chart and summary translation choices explicit. Clean up editor callback names and formatting without changing saved configuration or rendering behavior.
+- Add source-coverage and intentional-build-failure regression tests. Retain the existing deterministic build, validation and release workflows.
+- Update English and German installation documentation for official HACS catalog inclusion. Add a dedicated trademark notice; all 30 logo files, mappings and source records are unchanged. Outstanding redistribution rights remain unverified. Thanks to Frenck for the HACS review and constructive feedback.
+
 ## 0.2.3 — Last price after closing
 
 - Retain the last valid raw Recorder price when a confirmed closed station's live price becomes unavailable; show the same dimmed value in the chart summary. Keep valid live prices unchanged.

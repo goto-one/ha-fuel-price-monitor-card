@@ -138,7 +138,7 @@ function displayPrice(dLivePrice, sStatus, sEntity, oClosed)
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Function:     closedStatusLabel
-// Date:         2026-12-23
+// Date:         2026-12-29
 // Return Value: string
 // Comments:     Format the confirmed transition in the HA time zone and interface language.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -159,9 +159,11 @@ function closedStatusLabel(iClosed, sLanguage, sTimeZone, iNow = Date.now())
 		const iAge = fnDay(iNow) - fnDay(iClosed);
 		const sTime = new Intl.DateTimeFormat(sLanguage, { timeZone: sTimeZone || undefined, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(iClosed);
 		const sDate = new Intl.DateTimeFormat(sLanguage, { timeZone: sTimeZone || undefined, dateStyle: 'medium' }).format(iClosed);
-		const sKey = iAge === 0 ? 'closed_since_today' : iAge === 1 ? 'closed_since_yesterday' : 'closed_since_date';
+		const sLabel = iAge === 0 ? t(sLanguage, 'closed_since_today')
+			: iAge === 1 ? t(sLanguage, 'closed_since_yesterday')
+			: t(sLanguage, 'closed_since_date');
 
-		return t(sLanguage, sKey).replace('{time}', sTime).replace('{date}', sDate);
+		return sLabel.replace('{time}', sTime).replace('{date}', sDate);
 	}
 	catch
 	{
