@@ -484,3 +484,29 @@ test('raw REST fallback handles full states and ignores invalid or future prices
 	assert.equal(oResult.prices.get(CLOSE_PRICE), 1.699);
 	assert.equal(F.lastRecordedPrice([{ lu: CLOSE_NOW / 1000, s: '0' }, { lu: (CLOSE_NOW + 1000) / 1000, s: '1.5' }], CLOSE_NOW), null);
 });
+
+test('manual appearance modes are validated and do not alter price or background config',()=>{
+ const raw={theme_mode:'dark',background_opacity:0,show_border:true,border_width:1,stations:[{name:'JET',prices:[{fuel:'E10',entity:'sensor.jet'}]}]};
+ const c=F.normalizeConfig(raw);
+ assert.equal(c.theme_mode,'dark');assert.equal(c.background_opacity,0);assert.equal(c.border_width,1);
+ assert.equal(c.stations[0].prices[0].entity,'sensor.jet');
+ assert.equal(F.normalizeConfig({theme_mode:'light'}).theme_mode,'light');
+ assert.equal(F.normalizeConfig({theme_mode:'garbage'}).theme_mode,'auto');
+ assert.equal(F.normalizeConfig().theme_mode,'auto');
+});
+test('Auto follows HA darkMode, explicit modes override it',()=>{
+ const auto=F.normalizeConfig(),light=F.normalizeConfig({theme_mode:'light'}),dark=F.normalizeConfig({theme_mode:'dark'});
+ assert.equal(F.resolveTheme(auto,{themes:{darkMode:true}}),'dark');
+ assert.equal(F.resolveTheme(auto,{themes:{darkMode:false}}),'light');
+ assert.equal(F.resolveTheme(auto,{}),'light');
+ assert.equal(F.resolveTheme(light,{themes:{darkMode:true}}),'light');
+ assert.equal(F.resolveTheme(dark,{themes:{darkMode:false}}),'dark');
+});
+test('reset appearance resets mode but retains stations and history settings',()=>{
+ const c=F.normalizeConfig({theme_mode:'dark',background_opacity:0,history_days:91,stations:[{name:'JET',prices:[{fuel:'E10',entity:'sensor.jet'}]}]});
+ F.resetAppearance(c);
+ assert.equal(c.theme_mode,'auto');
+ assert.equal(c.history_days,91);
+ assert.equal(c.background_opacity,0);
+ assert.equal(c.stations[0].prices[0].entity,'sensor.jet');
+});

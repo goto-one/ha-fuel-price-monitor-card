@@ -1474,5 +1474,41 @@
     "cs": "Zavřeno od {date}, {time}",
     "nl": "Gesloten sinds {date}, {time} uur",
     "pl": "Zamknięte od {date}, {time}"
+  },
+  "theme_mode": {
+    "en": "Appearance mode",
+    "de": "Darstellungsmodus",
+    "fr": "Mode d'affichage",
+    "es": "Modo de apariencia",
+    "it": "Modalità colore",
+    "pt": "Modo de aparência",
+    "tr": "Görünüm modu",
+    "cs": "Režim zobrazení",
+    "nl": "Weergavemodus",
+    "pl": "Tryb wyglądu"
+  },
+  "light": {
+    "en": "Light",
+    "de": "Hell",
+    "fr": "Clair",
+    "es": "Claro",
+    "it": "Chiaro",
+    "pt": "Claro",
+    "tr": "Açık",
+    "cs": "Světlý",
+    "nl": "Licht",
+    "pl": "Jasny"
+  },
+  "dark": {
+    "en": "Dark",
+    "de": "Dunkel",
+    "fr": "Sombre",
+    "es": "Oscuro",
+    "it": "Scuro",
+    "pt": "Escuro",
+    "tr": "Koyu",
+    "cs": "Tmavý",
+    "nl": "Donker",
+    "pl": "Ciemny"
   }
 }

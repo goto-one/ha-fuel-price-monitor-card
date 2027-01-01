@@ -27,7 +27,7 @@ Pro Card genügt eine Dashboard-Ressource. Den HACS-Pfad `/hacsfiles/ha-fuel-pri
 
 1. `fuel-price-monitor-card.js` aus dem Release herunterladen und nach `/config/www/` kopieren. Beim erstmaligen Anlegen des Ordners `www` ist gegebenenfalls ein HA-Neustart nötig.
 2. Unter **Einstellungen → Dashboards → Ressourcen** eine Ressource hinzufügen. Gegebenenfalls im Benutzerprofil den erweiterten Modus aktivieren.
-3. URL `/local/fuel-price-monitor-card.js?v=0.2.4`, Typ **JavaScript-Modul** auswählen.
+3. URL `/local/fuel-price-monitor-card.js?v=0.2.5`, Typ **JavaScript-Modul** auswählen.
 4. Browser neu laden und die Karte zum Dashboard hinzufügen.
 
 Du brauchst nur diese eine JS-Datei. Die Logos und alle weiteren Bestandteile sind bereits enthalten.
@@ -72,6 +72,12 @@ Hintergrundfarbe und Deckkraft, Rahmen, Schatten und Rundung sind individuell ei
 
 Die Card unterstützt zehn Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch (europäische Variante), Türkisch, Tschechisch, Niederländisch und Polnisch. Unter **Erweiterte Einstellungen → Sprache** kannst du sie direkt auswählen oder automatisch aus Home Assistant übernehmen. Eigene Titel, Tankstellennamen, Kraftstoffbezeichnungen und Entitäten bleiben erhalten. Nicht unterstützte Sprachen verwenden Englisch. Preise und Datumsangaben werden entsprechend der Sprache formatiert; die Einheit des Sensors bleibt erhalten.
 
+**Darstellungsmodus:** Unter **Design** zwischen **Automatisch**, **Hell** und **Dunkel** wählen. Automatisch folgt Home Assistant; Hell und Dunkel erzwingen nur die passende Schrift- und Bedienpalette. Hintergrundtransparenz, Rahmen und Schatten bleiben separat einstellbar.
+
+<p align="center"><img src="docs/screenshots/v0.2.5-theme-dropdown.png" width="390" alt="Darstellungsmodus im Editor: Automatisch, Hell und Dunkel" /></p>
+
+*Offline-Browser-Vorschau der neuen Einstellung.*
+
 ## Im Alltag bedienen
 
 | Anzeige oder Aktion | Bedeutung |
@@ -99,7 +105,7 @@ Bei bekannten Marken werden die eingebetteten Logos bevorzugt. Du brauchst keine
 
 ## Update von einer älteren Version
 
-Bei HACS über die normale Update-Funktion aktualisieren. Bei manueller Installation die vorhandene JS-Datei ersetzen und die bestehende Ressource auf `?v=0.2.4` ändern. Keine zweite Ressource für dieselbe Card anlegen. Browser anschließend mit `Strg+F5` neu laden. Bestehende Tankstellen und Sensorzuordnungen bleiben erhalten. Die früheren getrennten Min-/Max-/Band-Schalter werden auf den gemeinsamen Schalter migriert. Die alten Standardzeiträume 3 bzw. 90 Tage werden auf 7 bzw. 182 Tage umgestellt. Andere individuelle Standardwerte bleiben auswählbar.
+Bei HACS über die normale Update-Funktion aktualisieren. Bei manueller Installation die vorhandene JS-Datei ersetzen und die bestehende Ressource auf `?v=0.2.5` ändern. Keine zweite Ressource für dieselbe Card anlegen. Browser anschließend mit `Strg+F5` neu laden. Bestehende Tankstellen und Sensorzuordnungen bleiben erhalten. Die früheren getrennten Min-/Max-/Band-Schalter werden auf den gemeinsamen Schalter migriert. Die alten Standardzeiträume 3 bzw. 90 Tage werden auf 7 bzw. 182 Tage umgestellt. Andere individuelle Standardwerte bleiben auswählbar.
 
 ## Hilfe bei Problemen
 

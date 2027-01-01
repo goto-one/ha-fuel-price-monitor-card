@@ -87,9 +87,9 @@ Advanced options include a custom numeric default range (1–365 days; 3 and 90 
 
 ![Design options and language in real HA editor](screenshots/editor-design.webp)
 
-Set background color and opacity, card border color/opacity/width, shadow and corner radius. Expand **Colors and lines** to customize the best-price outline and graph colors. **Restore default design** resets appearance only; your stations and sensor assignments remain intact.
+Choose **Appearance mode: Automatic, Light, or Dark** in the Design section. Automatic follows Home Assistant's theme; the two manual modes adjust the internal text and control palette without overriding background opacity, border or shadow. Set background color and opacity, card border color/opacity/width, shadow and corner radius separately. Expand **Colors and lines** to customize the best-price outline and graph colors. **Restore default design** resets appearance only; your stations and sensor assignments remain intact.
 
-The card follows Home Assistant's light/dark theme for text and interface colors. The language can follow Home Assistant automatically or be set to Czech, German, English, Spanish, French, Italian, Dutch, Polish, Portuguese or Turkish. The language applies to card-owned interface text, numbers and dates, not the user's station names, titles or fuel labels. Unsupported HA locales fall back to English.
+The Automatic mode follows Home Assistant's light/dark theme for text and interface colors; Light and Dark may be selected manually. The language can follow Home Assistant automatically or be set to Czech, German, English, Spanish, French, Italian, Dutch, Polish, Portuguese or Turkish. The language applies to card-owned interface text, numbers and dates, not the user's station names, titles or fuel labels. Unsupported HA locales fall back to English.
 
 ## Additional theme example
 

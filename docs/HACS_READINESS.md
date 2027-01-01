@@ -11,8 +11,8 @@ The maintainer confirmed approval and inclusion in the HACS default catalog via 
 - [x] HACS custom-repository installation and updates confirmed by the maintainer; earlier official HACS validation passed all eight checks at commit `65d766d`.
 - [x] Ten interface languages; deterministic offline build and automated source-level translation coverage checks.
 - [x] Default-catalog PR approved and merged, as confirmed by the maintainer.
-- [ ] Verify **Validate card** and **HACS validation** on the exact v0.2.4 main commit, without ignores, before pushing its tag. Confirm the full release and JS asset.
-- [ ] Test v0.2.4 in a real Home Assistant installation, including language selection. Do not claim a minimum HA version without testing it.
+- [ ] Verify **Validate card** and **HACS validation** on the exact v0.2.5 main commit, without ignores, before pushing its tag. Confirm the full release and JS asset.
+- [ ] Test v0.2.5 in a real Home Assistant installation, including language selection. Do not claim a minimum HA version without testing it.
 - [ ] Confirm third-party logo redistribution rights and required attribution. The HACS review identified unresolved provenance and license records. All 30 images are retained unchanged at the maintainer's request; the trademark notice is not permission. See [logo notices](LOGOS.md) and [source records](../LOGO-SOURCES.txt).
 
 ## Before publishing

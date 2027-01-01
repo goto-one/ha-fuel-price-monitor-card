@@ -9,7 +9,30 @@ const CARD_CSS = `
 *{box-sizing:border-box}ha-card{display:block;overflow:hidden;padding:14px;position:relative;container-type:inline-size;border-style:solid;box-shadow:var(--card-shadow);background:var(--card-bg);border-radius:var(--radius);border-color:var(--border-color);border-width:var(--border-width)}
 .header{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.header ha-icon{color:var(--primary-color);flex:none}.header span{flex:1}.fuel-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}.fuel-tabs button{font-size:12px;padding:6px 12px;border:1px solid var(--divider-color,#8886);background:none;border-radius:20px}.fuel-tabs button[aria-pressed=true]{color:var(--primary-color);border-color:var(--primary-color);font-weight:600}.stations{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:8px}.station{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;padding:9px;border:var(--highlight-width) solid transparent;background:transparent;border-radius:var(--tile-radius);position:relative;width:100%;margin:0}.station{box-shadow:inset 0 0 0 1px var(--divider-color,#8883)}.station.is-best{border-color:var(--highlight-color);box-shadow:none}.station:disabled{cursor:default;opacity:1}.station.dim .logo,.station.dim .station-info{opacity:.48}.station:not(.dim) .price.historical{opacity:.48}.selection-check{position:absolute;top:3px;right:4px;width:18px;height:18px;color:#34b7f1;pointer-events:none}.station:not(:disabled) .station-name{padding-right:17px}.logo{width:var(--logo-size);height:var(--logo-size);flex:0 0 var(--logo-size);display:flex;align-items:center;justify-content:center;overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain;display:block}.logo ha-icon{--mdc-icon-size:30px;color:var(--secondary-text-color)}.station-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.station-name{font-size:13px;font-weight:500;overflow-wrap:anywhere;line-height:1.2}.price{font-size:clamp(15px,4.2cqi,23px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;letter-spacing:-.3px}.unit{font-size:.64em;font-weight:500;letter-spacing:0}.status,.delta,.small{font-size:11px;color:var(--secondary-text-color);line-height:1.35}.status.open{color:var(--success-color,#00b83f)}.status.closed{color:var(--secondary-text-color)}.status-dot{display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:5px;vertical-align:1px}.price-row{border:var(--highlight-width) solid transparent;border-radius:5px;display:flex;align-items:center;justify-content:space-between;padding:1px 3px;gap:3px;min-width:0}.price-row.best{border-color:var(--highlight-color)}.price-row .price{font-size:14px;letter-spacing:0}.fuel-label{font-size:11px;color:var(--secondary-text-color);overflow-wrap:anywhere}.station.all .station-info{gap:2px}.graph{border-top:1px solid var(--divider-color,#8884);margin-top:12px;padding-top:12px;position:relative}.graph-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.graph-heading{display:flex;align-items:center;gap:9px;min-width:0;flex:1}.graph-logo{width:34px;height:34px;flex:0 0 34px}.graph-heading-text{min-width:0;display:flex;align-items:center}.graph-title{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}.graph-logo ha-icon{--mdc-icon-size:26px}.graph-header .small{flex:none}.graph-select{font:inherit;font-size:12px;max-width:45%;color:var(--primary-text-color);background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--divider-color,#8885);border-radius:6px;padding:4px}.range-select{font:inherit;font-size:12px;color:var(--secondary-text-color);background:transparent;border:0;border-radius:4px;padding:4px 2px 4px 5px;max-width:45%;flex:none;cursor:pointer;text-align:right}.range-select:hover{color:var(--primary-text-color);background:var(--divider-color,#8883)}.range-select option{background:var(--card-background-color,#262626);color:var(--primary-text-color)}.chart-content{position:relative}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:86%;margin:10px auto 0;align-items:start}.summary>div{min-width:0}.summary>div:nth-child(1){text-align:left}.summary>div:nth-child(2){text-align:center}.summary>div:nth-child(3){text-align:right}.summary .dim{opacity:.65}.summary .dim .summary-value{color:var(--secondary-text-color)!important}.summary-value{font-size:clamp(12px,3.8cqi,16px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.summary-current{display:block;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:center;border-radius:4px;line-height:inherit}.summary-current:hover .summary-value{text-decoration:underline;text-underline-offset:3px}.summary-current:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}.price-chart{display:block;width:100%;overflow:visible;touch-action:pan-y}.gridline{stroke:var(--divider-color,#8885);stroke-dasharray:3 3;stroke-width:1;vector-effect:non-scaling-stroke}.axis-label{fill:var(--secondary-text-color);font-size:10px}.cursor{stroke:var(--primary-text-color);stroke-dasharray:3 3;opacity:.65;pointer-events:none;vector-effect:non-scaling-stroke}.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:3px 0 0;font-size:11px;color:var(--secondary-text-color)}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:10px;height:2px;display:inline-block}.chart-tooltip{position:absolute;top:auto;bottom:30px;left:54px;padding:7px 10px;background:var(--ha-card-background,var(--card-background-color,#262626));border:1px solid var(--divider-color,#8885);border-radius:6px;box-shadow:0 2px 6px #0003;font-size:11px;z-index:2;pointer-events:none;max-width:80%;color:var(--primary-text-color)}.notice{padding:14px 4px;color:var(--secondary-text-color);font-size:13px;text-align:center}.graph .notice{min-height:60px}.error{color:var(--error-color,#e55)}
 @container (max-width:350px){.graph-header:has(.graph-select){flex-wrap:wrap}.graph-header:has(.graph-select) .graph-heading{flex-basis:100%}.graph-header:has(.graph-select) .range-select{margin-left:auto}.stations.all-mode{grid-template-columns:1fr}.station.all .fuel-label{white-space:nowrap}.station.all .price-row{gap:10px}}
-.summary-value{overflow-wrap:normal}@container (max-width:340px){.summary{width:96%}}@container (max-width:290px){.station{gap:4px;padding:5px}.logo{width:28px;height:28px;flex-basis:28px}.price{font-size:15px}.station-name{font-size:12px}.summary-value{font-size:13px}}`;
+.summary-value{overflow-wrap:normal}@container (max-width:340px){.summary{width:96%}}@container (max-width:290px){.station{gap:4px;padding:5px}.logo{width:28px;height:28px;flex-basis:28px}.price{font-size:15px}.station-name{font-size:12px}.summary-value{font-size:13px}}
+/* Explicit appearance mode adjusts the internal palette only. User background,
+ * outer border and shadow are intentionally unchanged. Auto uses the HA theme. */
+ha-card.fuel-light {
+ color: #23313b;
+ --primary-text-color: #23313b;
+ --secondary-text-color: #596873;
+ --divider-color: rgba(57,78,94,.24);
+ --primary-color: #1576aa;
+ --card-background-color: #ffffff;
+ --ha-card-background: #ffffff;
+ --secondary-background-color: #eff3f6;
+}
+ha-card.fuel-dark {
+ color: #f0f2f4;
+ --primary-text-color: #f0f2f4;
+ --secondary-text-color: #b6c0c9;
+ --divider-color: rgba(218,227,236,.23);
+ --primary-color: #75caff;
+ --card-background-color: #1d2228;
+ --ha-card-background: #1d2228;
+ --secondary-background-color: #282e35;
+}
+`;
 let iInstanceSeq = 0;
 // The pure functions are also exported when this bundle is loaded in Node for offline tests.
 if (typeof module !== 'undefined' && module.exports)
@@ -25,6 +48,7 @@ if (typeof module !== 'undefined' && module.exports)
 		DEFAULTS,
 		normalizeConfig,
 		resetAppearance,
+		resolveTheme,
 		stationName,
 		priceValue,
 		priceState,
@@ -316,7 +340,7 @@ if (typeof HTMLElement !== 'undefined')
 				return [oState?.state, oState?.last_changed, oState?.attributes?.unit_of_measurement, oState?.attributes?.friendly_name, oState?.attributes?.brand, oState?.attributes?.entity_picture];
 			})]);
 
-			return JSON.stringify([lang(this._config, this._hass), this._hass?.config?.time_zone, aStateValues, this._fuel, this._selected]);
+			return JSON.stringify([lang(this._config, this._hass), resolveTheme(this._config, this._hass), this._hass?.config?.time_zone, aStateValues, this._fuel, this._selected]);
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -591,7 +615,10 @@ if (typeof HTMLElement !== 'undefined')
 				aRows = [...aRows].sort((oFirstRow, oSecondRow) => ((oConfig.exclude_closed && oFirstRow.status === 'closed') ? Infinity : oFirstRow.value ?? Infinity) - ((oConfig.exclude_closed && oSecondRow.status === 'closed') ? Infinity : oSecondRow.value ?? Infinity));
 			}
 			const sTitle = oConfig.title ? `<div class="header"><ha-icon icon="mdi:gas-station"></ha-icon><span>${esc(oConfig.title)}</span></div>` : '';
-			let sHtml = `<style>${CARD_CSS}</style><ha-card style="--columns:${oConfig.columns};--logo-size:${oConfig.logo_size}px;--highlight-color:${oConfig.highlight_color};--highlight-width:${oConfig.highlight_width}px;--radius:${oConfig.border_radius}px;--tile-radius:${Math.max(3, oConfig.border_radius - 3)}px;--card-shadow:${oConfig.show_shadow ? '0 0 5px rgba(0,0,0,.5)' : 'none'};--card-bg:${oConfig.background_opacity ? rgba(oConfig.background_color, oConfig.background_opacity) : 'transparent'};--border-color:${oConfig.show_border ? rgba(oConfig.border_color, oConfig.border_opacity) : 'transparent'};--border-width:${oConfig.show_border ? oConfig.border_width : 0}px">${sTitle}`;
+			// Auto leaves the existing Home Assistant theme variables unchanged.
+			// Only explicitly selected modes override the inner card palette.
+			const sThemeClass = oConfig.theme_mode === 'auto' ? '' : 'fuel-' + resolveTheme(oConfig, oHass);
+			let sHtml = `<style>${CARD_CSS}</style><ha-card class="${sThemeClass}" style="--columns:${oConfig.columns};--logo-size:${oConfig.logo_size}px;--highlight-color:${oConfig.highlight_color};--highlight-width:${oConfig.highlight_width}px;--radius:${oConfig.border_radius}px;--tile-radius:${Math.max(3, oConfig.border_radius - 3)}px;--card-shadow:${oConfig.show_shadow ? '0 0 5px rgba(0,0,0,.5)' : 'none'};--card-bg:${oConfig.background_opacity ? rgba(oConfig.background_color, oConfig.background_opacity) : 'transparent'};--border-color:${oConfig.show_border ? rgba(oConfig.border_color, oConfig.border_opacity) : 'transparent'};--border-width:${oConfig.show_border ? oConfig.border_width : 0}px">${sTitle}`;
 			if (!aFuels.length)
 			{
 				sHtml += `<div class="notice">${esc(t(sLanguage, 'empty'))}</div></ha-card>`;

@@ -4,10 +4,11 @@
 // Comments:     Configuration, pricing, station metadata and local logo helpers.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-const VERSION = '0.2.4';
+const VERSION = '0.2.5';
 const DEFAULTS = {
 	title: 'Fuel prices',
 	language: 'auto',
+	theme_mode: 'auto',
 	columns: 2,
 	sort: 'manual',
 	fuel_display: 'single',
@@ -231,6 +232,18 @@ const lang = (oConfig, oHass) =>
 };
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Function:     resolveTheme
+// Date:         2027-01-01
+// Return Value: string
+// Comments:     Select Light/Dark manually or follow Home Assistant in Auto.
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+function resolveTheme(oConfig, oHass)
+{
+	const sMode = oConfig?.theme_mode;
+	return sMode === 'dark' || (sMode !== 'light' && oHass?.themes?.darkMode === true) ? 'dark' : 'light';
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Function:     t
 // Date:         2026-12-22
 // Return Value: string
@@ -295,6 +308,7 @@ function normalizeConfig(oRawConfig = {})
 	}
 	for (const [sKey, aAllowed] of Object.entries({
 		language: ['auto', ...Object.keys(LANGUAGES)],
+		theme_mode: ['auto', 'light', 'dark'],
 		sort: ['manual', 'price', 'name'],
 		fuel_display: ['single', 'all'],
 		graph_mode: ['selected', 'compare'],
@@ -526,7 +540,7 @@ function stationName(oStation, oHass)
 	const sBrandId = stationBrand(oStation, oHass);
 	return BRANDS.find(oBrand => oBrand.id === sBrandId)?.name || asText(oState?.attributes?.friendly_name, oPrice?.entity || '').trim() || oStation.id;
 }
-const APPEARANCE_KEYS = ['highlight_color', 'highlight_width', 'line_color', 'min_color', 'max_color', 'line_width', 'background_color', 'background_opacity', 'show_border', 'border_color', 'border_opacity', 'border_width', 'border_radius', 'show_shadow'];
+const APPEARANCE_KEYS = ['theme_mode', 'highlight_color', 'highlight_width', 'line_color', 'min_color', 'max_color', 'line_width', 'background_color', 'background_opacity', 'show_border', 'border_color', 'border_opacity', 'border_width', 'border_radius', 'show_shadow'];
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Function:     resetAppearance

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.5 — Restore manual light/dark selection
+
+- Add a compact Design dropdown for **Automatic (Home Assistant)**, **Light** and **Dark**; the previous releases followed HA themes without a manual selector.
+- Follow `hass.themes.darkMode` in Automatic mode and preserve the original Home Assistant appearance when no manual mode is configured.
+- Apply independent high-contrast text, muted-text, divider and control palettes for explicit Light and Dark modes.
+- Do not change the configured background color/opacity, border, outer shadow, graph lines, station data or price history.
+- Add translations for the three new editor labels in all ten supported languages.
+- Add focused regression tests and an offline Chromium theme/editor test; existing behavior remains covered.
+
+
 ## 0.2.4 — Translation coverage and maintenance
 
 - Validate actual source-level translation keys, including editor field labels, options, section descriptions and direct dictionary accesses; reject missing keys, unresolved dynamic references, missing locales and inconsistent placeholders.
